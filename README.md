@@ -17,7 +17,7 @@
 <br>
 
 <p align="center"><img src="docs/film/lyrics.webp" width="100%" alt="Every word, right on time. Lyrics fill word by word"></p>
-<p align="center">Line by line from the start, word by word when you turn on lrc.red in Settings > Lyrics > Sources. With translation, and how it sounds in Latin letters.</p>
+<p align="center">For a smooth word-by-word reveal, turn on lrc.red or NetEase Cloud Music in Settings > Player > Lyrics > Sources. You can also import <a href="https://github.com/thatjoshguy67/OneUISansFlex">One UI Sans Flex</a> in Lyrics, translate lines or show their pronunciation in Latin letters.</p>
 
 <br>
 
@@ -51,7 +51,9 @@
 | **Smart playlists** | Set the rules once, and they fill themselves. |
 | **New releases** | An alert when an artist you follow puts something out. |
 | **Everywhere** | Chromecast, Android Auto, a Quick Settings tile, a sleep timer. |
+| **Player** | Reorder or hide controls in Settings > Player. The preview follows your changes. |
 | **Sound** | Equaliser, crossfade, even volume, speed and key, and which codec your headphones really use. |
+| **AutoMix** | Turn it on in Settings > Audio to vary the overlap with each song’s volume. Tracks from the same album play straight through. |
 | **Share a line** | A line of the lyrics as a picture or a short video. |
 | **Yours to keep** | Backup, playlist files in (M3U, M3U8, SMPL) and out (M3U8), ListenBrainz. |
 | **Experimental** | Exact output to a USB DAC, at the file's own sample rate. It's new, so start at a low volume and tell us how it goes. |
@@ -105,7 +107,8 @@ How to help: [CONTRIBUTING](CONTRIBUTING.md).
 - [NewPipe Extractor](https://github.com/TeamNewPipe/NewPipeExtractor), [Media3](https://github.com/androidx/media) and
   [FFmpeg](https://ffmpeg.org), which find and play the music
 - The One UI libraries by [tribalfs](https://github.com/tribalfs) and the [OneUIProject](https://github.com/OneUIProject)
-- [LRCLIB](https://lrclib.net), lrc.red and KuGou for the lyrics, and am-lyrics for how they move
+- Josh Skinner for [One UI Sans Flex](https://github.com/thatjoshguy67/OneUISansFlex), based on One UI Sans by Dalton Maag for Samsung, and [oneui-icons](https://github.com/thatjoshguy67/oneui-icons) for the Galaxy audio icons
+- [LRCLIB](https://lrclib.net), lrc.red, KuGou and NetEase Cloud Music for the lyrics, and am-lyrics for how they move
 
 All of it, with licences: [NOTICE](NOTICE), and in the app under Settings > About OneMusic.
 

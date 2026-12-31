@@ -24,13 +24,16 @@ Lyrics
 OneMusic ships no lyrics: it asks these services for a song's lyrics while
 the song plays, and the lines keep their sources' terms.
 - LRCLIB (https://lrclib.net), community-made lyrics, line by line.
-- lrc.red, lyrics word by word.
+- lrc.red and NetEase Cloud Music, lyrics word by word.
 - KuGou's lyrics data, lyrics line by line.
 - Translations and pronunciations, when they are turned on, come from Google
   Translate.
 - The way the lyrics move (the sweep through the words, the lines falling
   away and blurring around the one being sung) took am-lyrics as its
   reference. No code of it is used.
+- One UI Sans Flex, an optional lyrics font by Josh Skinner, is based on
+  One UI Sans by Dalton Maag for Samsung. You can import the font from
+  https://github.com/thatjoshguy67/OneUISansFlex.
 
 Third-party components
 
@@ -89,6 +92,11 @@ Settings > About OneMusic > Open-source licences, with their licence texts):
   Apache License 2.0.
 - oneui-design, by Tribalfs, Yanndroid and BlackMesa123. MIT License.
 - One UI icons, by Yanndroid and BlackMesa123 (OneUI Project). MIT License.
+- oneui-icons by Josh Skinner (@thatjoshguy/oneui-icons 1.4.0) supplies
+  the Galaxy audio output icons. Converted from SVG for Android.
+  Copyright (c) 2026 OneUI Icons. The package code uses the MIT License.
+  Original One UI artwork may have separate terms.
+  https://github.com/thatjoshguy67/oneui-icons
 - Kotlin standard library, kotlinx.coroutines, kotlinx.serialization and
   atomicfu, by JetBrains s.r.o. and Kotlin Programming Language contributors.
   Apache License 2.0.
