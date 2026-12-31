@@ -54,7 +54,7 @@
     <string name="update_failed_download">Check your connection and try again.</string>
     <string name="update_failed_install">Android didn\'t accept the update. Try again.</string>
     <!-- The installed app has another signature. %1$s: 1.2.0 -->
-    <string name="update_failed_key">To get %1$s, you need to uninstall this copy, which deletes its playlists and settings. Back up first in Settings\u00A0>\u00A0Storage and data, then install %1$s from GitHub.</string>
+    <string name="update_failed_key">To get %1$s, you need to uninstall this copy, which deletes its playlists and settings. Back up first in Settings > Storage and data, then install %1$s from GitHub.</string>
     <string name="update_open_github">Open GitHub</string>
     <string name="update_later">Later</string>
     <string name="update_download">Download</string>

@@ -4,13 +4,12 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.preference.Preference
 import androidx.preference.PreferenceViewHolder
+import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.ThemeColors
 import com.fahadali.onemusic.ui.detail.FloatingPageBar
@@ -73,10 +72,7 @@ abstract class ReadingFragment : Fragment(R.layout.fragment_licence) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val scroll = view as NestedScrollView
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
-            insets
-        }
+        scroll.leaveBottomRoom()
         activity?.findViewById<ToolbarLayout>(R.id.settings_frame)?.let { frame ->
             frame.setExpanded(false, false)
             FloatingPageBar(

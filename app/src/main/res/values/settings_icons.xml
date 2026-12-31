@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings icon backgrounds when the phone's colour palette is off. -->
+    <color name="settings_blue">#387AFF</color>
+    <color name="settings_green">#58B51B</color>
+    <color name="settings_violet">#9055E6</color>
+    <color name="settings_pink">#E95180</color>
+    <color name="settings_orange">#F26C43</color>
+    <color name="settings_teal">#00A994</color>
+</resources>

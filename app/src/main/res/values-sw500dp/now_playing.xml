@@ -3,11 +3,11 @@
     <dimen name="now_playing_title">22sp</dimen>
     <dimen name="now_playing_title_line">29dp</dimen>
     <dimen name="now_playing_artist_gap">0dp</dimen>
-    <dimen name="now_playing_glyph">27dp</dimen>
-    <dimen name="now_playing_add_glyph">28dp</dimen>
+    <dimen name="now_playing_glyph">25dp</dimen>
     <dimen name="now_playing_skip_glyph">28.5dp</dimen>
     <dimen name="now_playing_mode_glyph">27dp</dimen>
-    <dimen name="now_playing_play_glyph">36.5dp</dimen>
+    <dimen name="now_playing_disc">54dp</dimen>
+    <dimen name="now_playing_play_glyph">31dp</dimen>
     <dimen name="now_playing_play_spinner">34dp</dimen>
     <dimen name="now_playing_ripple">54dp</dimen>
     <bool name="now_playing_volume">true</bool>

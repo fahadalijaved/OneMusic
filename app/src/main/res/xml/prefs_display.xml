@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.fahadali.onemusic.ui.settings.ChoicePreference
+        android:key="dark_mode"
+        android:title="@string/settings_dark_mode" />
+    <SwitchPreferenceCompat
+        android:key="home_show_videos"
+        android:title="@string/ytm_show_videos" />
+    <Preference
+        android:key="manage_tabs"
+        android:title="@string/action_manage_tabs" />
+    <SwitchPreferenceCompat
+        android:key="search_at_bottom"
+        android:summary="@string/settings_search_at_bottom_summary"
+        android:title="@string/settings_search_at_bottom" />
+    <!-- Hidden until the app has a second language (SettingsFragment): with English only it would offer nothing. -->
+    <Preference
+        android:key="language"
+        android:title="@string/settings_language" />
+</PreferenceScreen>

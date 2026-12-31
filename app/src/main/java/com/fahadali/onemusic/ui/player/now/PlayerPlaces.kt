@@ -1,5 +1,29 @@
 package com.fahadali.onemusic.ui.player.now
 
+import com.fahadali.onemusic.engine.settings.BooleanKey
+import com.fahadali.onemusic.engine.settings.Keys
+
+/** Hidden rows remember their positions. The times stay with the seek bar. */
+enum class PlayerRow(val key: String, val setting: BooleanKey) {
+    TITLE("title", Keys.PLAYER_TITLE),
+    ACTIONS("actions", Keys.PLAYER_ACTIONS),
+    PROGRESS("progress", Keys.PLAYER_PROGRESS),
+    INFO("info", Keys.PLAYER_INFO),
+    PLAYBACK("playback", Keys.PLAYER_PLAYBACK),
+    VOLUME("volume", Keys.PLAYER_VOLUME);
+
+    companion object {
+        fun ordered(keys: List<String>): List<PlayerRow> {
+            val rows = keys.mapNotNull { key -> entries.find { it.key == key } }.distinct().toMutableList()
+            // Older layouts had the title under the cover and the status line under the times.
+            if (TITLE !in rows) rows.add(0, TITLE)
+            for (row in entries) if (row != INFO && row !in rows) rows.add(row)
+            if (INFO !in rows) rows.add(rows.indexOf(PROGRESS) + 1, INFO)
+            return rows
+        }
+    }
+}
+
 /** A place on the player's page, in pixels. */
 data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float) {
     val width: Float get() = right - left
@@ -80,7 +104,7 @@ data class PlayerPlaces(
     val lyrics: Box,
     /** Where the lyrics end over the buttons (their own bottom: nothing is under them). */
     val lyricsCut: Float,
-    /** Where the small buttons' row begins while the lyrics have the cover's place: right over the seek bar, on every screen. */
+    /** The action row's resting place when lyrics replace the cover. */
     val optionsLow: Float,
     /** Where the cover goes while the lyrics have its place; null: there is no room. */
     val corner: Box?,
@@ -88,6 +112,11 @@ data class PlayerPlaces(
     /** How much of the lyrics' head there is: 1 in a column, 0 with the cover beside the title, which stays where it is. */
     val headed: Float,
 ) {
+    /** The seek time may replace the action buttons only when they immediately precede the slider. */
+    val actionsAboveSeek: Boolean get() = options.top < seek.top && transport.top !in options.top..<seek.top &&
+        info.top !in options.top..<seek.top && status.top !in options.top..<seek.top &&
+        (volume == null || volume.top !in options.top..<seek.top)
+
     /** These on their way to [other] (0..1). What cannot be in between is the nearer one's. */
     fun toward(other: PlayerPlaces, t: Float): PlayerPlaces {
         if (t <= 0f) return this
@@ -117,12 +146,12 @@ data class PlayerPlaces(
          * The places in [window], with the queue ([queueOpen]) at the start of a large screen. [infoHeight]: the title and the artist as
          * they are; [headHeight]: the row over the lyrics. [withVolume]: the volume bar is there.
          */
-        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean): PlayerPlaces {
-            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume)
+        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean = true, order: List<PlayerRow> = PlayerRow.entries, withProgress: Boolean = true): PlayerPlaces {
+            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume, withStatus, order, withProgress)
             return if (window.rtl) places.mirrored(window.width) else places
         }
 
-        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean): PlayerPlaces {
+        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean, order: List<PlayerRow>, withProgress: Boolean): PlayerPlaces {
             val w = window.width
             val h = window.height
             val large = window.large
@@ -151,18 +180,97 @@ data class PlayerPlaces(
                 large -> 0.037f
                 else -> 0.045f
             } * h
-            val volumeRoom = if (withVolume) dp(VOLUME_DP + VOLUME_UNDER_DP) else 0f
-            val transportEnd = foot - maxOf(under, volumeRoom)
-            val transport = Box(rowStart, transportEnd - dp(if (large && window.smallest < 600) 72f else 84f), rowEnd, transportEnd)
+            // The usual bottom margin already includes the slider. Leave a small edge when it is turned off.
+            val volumeRoom = dp(VOLUME_DP + VOLUME_UNDER_DP)
+            val bottomGap = when {
+                withVolume -> maxOf(under, volumeRoom) - dp(VOLUME_DP)
+                land -> 0f
+                else -> maxOf(dp(8f), under - volumeRoom)
+            }
+            val compact = beside && foot - bar.bottom < dp(260f)
+            val actionSize = dp(if (compact) 48f else OPTIONS_DP)
+            val titlePadding = dp(if (compact) 0f else 4f)
+            val statusHeight = dp(if (compact) 22f else STATUS_DP)
+            val buttonHeight = dp(if (large && window.smallest < 600) 72f else 84f)
             val timesDown = dp(if (large) 29f else 23f)
             val near = if (large) 0.027f * h else dp(8f)
             val row = maxOf(near, timesDown + dp(TIMES_DP + STATUS_DP - STATUS_OVER_DP - SEEK_DP))
-            // Over it there must still be room for the title and the artist, and in a column for a small cover.
+            val actionsGap = if (large) 0.017f * h else 0f
+            val actionsHeight = if (PlayerRow.ACTIONS in order) actionSize + actionsGap else 0f
+            val visible = order.filterNot { (it == PlayerRow.VOLUME && !withVolume) || (it == PlayerRow.INFO && !withStatus) }
+            val titleAtCover = visible.firstOrNull() == PlayerRow.TITLE
+            val titleRoom = if (titleAtCover) infoHeight else 0f
+            val movedTitle = if (!titleAtCover && PlayerRow.TITLE in visible) infoHeight + 2 * titlePadding else 0f
+            // Keep the original compact, shared line only while information follows the seek bar.
+            val attached = visible.getOrNull(visible.indexOf(PlayerRow.PROGRESS) + 1) == PlayerRow.INFO
+            val ownStatus = withStatus && !attached
+            val rows = visible.filterNot { (it == PlayerRow.TITLE && titleAtCover) || (it == PlayerRow.INFO && attached) }
+            // The seek labels can extend into the empty edge of a button row, but not over the volume slider or navigation bar.
+            val afterSeek = rows.getOrNull(rows.indexOf(PlayerRow.PROGRESS) + 1)
+            val separate = afterSeek == null || afterSeek == PlayerRow.VOLUME || afterSeek == PlayerRow.TITLE || afterSeek == PlayerRow.INFO
             val over = if (beside) maxOf(if (large) window.top + 0.24f * h else 0.2f * h, bar.bottom) else bar.bottom + 0.025f * h + dp(LEAST_DP + 4f)
-            val statusAlone = transport.top - row - dp(SEEK_DP + OPTIONS_DP) - (if (large) 0.017f * h else 0f) >= over + infoHeight
-            val seekEnd = transport.top - if (statusAlone) row else near
-            val seek = Box(rowStart, seekEnd - dp(SEEK_DP), rowEnd, seekEnd)
-            val lowest = seek.top - (if (large) 0.017f * h else 0f) - dp(OPTIONS_DP)
+            val shortGap = if (compact) timesDown + dp(TIMES_DP - SEEK_DP) else near + if (separate) dp(TIMES_OVER_DP) else 0f
+            val fullGap = row + if (separate) dp(STATUS_OVER_DP) else 0f
+            // A short landscape window may need a shorter playback row to fit the title above the first control.
+            val availableHeight = foot - bottomGap - actionsHeight - (if (withVolume) dp(VOLUME_DP) else 0f) -
+                movedTitle - (if (ownStatus) statusHeight else 0f)
+            val compactProgress = if (withProgress) dp(SEEK_DP) + shortGap else if (attached) dp(STATUS_DP) else 0f
+            val transportHeight = when {
+                PlayerRow.PLAYBACK !in rows -> 0f
+                beside -> (availableHeight - over - titleRoom - compactProgress).coerceIn(dp(48f), buttonHeight)
+                else -> buttonHeight
+            }
+            val beforeProgress = availableHeight - transportHeight
+            val statusAlone = ownStatus || (attached && (!withProgress || !compact && beforeProgress - fullGap - dp(SEEK_DP) >= over + titleRoom))
+            val progressHeight = if (withProgress && statusAlone && attached) dp(SEEK_DP) + fullGap else compactProgress
+            // Spend only spare height on spacing. Hidden controls leave no gap behind.
+            val blockTop = beforeProgress - progressHeight
+            val gaps = (rows.count { it != PlayerRow.PROGRESS || progressHeight > 0f } - 1).coerceAtLeast(0)
+            val rowGap = if (gaps == 0 || compact) 0f else ((blockTop - over - titleRoom) / gaps).coerceIn(0f, dp(4f))
+            val lowest = blockTop - gaps * rowGap
+            val ends = dp(SEEK_SIDE_DP)
+            var cursor = lowest
+            var titleTop = lowest
+            var statusTop = lowest
+            var actionTop = lowest
+            var seekTop = lowest
+            var transportTop = lowest
+            var volume: Box? = null
+            for (item in rows) {
+                if (item == PlayerRow.PROGRESS && progressHeight == 0f) {
+                    seekTop = cursor
+                    continue
+                }
+                if (cursor > lowest) cursor += rowGap
+                when (item) {
+                    PlayerRow.TITLE -> {
+                        titleTop = cursor + titlePadding
+                        cursor += movedTitle
+                    }
+                    PlayerRow.INFO -> {
+                        statusTop = cursor
+                        cursor += statusHeight
+                    }
+                    PlayerRow.ACTIONS -> {
+                        actionTop = cursor
+                        cursor += actionsHeight
+                    }
+                    PlayerRow.PROGRESS -> {
+                        seekTop = cursor
+                        cursor += progressHeight
+                    }
+                    PlayerRow.PLAYBACK -> {
+                        transportTop = cursor
+                        cursor += transportHeight
+                    }
+                    PlayerRow.VOLUME -> {
+                        volume = Box(rowStart + ends, cursor, rowEnd - ends, cursor + dp(VOLUME_DP))
+                        cursor += dp(VOLUME_DP)
+                    }
+                }
+            }
+            val transport = Box(rowStart, transportTop, rowEnd, transportTop + transportHeight)
+            val seek = Box(rowStart, seekTop, rowEnd, seekTop + if (withProgress) dp(SEEK_DP) else 0f)
 
             // From the top down: the cover, and the title under or beside it.
             val small: Float
@@ -192,7 +300,8 @@ data class PlayerPlaces(
                         window.smallest >= 320 -> 0.34f
                         else -> 0.4f
                     }
-                    size = minOf(0.85f * w, most * h)
+                    val extra = (if (withVolume) 0f else dp(VOLUME_DP)) + (if (withStatus) 0f else row - near)
+                    size = minOf(0.9f * w, minOf(0.85f * w, most * h) + extra * 0.6f)
                     small = maxOf(0.47f * w, dp(SMALLEST_DP))
                 }
             }
@@ -206,14 +315,17 @@ data class PlayerPlaces(
                 cover = square(x, y - size / 2f, size)
                 val less = minOf(small, size)
                 coverPaused = square(x, y - less / 2f, less)
-                infoTop = maxOf(if (large) window.top + 0.24f * h else 0.2f * h, bar.bottom)
+                // In a wide window the lyrics take the left pane. Use the space above the
+                // controls in the right pane for the cover, keeping the artist clear of row one.
+                val preferred = if (large) lowest - titleRoom - dp(24f) else 0.2f * h
+                infoTop = maxOf(bar.bottom, minOf(preferred, lowest - titleRoom))
                 infoPausedTop = infoTop
             } else {
                 val x = (columnStart + end) / 2f
                 val from = maxOf((if (!large) 0.12f else if (window.smallest >= 800 && !land) 0.14f else 0.11f) * h, bar.bottom)
                 val gap = 0.025f * h
                 // No larger than the room it has over the small buttons, its title and artist included.
-                val room = lowest - from - gap - infoHeight - dp(4f)
+                val room = lowest - from - gap - titleRoom - dp(4f)
                 size = minOf(size, room).coerceAtLeast(0f)
                 if (size < dp(LEAST_DP)) size = 0f
                 cover = square(x, from, size)
@@ -225,26 +337,32 @@ data class PlayerPlaces(
             }
             val across = (1 - WORDS) / 2f * (end - columnStart)
             fun info(top: Float) = Box(columnStart + across, top, end - across, top + infoHeight)
-            val info = info(infoTop)
-            val infoPaused = info(infoPausedTop)
-            // Sideways the small buttons stand half way between the artist and the seek bar, upright right over it.
+            val info = info(if (titleAtCover) infoTop else titleTop)
+            val infoPaused = if (titleAtCover) info(infoPausedTop) else info
+            // In landscape only the first row has room to move toward the artist.
             fun options(under: Box): Box {
-                val top = if (land) maxOf(under.bottom, minOf(lowest, (under.bottom + lowest) / 2f)) else lowest
-                return Box(rowStart, top, rowEnd, top + dp(OPTIONS_DP))
+                val top = if (land && titleAtCover && rows.firstOrNull() == PlayerRow.ACTIONS) maxOf(under.bottom, (under.bottom + actionTop) / 2f) else actionTop
+                return Box(rowStart, top, rowEnd, top + if (actionsHeight > 0f) actionSize else 0f)
             }
             val options = options(info)
 
-            val ends = dp(SEEK_SIDE_DP)
-            val timesTop = seek.top + timesDown
-            val timesEnd = if (statusAlone) timesTop + dp(TIMES_DP) else transport.top + dp(TIMES_OVER_DP)
+            val timesTop = if (withProgress) seek.top + timesDown else seek.top
+            val timesEnd = when {
+                !withProgress -> timesTop
+                compact || statusAlone && attached -> timesTop + dp(TIMES_DP)
+                else -> seek.bottom + near + dp(TIMES_OVER_DP)
+            }
             val timeWidth = dp(if (large) 84f else 64f)
             val elapsed = Box(seek.left + ends, timesTop, seek.left + ends + timeWidth, timesEnd)
             val remaining = Box(seek.right - ends - timeWidth, timesTop, seek.right - ends, timesEnd)
-            val status = if (statusAlone) Box(seek.left + ends, timesEnd, seek.right - ends, timesEnd + dp(STATUS_DP)) else Box(elapsed.right, timesTop, remaining.left, timesEnd)
-            val volume = if (withVolume) Box(seek.left + ends, transport.bottom, seek.right - ends, transport.bottom + dp(VOLUME_DP)) else null
+            val status = when {
+                ownStatus -> Box(rowStart + ends, statusTop, rowEnd - ends, statusTop + statusHeight)
+                statusAlone -> Box(seek.left + ends, timesEnd, seek.right - ends, timesEnd + dp(STATUS_DP))
+                else -> Box(elapsed.right, timesTop, remaining.left, timesEnd)
+            }
 
             val head = Box(columnStart, bar.bottom, end, bar.bottom + headHeight)
-            val list = seek.top - dp(PANEL_OVER_SEEK_DP)
+            val list = if (rows.firstOrNull() == PlayerRow.ACTIONS) lowest + actionsHeight - dp(PANEL_OVER_SEEK_DP) else lowest
             val lyrics = if (beside) Box(start, bar.bottom, middle, foot) else Box(columnStart, head.bottom, end, foot)
             val corner = if (!beside) {
                 val inset = (headHeight - dp(HEAD_COVER_DP)) / 2f
@@ -252,8 +370,11 @@ data class PlayerPlaces(
                 Box(left, head.top + inset, left + dp(HEAD_COVER_DP), head.top + inset + dp(HEAD_COVER_DP))
             } else {
                 val gap = dp(CORNER_GAP_DP)
-                val room = minOf(dp(CORNER_DP), infoTop - bar.bottom - 2 * gap)
-                if (room < CORNER_LEAST * dp(CORNER_DP)) null else square(info.centerX, infoTop - gap - room, room)
+                val endOfCover = if (titleAtCover) infoTop else lowest
+                val available = endOfCover - bar.bottom - 2 * gap
+                val room = minOf(if (large) 0.78f * (end - columnStart) else dp(CORNER_DP), available)
+                if (room < CORNER_LEAST * dp(CORNER_DP)) null
+                else square(info.centerX, bar.bottom + gap + (available - room) / 2f, room)
             }
             val queue = when {
                 large -> if (queueOpen) Box(start, 0f, middle, h) else Box(start - middle, 0f, 0f, h)
@@ -265,7 +386,7 @@ data class PlayerPlaces(
                 column = Box(columnStart, 0f, end, h), options = options, optionsPaused = options(infoPaused), seek = seek, elapsed = elapsed,
                 remaining = remaining, status = status, statusAlone = statusAlone, transport = transport,
                 volume = volume, head = head, lyrics = lyrics, lyricsCut = if (beside) lyrics.height else (list - lyrics.top).coerceAtLeast(0f),
-                optionsLow = if (beside) options.top else maxOf(options.top, lowest),
+                optionsLow = if (beside) options.top else maxOf(options.top, actionTop),
                 corner = corner, queue = queue, headed = if (beside) 0f else 1f,
             )
         }

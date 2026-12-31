@@ -6,11 +6,11 @@
     <dimen name="now_playing_artist_line">21dp</dimen>
     <dimen name="now_playing_artist_gap">4dp</dimen>
     <dimen name="now_playing_time">16dp</dimen>
-    <dimen name="now_playing_glyph">31.5dp</dimen>
-    <dimen name="now_playing_add_glyph">32.5dp</dimen>
+    <dimen name="now_playing_glyph">29dp</dimen>
     <dimen name="now_playing_skip_glyph">33.5dp</dimen>
     <dimen name="now_playing_mode_glyph">31.5dp</dimen>
-    <dimen name="now_playing_play_glyph">39dp</dimen>
+    <dimen name="now_playing_disc">60dp</dimen>
+    <dimen name="now_playing_play_glyph">35dp</dimen>
     <dimen name="now_playing_play_spinner">36dp</dimen>
     <dimen name="now_playing_ripple">63dp</dimen>
     <bool name="now_playing_volume">true</bool>

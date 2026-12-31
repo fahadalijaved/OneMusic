@@ -4,8 +4,13 @@ import android.content.Context
 import android.content.res.Configuration
 import android.util.AttributeSet
 import android.util.SparseArray
+import android.view.LayoutInflater
 import android.view.View
+import android.widget.LinearLayout
 import androidx.core.graphics.Insets
+import androidx.core.view.isVisible
+import com.fahadali.onemusic.engine.settings.Keys
+import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.R
 
 /**
@@ -29,6 +34,55 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
             field = value
             requestLayout()
         }
+
+    private var buttons: List<PlayerAction>? = null
+    private var withStatus = true
+    private var withProgress = true
+    private var order: List<PlayerRow> = PlayerRow.entries
+
+    /** The preview and the real player use the same controls and sizing rules. */
+    fun applyControls(settings: SettingsStore) {
+        val selected = PlayerAction.buttons(settings)
+        val options = part(R.id.np_options) as LinearLayout
+        if (selected != buttons) {
+            for (action in PlayerAction.entries) part(action.id).isVisible = action in selected
+            selected.forEach { options.bringChildToFront(part(it.id)) }
+            buttons = selected
+        }
+        options.isVisible = settings[Keys.PLAYER_ACTIONS] && selected.isNotEmpty()
+        val rows = PlayerRow.ordered(settings[Keys.PLAYER_ORDER]).filter {
+            when (it) {
+                PlayerRow.ACTIONS -> options.isVisible
+                PlayerRow.PROGRESS, PlayerRow.INFO -> true // Always reserve a position for errors.
+                else -> settings[it.setting]
+            }
+        }
+        if (withProgress != settings[Keys.PLAYER_PROGRESS]) {
+            withProgress = settings[Keys.PLAYER_PROGRESS]
+            requestLayout()
+        }
+        part(R.id.np_info).isVisible = settings[Keys.PLAYER_TITLE]
+        part(R.id.np_transport).isVisible = settings[Keys.PLAYER_PLAYBACK]
+        part(R.id.np_seek).isVisible = withProgress
+        part(R.id.np_elapsed).isVisible = withProgress
+        part(R.id.np_remaining).isVisible = withProgress
+        if (rows != order) {
+            order = rows
+            requestLayout()
+        }
+        withVolume = resources.getBoolean(R.bool.now_playing_volume) && settings[Keys.PLAYER_VOLUME]
+        part(R.id.np_volume).isVisible = withVolume
+        part(R.id.np_shuffle).isVisible = settings[Keys.PLAYER_MODES]
+        part(R.id.np_repeat).isVisible = settings[Keys.PLAYER_MODES]
+        part(R.id.np_switch_slot).isVisible = settings[Keys.PLAYER_VIDEO]
+    }
+
+    fun showStatus(show: Boolean) {
+        if (withStatus == show) return
+        withStatus = show
+        part(R.id.np_status).isVisible = show
+        requestLayout()
+    }
 
     /** How far the queue stands open at a large screen's start: 0 not at all, 1 all of it. */
     var queueShare = 0f
@@ -65,6 +119,14 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         controls = findViewById(R.id.np_controls)
         info = findViewById(R.id.np_info)
         head = findViewById(R.id.np_head)
+        val options = findViewById<LinearLayout>(R.id.np_options)
+        for (action in PlayerAction.entries) {
+            val button = LayoutInflater.from(context).inflate(R.layout.player_action, options, false) as PlayerButton
+            button.id = action.id
+            button.contentDescription = context.getString(action.title)
+            button.setImageResource(action.icon)
+            options.addView(button)
+        }
     }
 
     /** The page's parts, looked up once: it is laid out for each frame as the queue comes and goes. */
@@ -84,7 +146,7 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         val anyHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         info.measure(anyWidth, anyHeight)
         head.measure(anyWidth, anyHeight)
-        fun of(queueOpen: Boolean) = PlayerPlaces.of(window, info.measuredHeight - spare, head.measuredHeight.toFloat(), queueOpen, withVolume)
+        fun of(queueOpen: Boolean) = PlayerPlaces.of(window, if (PlayerRow.TITLE in order) info.measuredHeight - spare else 0f, head.measuredHeight.toFloat(), queueOpen, withVolume, withStatus, order, withProgress)
         val alone = of(queueOpen = false)
         val now = if (window.large && queueShare > 0f) alone.toward(of(queueOpen = true), queueShare) else alone
         places = now
@@ -105,7 +167,7 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         // The cover's page, as high as the cover: what taps after a first one are read from.
         put(R.id.np_art_slot, Box(at.pane.left, minOf(at.cover.top, at.coverPaused.top), at.pane.right, maxOf(at.cover.bottom, at.coverPaused.bottom)))
 
-        val top = minOf(at.options.top, at.optionsPaused.top)
+        val top = minOf(at.options.top, at.optionsPaused.top, at.seek.top, at.status.top, at.transport.top, at.volume?.top ?: Float.MAX_VALUE)
         val area = Box(at.column.left, top, at.column.right, window.height)
         put(controls, area)
         fun within(id: Int, box: Box?) = controls.put(part(id), box, area.left, area.top)
@@ -119,7 +181,8 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         fun dp(value: Float) = value * density
         val time = part(R.id.np_scrub_time)
         time.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        val timeEnd = at.seek.top - dp(TIME_OVER_SEEK_DP)
+        // With no action buttons above the slider the live time replaces its labels instead.
+        val timeEnd = if (at.actionsAboveSeek) at.seek.top - dp(TIME_OVER_SEEK_DP) else at.elapsed.top + time.measuredHeight
         within(R.id.np_scrub_time, Box(at.seek.left, timeEnd - time.measuredHeight, at.seek.left + dp(TIME_WIDTH_DP), timeEnd))
         val hint = part(R.id.np_scrub_hint)
         val across = at.seek.width

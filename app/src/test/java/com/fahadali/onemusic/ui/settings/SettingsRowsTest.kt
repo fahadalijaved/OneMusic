@@ -1,8 +1,11 @@
 package com.fahadali.onemusic.ui.settings
 
+import android.graphics.drawable.LayerDrawable
+import androidx.core.view.descendants
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceGroup
+import androidx.preference.TwoStatePreference
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
@@ -11,12 +14,15 @@ import com.fahadali.onemusic.engine.settings.QueueOnTap
 import com.fahadali.onemusic.engine.settings.ThemeModes
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.screens.Screens
+import com.fahadali.onemusic.ui.settings.SettingsActivity.Page
+import dev.oneuiproject.oneui.widget.CardItemView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -28,7 +34,7 @@ class SettingsRowsTest {
 
     private val settings get() = Screens.app().graph.settings
 
-    private fun page(page: SettingsActivity.Page, before: () -> Unit = {}, block: (SettingsActivity, PreferenceFragmentCompat) -> Unit) {
+    private fun page(page: Page, before: () -> Unit = {}, block: (SettingsActivity, PreferenceFragmentCompat) -> Unit) {
         Screens.prepare()
         before()
         ActivityScenario.launch<SettingsActivity>(SettingsActivity.intent(Screens.app(), page)).use { sc ->
@@ -42,7 +48,69 @@ class SettingsRowsTest {
     private inline fun <reified T : Preference> PreferenceFragmentCompat.row(key: String): T = findPreference<Preference>(key) as T
 
     @Test
-    fun darkModeIsOneRowWithItsValue() = page(SettingsActivity.Page.SETTINGS) { a, f ->
+    fun settingsShowsContainedIconsAndOpensEachPage() = page(Page.SETTINGS) { a, f ->
+        val destinations = mapOf(
+            "account_youtube" to Page.YOUTUBE_ACCOUNT,
+            "scrobbling" to Page.SCROBBLING,
+            "group_playback" to Page.PLAYBACK,
+            "group_audio" to Page.AUDIO,
+            "group_player" to Page.PLAYER,
+            "group_playlists" to Page.PLAYLISTS,
+            "downloads" to Page.DOWNLOADS,
+            "storage" to Page.STORAGE,
+            "group_look" to Page.DISPLAY,
+            "group_general" to Page.NOTIFICATIONS_UPDATES,
+            "report" to Page.REPORT,
+            "about" to Page.ABOUT,
+        )
+        if (System.getProperty("screens.out") != null) Screens.shot(a, "settings-categories")
+        val cards = f.listView.descendants.filterIsInstance<CardItemView>().toList()
+        assertTrue(cards.isNotEmpty())
+        for (card in cards) assertEquals(2, (card.icon as LayerDrawable).numberOfLayers)
+        assertNull(f.findPreference<Preference>("dark_mode"))
+        assertNull(f.findPreference<Preference>("crossfade"))
+        for ((key, target) in destinations) {
+            val row = f.row<Preference>(key)
+            assertEquals(a.getString(target.titleRes), row.title)
+            row.performClick()
+            assertEquals(target.name, shadowOf(a).nextStartedActivity?.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        }
+    }
+
+    @Test
+    fun categoriesOpenTheirExistingSubpages() {
+        fun opens(category: Page, key: String, target: Page) = page(category) { a, f ->
+            f.row<Preference>(key).performClick()
+            assertEquals(target.name, shadowOf(a).nextStartedActivity?.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        }
+        opens(Page.PLAYER, "lyrics", Page.LYRICS)
+        opens(Page.PLAYBACK, "sleep_timer", Page.SLEEP_TIMER)
+        opens(Page.NOTIFICATIONS_UPDATES, "app_update", Page.UPDATE)
+    }
+
+    @Test
+    fun autoMixPausesManualCrossfadeWithoutLosingItsDuration() = page(Page.AUDIO, before = {
+        settings[Keys.CROSSFADE_SECONDS] = 6
+    }) { a, f ->
+        val autoMix = f.row<TwoStatePreference>("auto_mix")
+        val crossfade = f.row<SliderRowPreference>("crossfade")
+        assertFalse(autoMix.isChecked)
+        assertTrue(crossfade.isEnabled)
+        autoMix.performClick()
+        Screens.settle(200)
+        if (System.getProperty("screens.out") != null) Screens.shot(a, "settings-automix")
+        assertTrue(settings[Keys.AUTO_MIX])
+        assertFalse(crossfade.isEnabled)
+        assertEquals(6, settings[Keys.CROSSFADE_SECONDS])
+        settings[Keys.AUTO_MIX] = false
+        Screens.settle(200)
+        assertFalse(autoMix.isChecked)
+        assertTrue(crossfade.isEnabled)
+        assertEquals(6, settings[Keys.CROSSFADE_SECONDS])
+    }
+
+    @Test
+    fun darkModeIsOneRowWithItsValue() = page(Page.DISPLAY) { a, f ->
         val row = f.row<ChoicePreference>("dark_mode")
         assertEquals(a.getString(R.string.settings_dark_mode_system), row.summary.toString())
         assertEquals(listOf(ThemeModes.SYSTEM, ThemeModes.DARK, ThemeModes.LIGHT), row.entryValues.map { it.toString() })
@@ -60,7 +128,7 @@ class SettingsRowsTest {
     }
 
     @Test
-    fun whatATapDoesStandsInThePage() = page(SettingsActivity.Page.QUEUE) { _, f ->
+    fun whatATapDoesStandsInThePage() = page(Page.QUEUE) { _, f ->
         val group = f.row<PreferenceGroup>("on_tap")
         val rows = (0 until group.preferenceCount).map { group.getPreference(it) as RadioRowPreference }
         assertEquals(QueueOnTap.ALL.size, rows.size)
@@ -71,7 +139,7 @@ class SettingsRowsTest {
     }
 
     @Test
-    fun aTapOnTheSleepTimerSetsItAndClosesThePage() = page(SettingsActivity.Page.SLEEP_TIMER) { a, f ->
+    fun aTapOnTheSleepTimerSetsItAndClosesThePage() = page(Page.SLEEP_TIMER) { a, f ->
         val timer = Screens.app().graph.sleepTimer
         assertTrue(f.row<RadioRowPreference>("sleep_off").isChecked)
         assertFalse("nothing to add minutes to", f.row<Preference>("sleep_more").isVisible)
@@ -82,7 +150,7 @@ class SettingsRowsTest {
     }
 
     @Test
-    fun theRunningTimeIsSaidInItsRow() = page(SettingsActivity.Page.SLEEP_TIMER, before = { Screens.app().graph.sleepTimer.start(100) }) { _, f ->
+    fun theRunningTimeIsSaidInItsRow() = page(Page.SLEEP_TIMER, before = { Screens.app().graph.sleepTimer.start(100) }) { _, f ->
         val timer = Screens.app().graph.sleepTimer
         val own = f.row<RadioRowPreference>("sleep_custom")
         assertTrue(own.isChecked)

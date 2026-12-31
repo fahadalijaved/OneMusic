@@ -16,8 +16,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.MenuItemCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -25,6 +23,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.common.ThemeColors
@@ -61,10 +60,7 @@ class AboutFragment : Fragment(R.layout.fragment_about) {
         view.findViewById<Button>(R.id.about_credits).setOnClickListener { open(SettingsActivity.Page.CREDITS) }
         followUpdates(view, first = savedInstanceState == null)
         activity?.findViewById<ToolbarLayout>(R.id.settings_frame)?.let(::dressBar)
-        ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
-            insets
-        }
+        view.leaveBottomRoom()
         place()
     }
 

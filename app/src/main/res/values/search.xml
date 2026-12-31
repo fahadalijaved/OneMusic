@@ -54,7 +54,7 @@
     <string name="search_clear_all">Clear all</string>
     <string name="search_remove_recent">Remove %1$s from recent searches</string>
     <string name="search_recents_empty">No recent searches</string>
-    <string name="search_recents_off">Recent searches are turned off. You can turn them on in Settings, under Storage and data.</string>
+    <string name="search_recents_off">Recent searches are turned off. You can turn them on in Settings > Storage and data.</string>
 
     <!-- A recent result's kind, on its second line. -->
     <string name="search_kind_song">Song</string>

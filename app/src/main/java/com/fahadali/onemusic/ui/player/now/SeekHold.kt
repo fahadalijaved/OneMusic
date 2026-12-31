@@ -15,6 +15,9 @@ import com.fahadali.onemusic.ui.player.motion.Ease
  */
 class SeekHold(page: View, private val seek: View, private val times: List<View>, private val options: View) {
 
+    private val layout = page.findViewById<PlayerPageLayout>(R.id.np_column)
+    private val status = page.findViewById<View>(R.id.np_status)
+    private var replaced = options
     private val time: TextView = page.findViewById(R.id.np_scrub_time)
     private val hint: TextView = page.findViewById(R.id.np_scrub_hint)
     private var held = false
@@ -32,6 +35,7 @@ class SeekHold(page: View, private val seek: View, private val times: List<View>
     /** The finger is down on the bar at [x]. */
     fun down(x: Float) {
         if (!seek.isEnabled) return
+        replaced = if (layout.places?.actionsAboveSeek == false) status else options
         held = true
         tell(R.string.seek_slower_hint)
         follow(x)
@@ -83,11 +87,11 @@ class SeekHold(page: View, private val seek: View, private val times: List<View>
         if (!seek.isShown || !ValueAnimator.areAnimatorsEnabled()) {
             time.alpha = alpha
             time.translationY = away
-            for (other in times + options) other.alpha = others
+            for (other in times + replaced) other.alpha = others
             return
         }
         if (on && time.alpha == 0f) time.translationY = FROM * time.height
-        val fades = (times + options).map { ObjectAnimator.ofFloat(it, View.ALPHA, others).setDuration(FADE_MS).apply { interpolator = Ease.EVEN } }
+        val fades = (times + replaced).map { ObjectAnimator.ofFloat(it, View.ALPHA, others).setDuration(FADE_MS).apply { interpolator = Ease.EVEN } }
         val shows = ObjectAnimator.ofFloat(time, View.ALPHA, alpha).setDuration(FADE_MS).apply {
             interpolator = Ease.EVEN
             startDelay = FADE_AFTER_MS

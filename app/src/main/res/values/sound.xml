@@ -8,7 +8,8 @@
     <string name="output_other">Connected speaker</string>
     <string name="output_playing_here">Playing here</string>
     <!-- The Bluetooth device playing: how the sound gets there. -->
-    <string name="output_show_codec">Playing here. Tap for codec details</string>
+    <string name="output_show_codec">Playing here. Tap for device and codec details</string>
+    <string name="output_identify_device">Playing here. Tap to identify this device</string>
     <!-- Allowed, but the phone only says it as a device connects. -->
     <string name="output_codec_later">The codec shows the next time it connects</string>
     <string name="output_bits">%1$d-bit</string>

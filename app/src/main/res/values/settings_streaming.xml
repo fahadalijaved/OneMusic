@@ -21,7 +21,7 @@
     <!-- A row's value when High is chosen and the account has Premium. -->
     <string name="audio_quality_prefetch_mobile">Load the next song early on mobile data</string>
     <string name="audio_quality_prefetch_mobile_summary">The next song starts at once, even where the signal is weak. Uses more data.</string>
-    <string name="audio_quality_footer">Premium members can get higher-quality streams. Turn on My account has Premium in Settings > Accounts > YouTube Music.</string>
+    <string name="audio_quality_footer">Premium members can get higher-quality streams. Turn on My account has Premium in Settings > YouTube Music.</string>
 
     <!-- Song cache group of Storage and data. -->
     <string name="storage_group_song_cache">Played songs</string>

@@ -43,16 +43,80 @@ class PlayerPlacesTest {
     }
 
     @Test
+    fun hidingTheStatusAndVolumeGivesSpaceBackToThePlayer() {
+        for (window in listOf(coverScreen, window(841f, 701f, 701), window(393f, 720f, 393, rtl = true))) {
+            val full = places(window)
+            val compact = PlayerPlaces.of(window, if (window.smallest >= 600) 60f else 44f, 60f, queueOpen = false, withVolume = false, withStatus = false)
+            assertNull(compact.volume)
+            assertFalse(compact.statusAlone)
+            assertTrue(compact.seek.top > full.seek.top)
+            assertTrue(compact.cover.width >= full.cover.width)
+            assertTrue(compact.options.bottom <= compact.seek.top)
+        }
+    }
+
+    @Test
+    fun reorderedRowsGetASmallGapAndKeepTheBottomEdge() {
+        val order = PlayerRow.ordered(listOf("playback", "progress", "actions", "volume"))
+        val p = PlayerPlaces.of(coverScreen, 44f, 60f, false, false, false, order)
+        assertEquals(4f, p.seek.top - p.transport.bottom, 0f)
+        assertEquals(12f, p.options.top - p.seek.bottom, 0f)
+        assertEquals(coverScreen.height - coverScreen.bottom - 8f, p.options.bottom, 0.01f)
+    }
+
+    @Test
+    fun unfoldedLyricsUseTheSpaceAboveTheControlsForArtwork() {
+        val order = PlayerRow.ordered(listOf("playback", "progress", "actions", "volume"))
+        val p = PlayerPlaces.of(window(920f, 698f, 698), 66f, 60f, false, false, false, order)
+        val cover = requireNotNull(p.corner)
+        assertTrue(cover.width > 200f)
+        assertTrue(cover.bottom < p.info.top && p.info.bottom < p.transport.top)
+        assertTrue(p.transport.top - p.info.bottom <= 25f)
+    }
+
+    @Test
+    fun everyOrderKeepsTheRowsInsideThePlayerAndAboveNavigation() {
+        fun orders(rows: List<PlayerRow>): List<List<PlayerRow>> = if (rows.isEmpty()) listOf(emptyList())
+            else rows.flatMap { first -> orders(rows - first).map { listOf(first) + it } }
+        assertEquals(PlayerRow.entries, PlayerRow.ordered(listOf("unknown", "actions", "actions")))
+        val windows = listOf(coverScreen, window(841f, 701f, 701), window(393f, 752f, 393, rtl = true), window(640f, 320f, 320))
+        for (order in orders(PlayerRow.entries)) for (w in windows) for (bits in 0..7) {
+            val volume = bits and 1 != 0 && (w.large || !w.landscape)
+            val p = PlayerPlaces.of(w, 44f, 60f, bits and 2 != 0, volume, bits and 4 != 0, order)
+            val rows = order.mapNotNull { row ->
+                when (row) {
+                    PlayerRow.TITLE -> p.info
+                    PlayerRow.INFO -> p.status.takeIf { bits and 4 != 0 && p.statusAlone }
+                    PlayerRow.ACTIONS -> p.options
+                    PlayerRow.PLAYBACK -> p.transport
+                    PlayerRow.PROGRESS -> p.seek
+                    PlayerRow.VOLUME -> p.volume
+                }
+            }
+            val label = "$order $w $bits"
+            assertTrue(label, rows.first().top >= p.bar.bottom - 0.1f)
+            for ((a, b) in rows.zipWithNext()) {
+                // A status line below the times shares the empty margin of the next button.
+                val margin = if (a == p.status && b in listOf(p.options, p.transport)) 12f else 0f
+                assertTrue("$label $a then $b", a.bottom <= b.top + margin + 0.1f)
+            }
+            assertTrue(label, rows.last().bottom <= w.height - w.bottom + 0.1f)
+            assertTrue(label, p.status.bottom <= w.height - w.bottom + 0.1f)
+            if (p.volume != null && p.volume.top > p.status.top) assertTrue(label, p.status.bottom <= p.volume.top + 0.1f)
+        }
+    }
+
+    @Test
     fun theButtonsStandFromTheBottomUp() {
         val p = places(coverScreen)
         val foot = 960f - 16f
         // The volume bar is in the room One UI leaves under the big buttons.
-        assertEquals(foot - 44f, p.transport.bottom, 1f)
-        assertEquals(p.transport.bottom, p.volume!!.top, 0f)
+        assertEquals(foot - 48f, p.transport.bottom, 1f)
+        assertEquals(p.transport.bottom + 4f, p.volume!!.top, 0f)
         assertTrue(p.volume!!.bottom <= foot)
         assertEquals(84f, p.transport.height, 0f)
         assertEquals(32f, p.seek.height, 0f)
-        assertEquals("right over the seek bar", p.seek.top, p.options.bottom, 0f)
+        assertEquals("above the seek bar", 4f, p.seek.top - p.options.bottom, 0f)
         assertEquals(62f, p.options.height, 0f)
         assertEquals("the line starts 30dp in", 30f, p.elapsed.left, 0.5f)
         assertEquals(411f - 30f, p.remaining.right, 0.5f)
@@ -63,8 +127,8 @@ class PlayerPlacesTest {
         assertTrue("nothing of it takes the bar's touches", p.status.top - p.seek.bottom >= 12f)
         assertTrue("and clear of the big buttons' glyphs", p.status.bottom < p.transport.centerY - 26f)
         assertEquals("the rows are one width", p.transport.left to p.transport.right, p.options.left to p.options.right)
-        // Without a volume bar it is the 4.5 % alone.
-        assertEquals(foot - 43.2f, places(coverScreen, withVolume = false).transport.bottom, 0.01f)
+        // Turning off the volume slider gives its room back to the controls.
+        assertEquals(foot - 8f, places(coverScreen, withVolume = false).transport.bottom, 0.01f)
     }
 
     /** On its side too the status line has a row of its own: the small buttons go up into the room under the artist. */
@@ -85,7 +149,7 @@ class PlayerPlacesTest {
         assertEquals(p.elapsed.right, p.status.left, 0f)
         assertEquals(p.remaining.left, p.status.right, 0f)
         assertEquals(p.elapsed.top, p.status.top, 0f)
-        assertEquals(8f, p.transport.top - p.seek.bottom, 0.01f)
+        assertEquals("time labels end before the compact button row", p.elapsed.bottom, p.transport.top, 0.01f)
     }
 
     @Test
@@ -110,7 +174,7 @@ class PlayerPlacesTest {
         assertEquals("in the middle of the height", p.cover.centerY, p.coverPaused.centerY, 0.01f)
         assertEquals("under the bar", p.bar.bottom, p.info.top, 0.01f)
         assertEquals("the big buttons on the edge", 393f, p.transport.bottom, 0.01f)
-        assertEquals("the small ones half way", (p.info.bottom + p.seek.top) / 2f, p.options.centerY, 0.5f)
+        assertEquals("halfway to the gap above the seek bar", (p.info.bottom + p.seek.top - 4f) / 2f, p.options.centerY, 0.5f)
         assertNull(p.volume)
         assertNull("no room for a small cover over the title", p.corner)
         assertEquals(0f, p.headed, 0f)
@@ -130,7 +194,7 @@ class PlayerPlacesTest {
         assertEquals(181f, sideways.cover.width, 1f)
         assertEquals(157f, sideways.coverPaused.width, 1f)
         val smaller = places(window(841f, 701f, 701), queueOpen = true)
-        assertEquals(222f, smaller.cover.width, 1f)
+        assertEquals("fits above the spaced rows", 219f, smaller.cover.width, 1f)
         assertEquals(171f, smaller.coverPaused.width, 1f)
         for (p in listOf(upright, sideways, smaller)) {
             assertEquals(1f, p.headed, 0f)
@@ -172,7 +236,7 @@ class PlayerPlacesTest {
     @Test
     fun theLyricsAndAPhonesQueueEndALittleOverTheSeekBar() {
         val p = places(coverScreen)
-        assertEquals(p.seek.top - 42f, p.queue.bottom, 0.01f)
+        assertEquals(p.options.bottom - 42f, p.queue.bottom, 0.01f)
         assertEquals("from the very top", 0f, p.queue.top, 0f)
         assertEquals(p.queue.bottom, p.lyrics.top + p.lyricsCut, 0.01f)
         assertEquals("behind the buttons to the screen's foot", 944f, p.lyrics.bottom, 0.01f)

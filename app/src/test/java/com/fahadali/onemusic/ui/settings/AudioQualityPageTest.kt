@@ -17,7 +17,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -100,14 +99,12 @@ class AudioQualityPageTest {
     }
 
     @Test
-    fun theSettingsRowNamesBothChoicesAndOpensThePage() = page(SettingsActivity.Page.SETTINGS) { f ->
-        val row = f.row("audio_quality")
-        assertEquals("High on Wi-Fi, high on mobile data", row.summary.toString())
+    fun audioShowsBothChoicesInline() = page(SettingsActivity.Page.AUDIO) { f ->
+        assertTrue(f.row("quality_wifi").summary.toString().startsWith("High"))
+        val mobile = f.row("quality_mobile")
+        assertTrue(mobile.summary.toString().startsWith("High"))
         settings[Keys.STREAM_QUALITY_MOBILE] = StreamQuality.NORMAL
         Screens.settle(200)
-        assertEquals("High on Wi-Fi, normal on mobile data", row.summary.toString())
-        row.performClick()
-        val opened = shadowOf(f.requireActivity()).nextStartedActivity
-        assertEquals(SettingsActivity.Page.AUDIO_QUALITY.name, opened?.getStringExtra(SettingsActivity.EXTRA_PAGE))
+        assertTrue(mobile.summary.toString().startsWith("Normal"))
     }
 }

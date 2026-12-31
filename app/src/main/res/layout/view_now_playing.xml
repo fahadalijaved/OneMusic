@@ -98,9 +98,8 @@
                 android:marqueeRepeatLimit="2"
                 android:singleLine="true"
                 android:textAlignment="viewStart"
-                android:textAppearance="@style/TextAppearance.OneMusic.PlayerSource"
-                android:textSize="17sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.OneMusic.PlayerTitle"
+                android:textSize="17sp" />
 
             <TextView
                 android:id="@+id/np_head_artist"
@@ -139,61 +138,7 @@
                 android:layout_height="match_parent"
                 android:baselineAligned="false"
                 android:clipChildren="false"
-                android:orientation="horizontal">
-
-                <com.fahadali.onemusic.ui.player.now.PlayerButton
-                    android:id="@+id/np_queue"
-                    style="@style/Widget.OneMusic.PlayerButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="18"
-                    android:contentDescription="@string/mini_player_queue"
-                    android:src="@drawable/ic_oui_list_audio"
-                    app:glyphbox="@dimen/now_playing_glyph" />
-
-                <!-- Lyrics in the cover's place (selected while they show); a tap on the cover does the same. -->
-                <com.fahadali.onemusic.ui.player.now.PlayerButton
-                    android:id="@+id/np_lyrics"
-                    style="@style/Widget.OneMusic.PlayerButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="20"
-                    android:contentDescription="@string/now_playing_lyrics"
-                    android:src="@drawable/ic_lyrics"
-                    app:glyphbox="@dimen/now_playing_glyph" />
-
-                <!-- The heart: the song in or out of the favourites (filled while it is one). -->
-                <com.fahadali.onemusic.ui.player.now.PlayerButton
-                    android:id="@+id/np_favourite"
-                    style="@style/Widget.OneMusic.PlayerButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="18"
-                    android:contentDescription="@string/now_playing_favourite"
-                    android:src="@drawable/ic_oui_heart_outline"
-                    app:glyphbox="@dimen/now_playing_glyph" />
-
-                <!-- Where the music plays (OutputSheet): it wears what that is. -->
-                <com.fahadali.onemusic.ui.player.now.PlayerButton
-                    android:id="@+id/np_output"
-                    style="@style/Widget.OneMusic.PlayerButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="20"
-                    android:contentDescription="@string/now_playing_output"
-                    android:src="@drawable/ic_oui_sound_bluetooth"
-                    app:glyphbox="@dimen/now_playing_glyph" />
-
-                <com.fahadali.onemusic.ui.player.now.PlayerButton
-                    android:id="@+id/np_add"
-                    style="@style/Widget.OneMusic.PlayerButton"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="18"
-                    android:contentDescription="@string/menu_add_to_playlist"
-                    android:src="@drawable/ic_oui_add"
-                    app:glyphbox="@dimen/now_playing_add_glyph" />
-            </LinearLayout>
+                android:orientation="horizontal" />
 
             <com.fahadali.onemusic.ui.player.now.WaveSeekBar
                 android:id="@+id/np_seek"
@@ -250,7 +195,7 @@
                     style="@style/Widget.OneMusic.PlayerButton"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="18"
+                    android:layout_weight="1"
                     android:contentDescription="@string/now_playing_shuffle"
                     android:src="@drawable/ic_oui_shuffle_off"
                     app:glyphbox="@dimen/now_playing_mode_glyph" />
@@ -258,9 +203,10 @@
                 <com.fahadali.onemusic.ui.player.now.PlayerButton
                     android:id="@+id/np_previous"
                     style="@style/Widget.OneMusic.PlayerButton"
+                    android:background="@drawable/player_transport_button"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="20"
+                    android:layout_weight="1"
                     android:contentDescription="@string/mini_player_previous"
                     android:src="@drawable/ic_player_previous"
                     app:glyphbox="@dimen/now_playing_skip_glyph" />
@@ -268,9 +214,10 @@
                 <FrameLayout
                     android:id="@+id/np_play"
                     style="@style/Widget.OneMusic.PlayerButton"
+                    android:background="@drawable/player_transport_button"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="18"
+                    android:layout_weight="1"
                     android:clickable="true"
                     android:contentDescription="@string/mini_player_play"
                     android:focusable="true">
@@ -303,9 +250,10 @@
                 <com.fahadali.onemusic.ui.player.now.PlayerButton
                     android:id="@+id/np_next"
                     style="@style/Widget.OneMusic.PlayerButton"
+                    android:background="@drawable/player_transport_button"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="20"
+                    android:layout_weight="1"
                     android:contentDescription="@string/mini_player_next"
                     android:src="@drawable/ic_player_next"
                     app:glyphbox="@dimen/now_playing_skip_glyph" />
@@ -315,7 +263,7 @@
                     style="@style/Widget.OneMusic.PlayerButton"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="18"
+                    android:layout_weight="1"
                     android:contentDescription="@string/now_playing_repeat"
                     android:src="@drawable/ic_oui_repeat_off"
                     app:glyphbox="@dimen/now_playing_mode_glyph" />

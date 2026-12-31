@@ -12,13 +12,12 @@
     <dimen name="now_playing_artist_touch">12dp</dimen>
     <dimen name="now_playing_time">11dp</dimen>
 
-    <!-- The boxes the buttons' glyphs are drawn in. As drawn: the heart 19 x 16dp, the plus 19, next and previous 18 x 13, shuffle and
-         repeat about 18 wide, the play triangle 18 x 22. -->
-    <dimen name="now_playing_glyph">24dp</dimen>
-    <dimen name="now_playing_add_glyph">25dp</dimen>
+    <!-- All actions share one square glyph box, independent of the selected shortcut. -->
+    <dimen name="now_playing_glyph">22dp</dimen>
     <dimen name="now_playing_skip_glyph">25.5dp</dimen>
     <dimen name="now_playing_mode_glyph">24dp</dimen>
-    <dimen name="now_playing_play_glyph">34dp</dimen>
+    <dimen name="now_playing_disc">48dp</dimen>
+    <dimen name="now_playing_play_glyph">28dp</dimen>
     <dimen name="now_playing_play_spinner">32dp</dimen>
     <!-- The round shade of a pressed one. -->
     <dimen name="now_playing_ripple">45dp</dimen>

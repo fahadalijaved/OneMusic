@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.onemusic.ui.common.pageBars
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.common.ThemeColors
@@ -222,7 +223,7 @@ class NowPlayingPanel(
         areaX = x
         areaY = y
         // As One UI 9.5 has it: from the pill to under the status bar and a bar of buttons.
-        val status = ViewCompat.getRootWindowInsets(sheet)?.getInsets(WindowInsetsCompat.Type.statusBars())?.top ?: 0
+        val status = ViewCompat.getRootWindowInsets(sheet)?.pageBars?.top ?: 0
         travel = (pill.top - status - page.barHeight).coerceAtLeast(1f)
         measured = true
         return true

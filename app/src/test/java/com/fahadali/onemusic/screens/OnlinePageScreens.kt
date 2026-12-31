@@ -320,5 +320,5 @@ object OnlinePageScreens {
     fun mixesPage() = browse("mixes", BrowseKind.MIXES, "Mixes")
 
     /** Settings > Playback, with Play songs instead of music videos (signed out: its line says it needs an account). */
-    fun settingsVersions() = SettingsScreens.page("settings-playback-versions", com.fahadali.onemusic.ui.settings.SettingsActivity.Page.SETTINGS)
+    fun settingsVersions() = SettingsScreens.page("settings-playback-versions", com.fahadali.onemusic.ui.settings.SettingsActivity.Page.PLAYBACK)
 }

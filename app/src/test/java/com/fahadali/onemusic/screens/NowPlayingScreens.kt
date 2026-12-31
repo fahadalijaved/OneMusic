@@ -109,7 +109,7 @@ object NowPlayingScreens {
 
     /** Where the music plays: this phone, and earbuds connected and playing. */
     fun output() = open("now-playing-output", { seed(1) }) { a ->
-        connectBuds()
+        connectBuds("Sam's Buds4 Pro")
         com.fahadali.onemusic.ui.player.now.OutputSheet.show(a)
     }
 
@@ -152,14 +152,14 @@ object NowPlayingScreens {
     private val LONG = CastDevice("long", "The Frame 65 in the upstairs living room", java.net.InetAddress.getLoopbackAddress(), 8009, tv = true)
     private val SPEAKER = CastDevice("speaker", "Kitchen speaker", java.net.InetAddress.getLoopbackAddress(), 8009, tv = false)
 
-    private fun connectBuds() {
+    private fun connectBuds(name: String = "Galaxy Buds4 Pro") {
         val audio = shadowOf(Screens.app().getSystemService(android.media.AudioManager::class.java))
         fun device(type: Int, name: String) = AudioDeviceInfoBuilder.newBuilder().setType(type).build().also {
             val port = org.robolectric.util.ReflectionHelpers.getField<Any>(it, "mPort")
             org.robolectric.util.ReflectionHelpers.setField(port, "mName", name)
         }
         audio.setOutputDevices(
-            listOf(device(android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "Phone"), device(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "Galaxy Buds4 Pro")),
+            listOf(device(android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "Phone"), device(android.media.AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, name)),
         )
     }
 

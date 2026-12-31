@@ -31,6 +31,9 @@
         android:id="@+id/np_menu_play_speed"
         android:title="@string/menu_play_speed" />
     <item
+        android:id="@+id/np_menu_customise"
+        android:title="@string/player_customise" />
+    <item
         android:id="@+id/np_menu_together"
         android:title="@string/listen_together_title" />
     <item
