@@ -48,6 +48,18 @@ class DeckSound(
 
     fun processor() = SoundProcessor().also { it.settings = now }
 
+    /** The playing deck's outro and whatever the paused deck has buffered of its intro. */
+    internal fun measureMix(enabled: Boolean) {
+        for (deck in decks) {
+            val processor = deck.processor
+            if (!enabled) processor.mixLevel = null
+            else if (processor.mixLevel == null) processor.mixLevel = MixLevel()
+        }
+    }
+
+    internal fun mixDb(player: ExoPlayer): Double? =
+        decks.firstOrNull { it.player === player }?.processor?.mixLevel?.db?.takeIf { it.isFinite() }
+
     /** [player] plays through [processor]. */
     fun follow(player: ExoPlayer, processor: SoundProcessor) {
         decks += Deck(player, processor)

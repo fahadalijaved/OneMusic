@@ -1,0 +1,4 @@
+<resources>
+    <string name="auto_mix">AutoMix</string>
+    <string name="auto_mix_summary">Adjust the crossfade to the volume of each song. Tracks from the same album play without a fade.</string>
+</resources>

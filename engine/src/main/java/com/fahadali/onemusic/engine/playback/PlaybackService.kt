@@ -239,6 +239,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
             // it has room for one song, and a fade would change them. Nor on a TV, which plays one song at a time.
             blends = { !party.inParty && PictureUris.pictureHeightOf(it.localConfiguration?.uri?.toString()) == null && !DirectOutput.status.value.active && deps.cast?.away != true },
             handOver = ::handOver,
+            sound = sound,
         )
         bounded = BoundedContexts(
             scope = scope,

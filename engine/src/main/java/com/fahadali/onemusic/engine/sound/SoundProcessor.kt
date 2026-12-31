@@ -23,6 +23,9 @@ class SoundProcessor : BaseAudioProcessor() {
 
     @Volatile var settings: SoundSettings = SoundSettings()
 
+    /** Only present while AutoMix has a second song cued. */
+    @Volatile internal var mixLevel: MixLevel? = null
+
     /** The gain that brings the song playing to the common loudness, in dB, and the one for the song after it ([nextSong]). */
     @Volatile var songGainDb: Float = 0f
     @Volatile var upcomingGainDb: Float = 0f
@@ -61,6 +64,7 @@ class SoundProcessor : BaseAudioProcessor() {
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT && inputAudioFormat.channelCount in 1..Filter.CHANNELS) inputAudioFormat else AudioFormat.NOT_SET
 
     override fun onFlush(streamMetadata: StreamMetadata) {
+        mixLevel?.reset()
         val format = inputAudioFormat
         if (format.sampleRate != sampleRate || format.channelCount != channels) {
             sampleRate = format.sampleRate
@@ -104,6 +108,7 @@ class SoundProcessor : BaseAudioProcessor() {
 
     /** The player's audio moves on to the next song here (the playback thread, between two buffers). */
     fun nextSong() {
+        mixLevel?.reset()
         measured = heardNow()
         soFar = null
         meter.restart()
@@ -145,6 +150,7 @@ class SoundProcessor : BaseAudioProcessor() {
             shape(inputBuffer, out, want)
         }
         out.flip()
+        mixLevel?.read(out, sampleRate, channels)
     }
 
     /** Nothing to do now, and nothing left over from a moment ago to ease out of. */

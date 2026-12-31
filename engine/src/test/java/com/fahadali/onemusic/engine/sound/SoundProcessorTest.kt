@@ -79,6 +79,25 @@ class SoundProcessorTest {
     }
 
     @Test
+    fun autoMixMeasuresOnlyTheLatestAudioAndDoesNotChangeIt() {
+        val meter = MixLevel()
+        val player = processor().apply { mixLevel = meter }
+        val input = tone(440.0, left = 0.5, right = -0.5)
+        assertArrayEquals(input, player.run(input))
+        assertEquals(-9.03, meter.db, 0.1)
+        player.run(ShortArray(rate / 5))
+        assertTrue("a single quiet beat is smoothed out", meter.db > -11.0)
+        player.run(ShortArray(rate * 2))
+        assertTrue("a silent tail replaces the earlier level", meter.db < -90.0)
+        player.nextSong()
+        assertTrue(meter.db.isNaN())
+        player.run(tone(440.0, seconds = 0.1))
+        assertEquals(-23.01, meter.db, 0.1)
+        player.flush(StreamMetadata.DEFAULT)
+        assertTrue(meter.db.isNaN())
+    }
+
+    @Test
     fun aBandLiftsItsOwnToneAndLeavesFarOnesAlone() {
         val bands = List(Bands.COUNT) { if (Bands.HZ[it] == 1_000) 6f else 0f }
         val sound = SoundSettings(on = true, bands = bands)

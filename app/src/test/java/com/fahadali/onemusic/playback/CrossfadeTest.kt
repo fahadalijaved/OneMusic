@@ -7,16 +7,23 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.audio.AudioProcessor.AudioFormat
+import androidx.media3.common.audio.AudioProcessor.StreamMetadata
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.engine.playback.Crossfade
 import com.fahadali.onemusic.engine.playback.SleepTimer
+import com.fahadali.onemusic.engine.playback.toMediaItem
+import com.fahadali.onemusic.engine.runtime.RuntimeState
 import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
+import com.fahadali.onemusic.engine.sound.DeckSound
 import java.io.IOException
 import java.lang.reflect.Proxy
+import java.nio.ByteBuffer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -150,7 +157,7 @@ class CrossfadeTest {
     private fun item(id: String) = MediaItem.Builder().setMediaId(id).build()
 
     /** "a" playing from the start of [ids], with [seconds] of crossfade. */
-    private fun TestScope.playing(vararg ids: String, seconds: Int = 5, timer: SleepTimer? = null): Deck {
+    private fun TestScope.playing(vararg ids: String, seconds: Int = 5, timer: SleepTimer? = null, sound: DeckSound? = null): Deck {
         val now = { testScheduler.currentTime }
         settings[Keys.CROSSFADE_SECONDS] = seconds
         val first = Deck("first", now).apply { session = 7 }
@@ -173,6 +180,7 @@ class CrossfadeTest {
                 if (stopOnArrival) current.playWhenReady = false
             },
             clock = now,
+            sound = sound,
         )
         fade.start()
         runCurrent()
@@ -240,6 +248,66 @@ class CrossfadeTest {
         playing("a", "b", seconds = 0)
         advanceTimeBy(59_000)
         assertTrue(built.isEmpty())
+    }
+
+    @Test
+    fun autoMixCanRunWithManualCrossfadeOffAndWithoutMeasurements() = runTest {
+        playing("a", "b", seconds = 0)
+        settings[Keys.AUTO_MIX] = true
+        advanceTimeBy(56_950)
+        assertTrue(handovers.isEmpty())
+        advanceTimeBy(100)
+        assertEquals(listOf("first" to "second"), handovers)
+        assertEquals(0, settings[Keys.CROSSFADE_SECONDS])
+    }
+
+    @Test
+    fun autoMixRespondsToThePlayingDeckGoingQuiet() = runTest {
+        val sound = DeckSound(settings, RuntimeState(), null)
+        settings[Keys.AUTO_MIX] = true
+        val first = playing("a", "b", seconds = 0, sound = sound)
+        val processor = sound.processor()
+        sound.follow(first.player, processor)
+        processor.configure(AudioFormat(48_000, 2, C.ENCODING_PCM_16BIT))
+        processor.flush(StreamMetadata.DEFAULT)
+        advanceTimeBy(54_900)
+        processor.queueInput(ByteBuffer.allocateDirect(48_000 * 4))
+        assertTrue(handovers.isEmpty())
+        advanceTimeBy(300)
+        assertEquals("the quiet ending allows a five-second overlap", listOf("first" to "second"), handovers)
+        advanceTimeBy(1_200)
+        assertEquals("the incoming song reaches full volume before the silence ends", 1f, second.volume)
+    }
+
+    @Test
+    fun switchingAutoMixOffRestoresTheManualFade() = runTest {
+        settings[Keys.AUTO_MIX] = true
+        playing("a", "b", seconds = 5)
+        advanceTimeBy(52_000)
+        settings[Keys.AUTO_MIX] = false
+        advanceTimeBy(3_050)
+        assertEquals(listOf("first" to "second"), handovers)
+        assertEquals(5, settings[Keys.CROSSFADE_SECONDS])
+    }
+
+    @Test
+    fun autoMixLeavesAdjacentAlbumTracksAlone() = runTest {
+        settings[Keys.AUTO_MIX] = true
+        val first = playing("a", "b")
+        first.change(Player.EVENT_TIMELINE_CHANGED) {
+            first.items.replaceAll { Song(it.mediaId, "Title", "Artist", null, albumId = "record").toMediaItem() }
+        }
+        advanceTimeBy(59_000)
+        assertTrue(built.isEmpty())
+    }
+
+    @Test
+    fun autoMixStopsWhenTheSpareRevealsAShortClip() = runTest {
+        settings[Keys.AUTO_MIX] = true
+        playing("a", "d")
+        advanceTimeBy(59_000)
+        assertTrue(second.items.isEmpty())
+        assertTrue(handovers.isEmpty())
     }
 
     @Test

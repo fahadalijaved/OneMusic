@@ -247,6 +247,24 @@ val MediaItem.isVideoOrigin: Boolean
     get() = mediaMetadata.extras?.getBoolean(EXTRA_VIDEO_ORIGIN) == true ||
         mediaMetadata.extras?.getBoolean(EXTRA_IS_VIDEO) == true
 
+/** Keep album transitions intact, including local files without a catalogue id. */
+internal fun MediaItem.sharesAlbumWith(next: MediaItem): Boolean {
+    val first = mediaMetadata
+    val second = next.mediaMetadata
+    val id = first.extras?.getString(EXTRA_ALBUM_ID)
+    val other = second.extras?.getString(EXTRA_ALBUM_ID)
+    if (!id.isNullOrBlank() && !other.isNullOrBlank()) return id == other
+    val source = first.extras?.getString(EXTRA_PLAYBACK_SOURCE_ID)
+    if (!source.isNullOrBlank() && source == second.extras?.getString(EXTRA_PLAYBACK_SOURCE_ID) &&
+        first.extras?.getString(EXTRA_PLAYBACK_SOURCE_TYPE) == PlaybackSourceType.ALBUM.name &&
+        second.extras?.getString(EXTRA_PLAYBACK_SOURCE_TYPE) == PlaybackSourceType.ALBUM.name
+    ) return true
+    val title = first.albumTitle?.toString()
+    val artist = first.artist?.toString()
+    return !title.isNullOrBlank() && title.equals(second.albumTitle?.toString(), ignoreCase = true) &&
+        !artist.isNullOrBlank() && artist.equals(second.artist?.toString(), ignoreCase = true)
+}
+
 /** Where AutoPlay's section of [items] begins, for a queue whose current entry is at [currentIndex]. */
 fun autoplaySectionStart(items: List<MediaItem>, currentIndex: Int): Int =
     autoplaySectionStart(fromAutoplay = items.map { it.fromAutoplay }, currentIndex = currentIndex)
