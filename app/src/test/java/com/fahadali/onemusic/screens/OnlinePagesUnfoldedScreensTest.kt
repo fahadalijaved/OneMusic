@@ -15,6 +15,7 @@ class OnlinePagesUnfoldedScreensTest {
     @Test fun albumCollapsed() = OnlinePageScreens.albumCollapsed()
     @Test fun artistOnline() = OnlinePageScreens.artistOnline()
     @Test fun playlistOnline() = OnlinePageScreens.playlistOnline()
+    @Test fun playlistSavedHere() = OnlinePageScreens.playlistSavedHere()
     @Test fun playlistOwned() = OnlinePageScreens.playlistOwned()
     @Test fun loading() = OnlinePageScreens.loading()
     @Test fun offline() = OnlinePageScreens.offline()

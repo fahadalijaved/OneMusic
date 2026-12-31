@@ -65,7 +65,7 @@ class OnlinePageItemsTest {
         assertEquals(PageButton.SHUFFLE, actions.second)
         assertEquals("kind and date only, in the header", "2024", model.info.line)
         // Signed out: no Save.
-        assertEquals(listOf(PageAction.Kind.DOWNLOAD, PageAction.Kind.ADD_TO_PLAYLIST, PageAction.Kind.SHARE), actions.actions.map { it.kind })
+        assertEquals("without an account Save is the phone's", listOf(PageAction.Kind.SAVE, PageAction.Kind.DOWNLOAD, PageAction.Kind.ADD_TO_PLAYLIST, PageAction.Kind.SHARE), actions.actions.map { it.kind })
         assertEquals(listOf("1", "2", "3"), items.filterIsInstance<LibraryItem.SongRow>().map { it.number })
         assertTrue("one artist throughout: their lengths alone", items.filterIsInstance<LibraryItem.SongRow>().all { it.subtitle.isEmpty() && it.length == "3:00" })
         assertTrue(items.any { it is LibraryItem.Caption && it.text == "© 2024 Lantern" })

@@ -33,6 +33,8 @@ data class Playlist(
     val entries: List<PlaylistEntry> = emptyList(),
     /** What a playlist that fills itself takes; its [entries] are what that came to last ([PlaylistStore.fill]). Null: the listener's own hand. */
     val rules: SmartRules? = null,
+    /** The page of YouTube Music it was saved from (its browse id); null for one made here. Its songs are the listener's from then on. */
+    val source: String? = null,
 )
 
 /** The playlists file: the playlists in the user's custom order. */
@@ -69,8 +71,11 @@ class PlaylistStore(
     /** The playlist [id], as it stands. */
     suspend fun get(id: String): Playlist? = load().firstOrNull { it.id == id }
 
-    /** A new playlist named [title] (trimmed), holding [songs]; added at the top of the custom order. Its id; null if refused. */
-    suspend fun create(title: String, songs: List<Song> = emptyList()): String? {
+    /**
+     * A new playlist named [title] (trimmed), holding [songs]; added at the top of the custom order. [source]: the page of YouTube Music it
+     * is saved from. Its id; null if refused.
+     */
+    suspend fun create(title: String, songs: List<Song> = emptyList(), source: String? = null): String? {
         val now = clock()
         val id = ID_PREFIX + UUID.randomUUID().toString()
         val name = title.trim()
@@ -79,7 +84,7 @@ class PlaylistStore(
             val entries = ArrayList<PlaylistEntry>(songs.size)
             val used = HashSet<String>()
             for (song in songs) entries += PlaylistEntry(newEntryId(used), now, StoredSong.of(song))
-            file.copy(playlists = listOf(Playlist(id, name, now, now, entries)) + file.playlists) to id
+            file.copy(playlists = listOf(Playlist(id, name, now, now, entries, source = source)) + file.playlists) to id
         }
     }
 

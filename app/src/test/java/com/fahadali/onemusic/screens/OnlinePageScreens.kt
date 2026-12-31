@@ -114,19 +114,19 @@ object OnlinePageScreens {
     )
 
     /** The pages on fakes: [hang] never answers; [fails] fails every fetch. */
-    private fun pages(cache: OnlineCache? = null, hang: Boolean = false, fails: Boolean = false, ownedPlaylist: Boolean = false, online: Boolean = true) =
+    private fun pages(cache: OnlineCache? = null, hang: Boolean = false, fails: Boolean = false, ownedPlaylist: Boolean = false, online: Boolean = true, restHangs: Boolean = false) =
         OnlinePages(
             PageFetchers(
                 songs = { id ->
                     if (hang) awaitCancellation()
                     when {
                         fails -> Result.failure(IOException("no network in screens"))
-                        id.startsWith("VL") -> Result.success(playlistPage(ownedPlaylist))
+                        id.startsWith("VL") -> Result.success(playlistPage(ownedPlaylist).let { if (restHangs) it.copy(continuation = "rest") else it })
                         else -> Result.success(albumPage())
                     }
                 },
                 artist = { if (hang) awaitCancellation(); if (fails) Result.failure(IOException("no network")) else Result.success(artistPage) },
-                more = { Result.failure(IOException("no more")) },
+                more = { if (restHangs) awaitCancellation(); Result.failure(IOException("no more")) },
                 all = { Result.failure(IOException("no all")) },
             ),
             cache,
@@ -134,10 +134,10 @@ object OnlinePageScreens {
             online = { online },
         )
 
-    private fun detail(name: String, target: OnlineTarget, seed: () -> Unit, then: (OnlineDetailFragment) -> Unit = {}) {
+    private fun detail(name: String, target: OnlineTarget, seed: () -> Unit, signedIn: Boolean = true, then: (OnlineDetailFragment) -> Unit = {}) {
         Screens.watchdog("$name-${Screens.mode()}")
         Screens.prepare()
-        OnlineFakes.install(account = FakeAccounts.signedIn())
+        if (signedIn) OnlineFakes.install(account = FakeAccounts.signedIn()) else OnlineFakes.install()
         seed()
         Pages.on<OnlineDetailFragment>(OnlineDetailFragment.page(target)) { a, page ->
             Screens.systemBars(a)
@@ -188,6 +188,28 @@ object OnlinePageScreens {
     fun artistOnline() = detail("artist-online", artist, { Screens.app().graph.onlinePages = pages() })
 
     fun playlistOnline() = detail("playlist-online", playlist, { Screens.app().graph.onlinePages = pages() })
+
+    /** Without an account: Save, tapped, keeps the playlist on the phone. */
+    fun playlistSavedHere() = detail("playlist-online-saved-here", playlist, { Screens.app().graph.onlinePages = pages() }, signedIn = false) { page ->
+        val model = androidx.lifecycle.ViewModelProvider(page)[com.fahadali.onemusic.ui.youtube.OnlineDetailViewModel::class.java]
+        model.toggleSaved()
+        Screens.settleUntil(5_000) { model.savedHereAs != null }
+        Screens.settle(600)
+    }
+
+    /** The same while its songs are still being fetched. */
+    fun playlistSavingHere() = detail("playlist-online-saving-here", playlist, { Screens.app().graph.onlinePages = pages(restHangs = true) }, signedIn = false) { page ->
+        androidx.lifecycle.ViewModelProvider(page)[com.fahadali.onemusic.ui.youtube.OnlineDetailViewModel::class.java].toggleSaved()
+        Screens.settle(600)
+    }
+
+    /** A playlist that is private or was deleted. */
+    fun playlistGone() = detail("playlist-online-gone", playlist.copy(title = null, art = null), {
+        Screens.app().graph.onlinePages = OnlinePages(
+            PageFetchers({ Result.success(OnlineMusic.SongPage(emptyList(), null)) }, { Result.failure(IOException()) }, { Result.failure(IOException()) }, { Result.failure(IOException()) }),
+            null, accountKey = { "screens" },
+        )
+    }, signedIn = false)
 
     fun playlistOwned() = detail("playlist-online-owned", playlist, { Screens.app().graph.onlinePages = pages(ownedPlaylist = true) })
 

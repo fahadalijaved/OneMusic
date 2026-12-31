@@ -186,6 +186,7 @@ abstract class OpenedPage(private val kind: PageAddress.Kind) : Fragment() {
             held = true
         }
 
+        @SuppressLint("RestrictedApi") // One UI's own time for it.
         override fun onTransitionCommitted(info: SeslOnTransitionCallback.TransitionInfo) {
             if (held && info.isEnter && info.isPop) view?.animate()?.alpha(1f)?.setDuration(SeslFragmentTransitionHelper.getAlphaDuration().toLong())?.start()
             held = false

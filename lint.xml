@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Media3's unstable interfaces are used on purpose; the version is fixed in the version catalogue. -->
+    <issue id="UnsafeOptInUsageError">
+        <option name="opt-in" value="androidx.media3.common.util.UnstableApi" />
+    </issue>
+    <!-- One UI's own appcompat stands in for Google's, so app:showAsAction is right here; lint only knows Google's by its name. -->
+    <issue id="AppCompatResource" severity="ignore" />
+</lint>

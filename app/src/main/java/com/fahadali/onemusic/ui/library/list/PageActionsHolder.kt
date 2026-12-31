@@ -7,6 +7,9 @@ import android.graphics.drawable.RippleDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.Animation
+import android.view.animation.LinearInterpolator
+import android.view.animation.RotateAnimation
 import android.widget.ImageButton
 import androidx.appcompat.widget.TooltipCompat
 import androidx.core.view.isVisible
@@ -83,14 +86,27 @@ class PageActionsHolder(view: View) : RecyclerView.ViewHolder(view) {
             if (action.kind == PageAction.Kind.DOWNLOAD) {
                 downloadButton = cell
             } else {
-                cell.setImageResource(actionIcon(action))
-                if (action.on) cell.imageTintList = ColorStateList.valueOf(ThemeColors.attr(itemView.context, androidx.appcompat.R.attr.colorPrimary))
+                if (action.busy) turn(cell) else cell.setImageResource(actionIcon(action))
+                if (action.on && !action.busy) cell.imageTintList = ColorStateList.valueOf(ThemeColors.attr(itemView.context, androidx.appcompat.R.attr.colorPrimary))
                 cell.contentDescription = itemView.context.getString(action.label)
                 TooltipCompat.setTooltipText(cell, cell.contentDescription)
             }
             row.addView(cell)
         }
         bindDownload(marks)
+    }
+
+    /** A ring that turns until it is done: nobody knows how long that is. */
+    private fun turn(cell: ImageButton) {
+        cell.setImageDrawable(DownloadRingDrawable(cell.context, DownloadRingDrawable.SIZE_ACTION_DP).apply { set(TURN_ARC, paused = false, failed = false) })
+        cell.imageTintList = null
+        cell.startAnimation(
+            RotateAnimation(0f, 360f, Animation.RELATIVE_TO_SELF, 0.5f, Animation.RELATIVE_TO_SELF, 0.5f).apply {
+                duration = TURN_MS
+                repeatCount = Animation.INFINITE
+                interpolator = LinearInterpolator()
+            },
+        )
     }
 
     private fun button(view: ImageButton, button: PageButton, playable: Boolean) {
@@ -135,6 +151,8 @@ class PageActionsHolder(view: View) : RecyclerView.ViewHolder(view) {
 
     companion object {
         private const val QUIET_ALPHA = 0.4f
+        private const val TURN_MS = 1_000L
+        private const val TURN_ARC = 0.25f
 
         /** One UI 9.5's quiet round button over a list's rows: 34dp of grey in the middle of the 48dp that take the finger. */
         fun circle(button: ImageButton) {

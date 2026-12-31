@@ -758,6 +758,11 @@ object OnlineMusic {
         return response
     }
 
+    /** The album whose playlist this is ("VLOLAK…", what an album's share link names), as YouTube resolves its address; null if it is none. */
+    suspend fun albumOf(playlistBrowseId: String): Result<String?> = call("albumOf") {
+        InnertubeParser.parseResolvedPage(Innertube.resolve("https://music.youtube.com/playlist?list=${playlistBrowseId.removePrefix("VL")}"))?.takeIf { it.startsWith("MPREb") }
+    }
+
     /** The page [SongPage.continuation] points at. */
     suspend fun moreSongs(token: String): Result<SongPage> = call("browse:more") {
         pageOf(Innertube.browseContinuation(token), showByToken[token])

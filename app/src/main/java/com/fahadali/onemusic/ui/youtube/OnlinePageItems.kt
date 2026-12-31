@@ -30,7 +30,7 @@ interface OnlinePageText : PageStrings {
  * What an online page is built from: the [page] as loaded, whether it is a playlist the account made ([owned]), the account
  * ([signedIn]), the network ([offline]; [cached]: a song kept on the phone that plays without it), the toolbar's filter ([query]), an
  * artist's songs on this phone ([local]), and Save and Subscribe as the listener last set them ([saved], [subscribed]: null, as the
- * page says).
+ * page says), and whether it is being saved right now ([saving]).
  */
 data class OnlinePageInput(
     val page: DetailPage,
@@ -42,6 +42,7 @@ data class OnlinePageInput(
     val query: String = "",
     val local: List<Song> = emptyList(),
     val saved: Boolean? = null,
+    val saving: Boolean = false,
     val subscribed: Boolean? = null,
 )
 
@@ -102,7 +103,9 @@ object OnlinePageItems {
         val actions = buildList {
             when {
                 input.owned -> add(PageAction(PageAction.Kind.EDIT))
-                input.signedIn && page.library != null -> add(PageAction(PageAction.Kind.SAVE, on = input.saved ?: page.library?.saved == true))
+                input.signedIn -> if (page.library != null) add(PageAction(PageAction.Kind.SAVE, on = input.saved ?: page.library?.saved == true))
+                // Without an account it is saved on the phone.
+                songs.isNotEmpty() -> add(PageAction(PageAction.Kind.SAVE, on = input.saved == true, busy = input.saving))
             }
             // Download: the album's or playlist's songs, kept on the phone together (its state follows the downloads).
             if (songs.isNotEmpty()) {

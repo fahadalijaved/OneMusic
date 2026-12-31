@@ -57,8 +57,11 @@ class UpdateLastFragment : ReadingFragment(R.layout.fragment_update_last) {
             busy.isVisible = false
             notes.isVisible = true
             retry.isVisible = said == null
-            notes.text = if (said == null) getString(R.string.update_last_unknown)
-            else ReleaseNotes.read(said, notes.paint.measureText("•  ").roundToInt(), ctx.getColor(R.color.update_dots))
+            notes.text = when {
+                said == null -> getString(R.string.update_last_unknown)
+                said.isEmpty() -> getString(R.string.update_last_none)
+                else -> ReleaseNotes.read(said, notes.paint.measureText("•  ").roundToInt(), ctx.getColor(R.color.update_dots))
+            }
             if (place > 0) view.doOnNextLayout { it.scrollY = place }
         }
     }

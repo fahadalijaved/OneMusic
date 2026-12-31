@@ -1,6 +1,7 @@
 package com.fahadali.onemusic.ui.player.now
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.text.TextPaint
@@ -23,6 +24,7 @@ import kotlin.math.roundToInt
  * It sends no accessibility event for its text: the owner sets a short description (the phase) and, if it should be heard, makes it
  * a live region, so TalkBack speaks when the phase changes and never reads the numbers out.
  */
+@SuppressLint("ResourceType") // Its two attributes are read by their places in a list of its own.
 class StatusLineView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)

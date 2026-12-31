@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.releases
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -179,6 +180,8 @@ object ReleaseAlerts {
 
     private fun mayNotify(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
+    // Asked before ([mayNotify]); taken back meanwhile, it is caught.
+    @SuppressLint("MissingPermission")
     private fun post(manager: NotificationManagerCompat, tag: String?, id: Int, notification: Notification) {
         runCatching { manager.notify(tag, id, notification) }.onFailure { Log.w(TAG, "could not say a new release: ${it::class.simpleName}") }
     }

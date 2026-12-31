@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.reflect.DeviceInfo
 import com.fahadali.onemusic.downloads.DownloadHost
 import com.fahadali.onemusic.engine.account.ACCOUNT_STATE
@@ -140,6 +141,7 @@ import com.fahadali.onemusic.ui.settings.SongCacheWork
 import com.fahadali.onemusic.ui.settings.StorageWork
 import com.fahadali.onemusic.ui.shell.MainActivity
 import com.fahadali.onemusic.ui.shell.OfflineNotice
+import com.fahadali.onemusic.ui.youtube.SavedHere
 import com.fahadali.onemusic.update.UpdateCenter
 import com.fahadali.onemusic.widget.WidgetFeature
 import com.fahadali.onemusic.youtube.AndroidWebCookies
@@ -447,6 +449,14 @@ class AppGraph(private val app: Application) {
 
     /** The user's playlists (filesDir/playlists.json). */
     val playlists: PlaylistStore by lazy { PlaylistStore(File(app.filesDir, PlaylistStore.FILE_NAME), appScope) }
+
+    /** Save on a YouTube Music page, for a listener without an account. */
+    val savedHere: SavedHere by lazy {
+        SavedHere(playlists, appScope, whole = { source, art -> onlinePages.whole(source, art) }) { title, saved ->
+            val said = app.getString(if (saved) R.string.page_saved_here_named else R.string.page_save_failed_named, title)
+            appScope.launch(Dispatchers.Main) { Toast.makeText(app, said, Toast.LENGTH_SHORT).show() }
+        }
+    }
 
     /** The user's favourite songs (filesDir/favourites.json). */
     val favourites: FavouritesStore by lazy { FavouritesStore(File(app.filesDir, FavouritesStore.FILE_NAME), appScope) }
@@ -808,6 +818,12 @@ class AppGraph(private val app: Application) {
                 }
             },
             page = ::playOnlinePage,
+            song = { id ->
+                if (runtime.network.value == NetworkState.OFFLINE) null else {
+                    youtube.start()
+                    OnlineMusic.trackLinks(id).getOrNull()
+                }
+            },
         )
     }
 

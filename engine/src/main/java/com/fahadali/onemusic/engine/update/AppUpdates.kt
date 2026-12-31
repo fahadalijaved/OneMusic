@@ -61,13 +61,16 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
         }
     }
 
-    /** What the release of [version] says is new in it; null if GitHub could not be asked, or has no such release or nothing said of it. */
+    /** What the release of [version] says is new in it: empty if there is no such release (a test version) or it says nothing, null if GitHub could not be asked. */
     suspend fun notesOf(version: String): String? = withContext(Dispatchers.IO) {
         val request = Request.Builder().url("$site/repos/$REPO/releases/tags/v$version").header("Accept", "application/vnd.github+json").build()
         try {
             http.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) null
-                else JSON.decodeFromString(Release.serializer(), response.body.string()).body?.trim()?.takeIf(String::isNotEmpty)
+                when {
+                    response.isSuccessful -> JSON.decodeFromString(Release.serializer(), response.body.string()).body.orEmpty().trim()
+                    response.code == NOT_FOUND -> ""
+                    else -> null
+                }
             }
         } catch (_: IOException) {
             null
@@ -131,6 +134,7 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
         private const val NOT_FOUND = 404
         private const val BUFFER = 64 * 1024
         private val SUM = Regex("[0-9a-f]{64}")
+        private val ALPHA = Regex("""\d-alpha(\d{1,3})\.(\d)""", RegexOption.IGNORE_CASE)
         private val BETA = Regex("""\d-beta\.?(\d{0,3})""", RegexOption.IGNORE_CASE)
         private val JSON = Json { ignoreUnknownKeys = true }
 
@@ -138,7 +142,8 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
 
         /**
          * Whether version [one] ("1.2.0") comes after [other]; a missing part counts as 0. A beta ("1.2.0-beta", "1.2.0-beta2") comes before
-         * the version it is a beta of; anything else after the numbers does not count.
+         * the version it is a beta of, and an alpha, a build for testers ("1.2.0-alpha2.1"), before the beta it leads to; anything else after
+         * the numbers does not count.
          */
         fun isNewer(one: String, other: String): Boolean {
             val a = numbers(one)
@@ -148,11 +153,14 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
                 val y = b.getOrElse(i) { 0 }
                 if (x != y) return x > y
             }
-            return beta(one) > beta(other)
+            return step(one) > step(other)
         }
 
-        /** Which beta [version] is; the version itself comes after all of them. */
-        private fun beta(version: String): Int = BETA.find(version)?.let { it.groupValues[1].toIntOrNull() ?: 1 } ?: Int.MAX_VALUE
+        /** How far on the way to its release [version] is: beta 2 is 20, the alphas before it 11, 12; the version itself comes after all. */
+        private fun step(version: String): Int {
+            ALPHA.find(version)?.destructured?.let { (beta, build) -> return (beta.toInt() - 1) * 10 + build.toInt() }
+            return BETA.find(version)?.let { (it.groupValues[1].toIntOrNull() ?: 1) * 10 } ?: Int.MAX_VALUE
+        }
 
         private fun numbers(version: String): List<Int> =
             version.trimStart('v', 'V').takeWhile { it.isDigit() || it == '.' }.split('.').mapNotNull { it.toIntOrNull() }

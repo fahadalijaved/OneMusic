@@ -85,6 +85,19 @@ class MusicRequestsTest {
     }
 
     @Test
+    fun aSharedSongPlaysOrSaysItCannot() = runBlocking {
+        val played = ArrayList<String>()
+        val requests = MusicRequests(
+            app = ApplicationProvider.getApplicationContext(), library = { LibraryState.Loading }, playlists = { emptyList() }, online = { emptyList() },
+            play = { songs, _ -> played += songs.map { it.title }; true }, resume = {},
+            song = { id -> if (id == "dQw4w9WgXcQ") Song(id, "Shared", "Someone", null) else null },
+        )
+        assertTrue(requests.playShared("dQw4w9WgXcQ"))
+        assertFalse(requests.playShared("gone4567890"))
+        assertEquals(listOf("Shared"), played)
+    }
+
+    @Test
     fun `playlist files are told from songs`() {
         fun uri(text: String) = android.net.Uri.parse(text)
         assertTrue(OpenMusicActivity.isPlaylist("audio/x-mpegurl", uri("content://a/1")))

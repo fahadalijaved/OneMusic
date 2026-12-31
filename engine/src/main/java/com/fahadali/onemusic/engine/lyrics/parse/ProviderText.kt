@@ -42,7 +42,7 @@ object ProviderText {
 
     /** Sources sometimes wrap the same lyric string in one or two JSON envelopes. */
     internal fun unwrap(raw: String): String? {
-        var value = raw.replace("﻿", "").trim()
+        var value = raw.replace("\uFEFF", "").trim()
         if (value.startsWith("```")) {
             value = value.lineSequence().drop(1).toList()
                 .let { if (it.lastOrNull()?.trim() == "```") it.dropLast(1) else it }

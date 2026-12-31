@@ -231,9 +231,11 @@ class UpdateCenterTest {
     fun `one installed by hand gets it from its release, once`() {
         server.enqueue(MockResponse().setResponseCode(500))
         assertNull(runBlocking { center().installedNotes() })
+        server.enqueue(MockResponse().setResponseCode(404))
+        assertEquals("a test version, asked about again", "", runBlocking { center().installedNotes() })
         server.enqueue(release("v0.1.125"))
         assertEquals("New things", runBlocking { center().installedNotes() })
         assertEquals("kept from now on", "New things", runBlocking { center().installedNotes() })
-        assertEquals(2, server.requestCount)
+        assertEquals(3, server.requestCount)
     }
 }

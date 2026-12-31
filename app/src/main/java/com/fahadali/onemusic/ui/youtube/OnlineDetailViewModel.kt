@@ -12,6 +12,7 @@ import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.playback.isOnline
 import com.fahadali.onemusic.engine.account.AccountState
 import com.fahadali.onemusic.engine.library.LibraryState
+import com.fahadali.onemusic.engine.library.Playlist
 import com.fahadali.onemusic.engine.model.PlaybackSourceType
 import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.engine.playback.client.QueueAddResult
@@ -60,7 +61,7 @@ sealed interface OnlineDetailUi {
 
     /**
      * The page. [fromCache]: the kept copy (offline, or while the network's is fetched); [owned]: the account's own playlist;
-     * [local]: an artist's songs on this phone, which their rows play.
+     * [local]: an artist's songs on this phone, which their rows play; [here]: whether it is one of the playlists on this phone.
      */
     data class Ready(
         override val info: PageInfo,
@@ -70,15 +71,18 @@ sealed interface OnlineDetailUi {
         val page: DetailPage? = null,
         val local: List<Song> = emptyList(),
         val kind: BrowseType = BrowseType.OTHER,
+        val signedIn: Boolean = false,
+        val here: SavedHere.State = SavedHere.State.NOT,
     ) : OnlineDetailUi
 
-    data class Empty(override val info: PageInfo, val playlist: Boolean) : OnlineDetailUi
+    /** Nothing in it. [gone]: YouTube Music says nothing about it either, as for a playlist that is private or deleted. */
+    data class Empty(override val info: PageInfo, val playlist: Boolean, val gone: Boolean = false) : OnlineDetailUi
     data class Offline(override val info: PageInfo) : OnlineDetailUi
     data class Failed(override val info: PageInfo) : OnlineDetailUi
 }
 
 /** Something the page says once (a toast or a snackbar). */
-enum class OnlineDetailEvent { PLAY_FAILED, SAVE_FAILED, SUBSCRIBE_FAILED, RENAME_FAILED, DELETE_FAILED, REMOVE_FAILED, REORDER_FAILED, DELETED, NOT_CACHED }
+enum class OnlineDetailEvent { PLAY_FAILED, SAVE_FAILED, SUBSCRIBE_FAILED, RENAME_FAILED, DELETE_FAILED, REMOVE_FAILED, REORDER_FAILED, DELETED, NOT_CACHED, SAVED_HERE, UNSAVED_HERE, CHANGED_HERE }
 
 /**
  * The account's calls an online page makes (plain functions, so the page tests with fakes): Save to library, Subscribe, the account's
@@ -120,6 +124,8 @@ class OnlineDetailViewModel(
     private val calls: OnlinePageCalls = OnlinePageCalls(),
     /** A shelf's song card: that song alone (as on the YouTube Music tab). */
     private val playOne: suspend (Song, QueueSource) -> Boolean = { _, _ -> false },
+    /** Save for a listener without an account. */
+    private val here: SavedHere? = null,
     mapping: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
@@ -153,7 +159,7 @@ class OnlineDetailViewModel(
         val order: List<String>? = null,
     )
 
-    private data class Loaded(val state: PageState, val offline: Boolean, val signedIn: Boolean, val extras: Extras, val local: List<Song>)
+    private data class Loaded(val state: PageState, val offline: Boolean, val signedIn: Boolean, val extras: Extras, val local: List<Song>, val here: SavedHere.Pages = SavedHere.Pages())
 
     private val extras: Flow<Extras> = combine(query, saved, subscribed, removed, renamed) { q, s, sub, r, n -> Extras(q, s, sub, r, n) }
         .combine(order) { extra, o -> extra.copy(order = o) }
@@ -169,6 +175,7 @@ class OnlineDetailViewModel(
         .combine(signedIn.onStart { emit(false) }) { (state, offline), account -> Triple(state, offline, account) }
         .combine(extras) { (state, offline, account), extra -> Loaded(state, offline, account, extra, emptyList()) }
         .combine(local) { loaded, songs -> loaded.copy(local = songs) }
+        .combine(here?.pages ?: flowOf(SavedHere.Pages())) { loaded, now -> loaded.copy(here = now) }
         .map(::toUi)
         .flowOn(mapping)
         .stateIn(viewModelScope, SharingStarted.Eagerly, OnlineDetailUi.Loading(seed()))
@@ -249,8 +256,9 @@ class OnlineDetailViewModel(
 
     /** Save to library (Favourite): changed at once, put back if the account's call fails. */
     fun toggleSaved() {
-        val page = (ui.value as? OnlineDetailUi.Ready)?.page ?: return
-        val state = page.library ?: return
+        val ready = ui.value as? OnlineDetailUi.Ready ?: return
+        val page = ready.page ?: return
+        val state = page.library?.takeIf { ready.signedIn } ?: return toggleSavedHere(ready)
         val now = !(saved.value ?: state.saved)
         saved.value = now
         viewModelScope.launch {
@@ -259,6 +267,54 @@ class OnlineDetailViewModel(
                 events.send(OnlineDetailEvent.SAVE_FAILED)
             }
         }
+    }
+
+    /** Without an account: into the playlists on this phone, or out of them (a question first if the listener has changed it since). */
+    private fun toggleSavedHere(ready: OnlineDetailUi.Ready) {
+        val here = here ?: return
+        val page = ready.page ?: return
+        when (ready.here) {
+            SavedHere.State.SAVING -> Unit
+            SavedHere.State.SAVED -> viewModelScope.launch {
+                changedHere = here.changed(page.browseId)?.title
+                if (changedHere == null) removeHere() else events.send(OnlineDetailEvent.CHANGED_HERE)
+            }
+            SavedHere.State.NOT -> {
+                // The page has all its songs once nothing more is behind them; the kept copy only has the first.
+                val songs = (page.songs as? UiState.Success)?.data?.takeIf { !ready.fromCache && page.continuation == null }
+                val job = here.save(page.browseId, ready.info.title, page.thumbnailUrl, songs) ?: return
+                viewModelScope.launch {
+                    savedHereAs = job.await()
+                    events.send(if (savedHereAs == null) OnlineDetailEvent.SAVE_FAILED else OnlineDetailEvent.SAVED_HERE)
+                }
+            }
+        }
+    }
+
+    /** Takes the playlist saved from this page out of the playlists. */
+    fun removeHere() {
+        val source = (ui.value as? OnlineDetailUi.Ready)?.page?.browseId ?: return
+        viewModelScope.launch {
+            removedHere = here?.remove(source).orEmpty()
+            if (removedHere.isNotEmpty()) events.send(OnlineDetailEvent.UNSAVED_HERE)
+        }
+    }
+
+    fun undoRemoveHere() {
+        val back = removedHere
+        removedHere = emptyList()
+        viewModelScope.launch { here?.restore(back) }
+    }
+
+    /** The playlist this page was saved as (the snackbar's View), and the name of the one the listener has changed since. */
+    var savedHereAs: String? = null
+        private set
+    var changedHere: String? = null
+        private set
+    private var removedHere: List<IndexedValue<Playlist>> = emptyList()
+
+    override fun onCleared() {
+        (ui.value as? OnlineDetailUi.Ready)?.page?.let { here?.leave(it.browseId) }
     }
 
     /** Subscribe to the artist: changed at once, put back if the account's call fails. */
@@ -373,7 +429,10 @@ class OnlineDetailViewModel(
                     songs = UiState.Success(list),
                 )
                 val kind = if (page.type != BrowseType.OTHER) page.type else target.kind
-                if (list.isEmpty() && kind != BrowseType.ARTIST) return OnlineDetailUi.Empty(seed, playlist = kind == BrowseType.PLAYLIST)
+                if (list.isEmpty() && kind != BrowseType.ARTIST) {
+                    return OnlineDetailUi.Empty(seed, playlist = kind == BrowseType.PLAYLIST, gone = shownList.isEmpty() && raw.subtitle.isBlank())
+                }
+                val here = loaded.here.of(page.browseId)
                 val owned = state.owned == true
                 val input = OnlinePageInput(
                     page = page,
@@ -384,11 +443,12 @@ class OnlineDetailViewModel(
                     cached = cached,
                     query = loaded.extras.query,
                     local = loaded.local,
-                    saved = loaded.extras.saved,
+                    saved = if (loaded.signedIn) loaded.extras.saved else here == SavedHere.State.SAVED,
+                    saving = !loaded.signedIn && here == SavedHere.State.SAVING,
                     subscribed = loaded.extras.subscribed,
                 )
                 val built = OnlinePageItems.build(input, text, shelfText, art, revision++)
-                OnlineDetailUi.Ready(built.info, built.list, state.fromCache, owned, page, built.localSongs, kind)
+                OnlineDetailUi.Ready(built.info, built.list, state.fromCache, owned, page, built.localSongs, kind, loaded.signedIn, here)
             }
         }
     }
@@ -449,6 +509,7 @@ class OnlineDetailViewModel(
                     cached = { id -> graph.offlineReady.isReady(id) },
                     localSongs = { name -> graph.librarySource.state.map { byArtist(it, name) } },
                     playOne = { song, source -> graph.playbackActions.playOne(song, source) },
+                    here = graph.savedHere,
                 )
             }
         }

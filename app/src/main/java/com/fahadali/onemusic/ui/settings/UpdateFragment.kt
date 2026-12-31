@@ -348,7 +348,7 @@ class UpdateFragment : Fragment(R.layout.fragment_update) {
         view.findViewById<View>(R.id.update_progress).isVisible = line != null
         view.findViewById<TextView>(R.id.update_line).run {
             // Not every percent aloud.
-            ViewCompat.setAccessibilityLiveRegion(this, if (fetching != null) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE)
+            ViewCompat.setAccessibilityLiveRegion(this, if (fetching != null) ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE else ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
             text = line
         }
         view.findViewById<TextView>(R.id.update_amount).run {

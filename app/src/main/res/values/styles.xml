@@ -92,7 +92,7 @@
     <style name="TextAppearance.OneMusic.HeadingWord" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">12sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textFontWeight">600</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">@color/search_clear</item>
     </style>
 
@@ -110,7 +110,7 @@
     <style name="TextAppearance.OneMusic.QueueCount" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textFontWeight">600</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
@@ -123,7 +123,7 @@
     <style name="TextAppearance.OneMusic.QueueAdd" parent="TextAppearance.AppCompat.Medium">
         <item name="android:textSize">17sp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:textFontWeight">600</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">@color/queue_add_text</item>
     </style>
 
@@ -134,9 +134,8 @@
     </style>
 
     <!-- About: the app's name. -->
-    <style name="TextAppearance.OneMusic.AboutName" parent="TextAppearance.AppCompat.Large">
+    <style name="TextAppearance.OneMusic.AboutName" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
         <item name="android:textSize">34sp</item>
-        <item name="android:textStyle">bold</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 

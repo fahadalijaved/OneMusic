@@ -73,6 +73,12 @@ class AppUpdatesTest {
     }
 
     @Test
+    fun `an alpha comes between the beta before it and the one it leads to`() {
+        val order = listOf("0.1.136", "1.0.0-alpha1.1", "1.0.0-beta", "1.0.0-alpha2.1", "1.0.0-alpha2.9", "1.0.0-beta2", "1.0.0-alpha3.1", "1.0.0-beta3", "1.0.0", "1.0.1-alpha1.1")
+        for ((i, one) in order.withIndex()) for ((j, other) in order.withIndex()) assertEquals("$one after $other", i > j, AppUpdates.isNewer(one, other))
+    }
+
+    @Test
     fun `whoever has the beta is offered the version`() {
         val answer = look("1.0.0-beta", release("v1.0.0")) as Answer.Newer
         assertEquals("1.0.0", answer.update.version)
@@ -127,6 +133,8 @@ class AppUpdatesTest {
         assertEquals("Fixes", runBlocking { updates("1.0.0-beta2").notesOf("1.0.0-beta2") })
         assertTrue(server.takeRequest().path!!.endsWith("/releases/tags/v1.0.0-beta2"))
         server.enqueue(MockResponse().setResponseCode(404))
+        assertEquals("not released", "", runBlocking { updates("1.0.0").notesOf("1.0.0") })
+        server.enqueue(MockResponse().setResponseCode(503))
         assertNull(runBlocking { updates("1.0.0").notesOf("1.0.0") })
         server.enqueue(MockResponse().setBody("<html>sign in</html>"))
         assertNull(runBlocking { updates("1.0.0").notesOf("1.0.0") })

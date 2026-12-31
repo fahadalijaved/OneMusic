@@ -156,12 +156,12 @@ class UpdateCenter(
         _state.update { now -> if (now !is State.Newer) now else if (why == null) State.Ready(now.update) else State.Failed(now.update, why) }
     }
 
-    /** What is new in the version that is installed: as it was kept when it was installed, else from its release; null if neither has it. */
+    /** What is new in the version that is installed: as it was kept when it was installed, else from its release; empty if it has none, null if GitHub could not be asked. */
     suspend fun installedNotes(): String? = withContext(Dispatchers.IO) {
         val kept = notesFile(installed)
         val known = runCatching { kept.readText().trim() }.getOrDefault("")
         if (known.isNotEmpty()) return@withContext known
-        updates.notesOf(installed)?.also { keepNotes(installed, it) }
+        updates.notesOf(installed)?.also { if (it.isNotEmpty()) keepNotes(installed, it) }
     }
 
     /** Those of [version], and of the one that is installed until then. */

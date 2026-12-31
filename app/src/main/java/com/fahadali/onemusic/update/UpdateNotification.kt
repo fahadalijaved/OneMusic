@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.update
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -55,6 +56,8 @@ object UpdateNotification {
     private fun onScreen(): Boolean = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState).importance ==
         ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 
+    // Asked in its second line; taken back meanwhile, it is caught.
+    @SuppressLint("MissingPermission")
     private fun post(context: Context, notification: Notification) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
