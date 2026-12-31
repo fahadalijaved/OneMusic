@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.activity.addCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.BundleCompat
 import androidx.core.view.ViewCompat
@@ -54,6 +55,7 @@ class WidgetSettingsActivity : AppCompatActivity() {
         }
         // However the page is left: a launcher that was told anything else would take a new widget away again.
         setResult(Activity.RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
+        enableEdgeToEdge()
         setContentView(R.layout.activity_widget_settings)
         findViewById<ToolbarLayout>(R.id.widget_frame).apply {
             appBarLayout.setUseFloatingToolbar(false)

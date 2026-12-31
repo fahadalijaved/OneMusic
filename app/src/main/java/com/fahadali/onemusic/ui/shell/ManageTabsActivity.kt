@@ -4,9 +4,6 @@ import android.graphics.Canvas
 import android.os.Bundle
 import android.view.View
 import androidx.activity.viewModels
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -14,6 +11,7 @@ import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.ui.common.dissolveAtEnds
 import com.fahadali.onemusic.ui.common.opensClosed
 import com.fahadali.onemusic.R
@@ -67,11 +65,7 @@ class ManageTabsActivity : SubPageActivity(), ManageTabsAdapter.Listener {
 
         // Edge to edge: the list scrolls under the gesture bar and its end stays clear of it.
         val end = resources.getDimensionPixelSize(R.dimen.space_xl)
-        ViewCompat.setOnApplyWindowInsetsListener(list) { v, insets ->
-            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            v.updatePadding(bottom = nav + end)
-            insets
-        }
+        list.leaveBottomRoom(end)
 
         adapter.submit(viewModel.tabs.value)
         lifecycleScope.launch {

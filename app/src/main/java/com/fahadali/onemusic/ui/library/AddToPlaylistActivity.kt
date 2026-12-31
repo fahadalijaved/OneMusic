@@ -11,13 +11,11 @@ import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
+import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.account.AccountState
 import com.fahadali.onemusic.engine.account.account
@@ -91,10 +89,7 @@ class AddToPlaylistActivity : AppCompatActivity(), LibraryListAdapter.Listener {
         val listView = LibraryListView(list, index = null, listener = this, picker = true)
         FloatingPageBar(frame, list, setTopRoom = listView::setTopRoom)
         val end = resources.getDimensionPixelSize(R.dimen.space_xl)
-        ViewCompat.setOnApplyWindowInsetsListener(list) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom + end)
-            insets
-        }
+        list.leaveBottomRoom(end)
         PlaylistNameDialog.listen(supportFragmentManager, NAMES, this, ::onNamed)
         follow(listView)
     }
