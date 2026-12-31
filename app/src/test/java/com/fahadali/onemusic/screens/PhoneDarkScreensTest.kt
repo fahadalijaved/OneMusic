@@ -45,6 +45,7 @@ class PhoneDarkScreensTest {
     @Test fun aboutNewer() = SettingsScreens.aboutNewer()
     @Test fun report() = SettingsScreens.report()
     @Test fun updateOpened() = SettingsScreens.updateOpened()
+    @Test fun updateLast() = SettingsScreens.updateLast()
     @Test fun updateNewer() = SettingsScreens.updateNewer()
     @Test fun updateReady() = SettingsScreens.updateReady()
     @Test fun smartPlaylist() = SettingsScreens.smartPlaylist()

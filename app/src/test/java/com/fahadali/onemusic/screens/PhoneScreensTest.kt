@@ -46,6 +46,8 @@ class PhoneScreensTest {
     @Test fun updateLooking() = SettingsScreens.updateLooking()
     @Test fun updateNewest() = SettingsScreens.updateNewest()
     @Test fun updateOffline() = SettingsScreens.updateOffline()
+    @Test fun updateLast() = SettingsScreens.updateLast()
+    @Test fun updateLastOffline() = SettingsScreens.updateLastOffline()
     @Test fun updateNewer() = SettingsScreens.updateNewer()
     @Test fun updateFetching() = SettingsScreens.updateFetching()
     @Test fun updateFailed() = SettingsScreens.updateFailed()

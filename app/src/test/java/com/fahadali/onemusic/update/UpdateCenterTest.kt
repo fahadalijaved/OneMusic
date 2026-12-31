@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -23,6 +24,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -50,6 +52,7 @@ class UpdateCenterTest {
         // Fetched only when asked to, but for the test that is about it.
         graph.settings[Keys.UPDATE_ON_WIFI] = false
         UpdateCenter.folder(Screens.app()).deleteRecursively()
+        UpdateCenter.notesFolder(Screens.app()).deleteRecursively()
     }
 
     @After
@@ -60,10 +63,10 @@ class UpdateCenterTest {
 
     private val base get() = server.url("/").toString().trimEnd('/')
 
-    private fun center() = UpdateCenter(
+    private fun center(installed: String = "0.1.125") = UpdateCenter(
         Screens.app(), scope, graph.settings, graph.device,
         AppUpdates(OkHttpClient(), "0.1.125", site = base, files = "$base/files/"),
-        network = { network }, clock = { now }, hand = { _, file, _ -> installs(file) }, tellReady = { _, update -> told += update.version },
+        network = { network }, clock = { now }, hand = { _, file, _ -> installs(file) }, tellReady = { _, update -> told += update.version }, installed = installed,
     )
 
     private fun release(tag: String) = MockResponse().setBody(
@@ -206,5 +209,31 @@ class UpdateCenterTest {
         server.enqueue(MockResponse().setResponseCode(503))
         updates.look()
         updates.becomes<State.Available>()
+    }
+
+    @Test
+    fun `the new version still knows what was new in it, without asking again`() {
+        val updates = center()
+        server.enqueue(release("v1.0.0"))
+        updates.look()
+        updates.becomes<State.Available>()
+        server.enqueue(MockResponse().setBody(Buffer().write(apk)))
+        updates.download()
+        updates.becomes<State.Ready>()
+        updates.install()
+        Screens.settleUntil(5_000) { handed.isNotEmpty() }
+        val asked = server.requestCount
+        assertEquals("New things", runBlocking { center(installed = "1.0.0").installedNotes() })
+        assertEquals(asked, server.requestCount)
+    }
+
+    @Test
+    fun `one installed by hand gets it from its release, once`() {
+        server.enqueue(MockResponse().setResponseCode(500))
+        assertNull(runBlocking { center().installedNotes() })
+        server.enqueue(release("v0.1.125"))
+        assertEquals("New things", runBlocking { center().installedNotes() })
+        assertEquals("kept from now on", "New things", runBlocking { center().installedNotes() })
+        assertEquals(2, server.requestCount)
     }
 }

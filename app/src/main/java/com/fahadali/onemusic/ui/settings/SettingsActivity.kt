@@ -39,6 +39,7 @@ class SettingsActivity : SubPageActivity() {
         ABOUT(R.string.settings_about, ::AboutFragment),
         UPDATE(R.string.update_title, ::UpdateFragment),
         UPDATE_AUTO(R.string.update_auto, ::UpdateAutoFragment),
+        UPDATE_LAST(R.string.update_last, ::UpdateLastFragment),
         REPORT(R.string.report_title, ::ReportFragment),
         REPORT_TEXT(R.string.report_view, ::ReportTextFragment),
         CREDITS(R.string.about_credits, ::CreditsFragment),

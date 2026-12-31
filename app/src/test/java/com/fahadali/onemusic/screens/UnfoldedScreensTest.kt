@@ -41,6 +41,7 @@ class UnfoldedScreensTest {
     @Test fun aboutNewer() = SettingsScreens.aboutNewer()
     @Test fun report() = SettingsScreens.report()
     @Test fun updateOpened() = SettingsScreens.updateOpened()
+    @Test fun updateLast() = SettingsScreens.updateLast()
     @Test fun updateNewer() = SettingsScreens.updateNewer()
     @Test fun updateFetching() = SettingsScreens.updateFetching()
     @Test fun smartPlaylist() = SettingsScreens.smartPlaylist()

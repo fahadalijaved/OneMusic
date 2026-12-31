@@ -11,6 +11,7 @@ import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -118,5 +119,16 @@ class AppUpdatesTest {
         server.enqueue(MockResponse().setBody(Buffer().write(apk, 0, 1000)))
         assertFalse(runBlocking { updates("0.9").fetch(AppUpdate("1.0.0", "", "$base/files/OneMusic.apk", apk.size.toLong(), null), to) {} })
         assertEquals(emptyList<String>(), folder.root.list()!!.toList())
+    }
+
+    @Test
+    fun `what is new in a version is read from its own release`() {
+        server.enqueue(release("v1.0.0-beta2"))
+        assertEquals("Fixes", runBlocking { updates("1.0.0-beta2").notesOf("1.0.0-beta2") })
+        assertTrue(server.takeRequest().path!!.endsWith("/releases/tags/v1.0.0-beta2"))
+        server.enqueue(MockResponse().setResponseCode(404))
+        assertNull(runBlocking { updates("1.0.0").notesOf("1.0.0") })
+        server.enqueue(MockResponse().setBody("<html>sign in</html>"))
+        assertNull(runBlocking { updates("1.0.0").notesOf("1.0.0") })
     }
 }

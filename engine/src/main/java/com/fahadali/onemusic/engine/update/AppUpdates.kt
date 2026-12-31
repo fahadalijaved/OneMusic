@@ -17,8 +17,8 @@ import okhttp3.Request
 data class AppUpdate(val version: String, val notes: String, val url: String, val size: Long, val sha256: String?)
 
 /**
- * The app's releases on GitHub: whether there is a newer one ([look]), and its file ([fetch]). Nothing about the listener or the phone is
- * sent: it is the same request for everybody.
+ * The app's releases on GitHub: whether there is a newer one ([look]), its file ([fetch]), and what is new in one ([notesOf]). Nothing about
+ * the listener or the phone is sent: it is the same request for everybody with that version.
  */
 class AppUpdates(private val http: OkHttpClient, private val current: String, private val site: String = SITE, private val files: String = FILES) {
 
@@ -58,6 +58,21 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
         } catch (_: IllegalArgumentException) {
             // Not what GitHub answers: a network that wants a sign-in first, say.
             Answer.Unknown
+        }
+    }
+
+    /** What the release of [version] says is new in it; null if GitHub could not be asked, or has no such release or nothing said of it. */
+    suspend fun notesOf(version: String): String? = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url("$site/repos/$REPO/releases/tags/v$version").header("Accept", "application/vnd.github+json").build()
+        try {
+            http.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) null
+                else JSON.decodeFromString(Release.serializer(), response.body.string()).body?.trim()?.takeIf(String::isNotEmpty)
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
         }
     }
 

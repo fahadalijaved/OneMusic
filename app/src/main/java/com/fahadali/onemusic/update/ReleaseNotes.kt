@@ -30,6 +30,8 @@ object ReleaseNotes {
                 gap = out.isNotEmpty()
                 continue
             }
+            // The release's own name over all of it: the page has said it already.
+            if (out.isEmpty() && line.startsWith("# ")) continue
             if (out.isNotEmpty()) out.append(if (gap) "\n\n" else "\n")
             gap = false
             val heading = HEADING.matchEntire(line)?.groupValues?.get(1)

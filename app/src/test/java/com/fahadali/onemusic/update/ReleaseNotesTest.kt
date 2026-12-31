@@ -30,4 +30,9 @@ class ReleaseNotesTest {
         assertEquals("", read("").toString())
         assertEquals("2 * 3 * 4", read("2 * 3 * 4").toString())
     }
+
+    @Test
+    fun `the release's own name is not said twice`() {
+        assertEquals("The first one.\n\nIn it\n•  Songs", read("# OneMusic 1.0.0 beta\n\nThe first one.\n\n# In it\n- Songs").toString())
+    }
 }

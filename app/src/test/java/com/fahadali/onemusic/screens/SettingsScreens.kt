@@ -201,6 +201,11 @@ object SettingsScreens {
         a.findViewById<ToolbarLayout>(R.id.settings_frame).toolbar.showOverflowMenu()
         Screens.settle(600)
     })
+    fun updateLast() = page("update-last", Page.UPDATE_LAST, before = {
+        answerGitHub("v" + BuildConfig.VERSION_NAME)
+        Screens.app().graph.device[DeviceKeys.UPDATE_LOOKED] = 1_767_175_260_000L
+    })
+    fun updateLastOffline() = page("update-last-offline", Page.UPDATE_LAST, before = { UpdateCenter.notesFolder(Screens.app()).deleteRecursively(); answerGitHub(null) })
     fun updateNewer() = page("update-newer", Page.UPDATE, before = { knowNewer() })
     fun updateFetching() = page("update-fetching", Page.UPDATE, before = { knowNewer() }, step = { update(State.Fetching(newest(), 0.62f)) })
     fun updateReady() = page("update-ready", Page.UPDATE, before = { knowNewer() }, step = { update(State.Ready(newest())) })

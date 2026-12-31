@@ -22,8 +22,9 @@
     <string name="update_daily">Check automatically</string>
     <string name="update_daily_summary">Once a day, when you open OneMusic.</string>
     <string name="update_last">Last update</string>
-    <!-- %1$s: 1.2.0, %2$s: a day and a time. -->
-    <string name="update_last_text">Version %1$s\n%2$s</string>
+    <!-- %1$s: a day and a time. -->
+    <string name="update_installed">Installed %1$s</string>
+    <string name="update_last_unknown">Couldn\'t load what\'s new in this version.</string>
     <!-- The large words over the light. %1$s: 1.2.0 -->
     <string name="update_name" translatable="false">OneMusic %1$s</string>
 
