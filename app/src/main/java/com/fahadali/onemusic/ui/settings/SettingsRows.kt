@@ -4,7 +4,6 @@ import android.content.Context
 import android.util.AttributeSet
 import android.widget.RadioButton
 import android.widget.TextView
-import androidx.annotation.StringRes
 import androidx.appcompat.widget.SeslSeekBar
 import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
@@ -57,8 +56,8 @@ class RadioChoice(private val group: PreferenceGroup, private val values: List<S
         }
     }
 
-    /** The rows' words: a name, and a line under it where there is something to say. */
-    fun say(@StringRes name: (String) -> Int, line: (String) -> Int? = { null }) = rows.forEachIndexed { i, row ->
+    /** The rows' words, as string resources: a name, and a line under it where there is something to say. */
+    fun say(name: (String) -> Int, line: (String) -> Int? = { null }) = rows.forEachIndexed { i, row ->
         row.title = group.context.getString(name(values[i]))
         row.summary = line(values[i])?.let(group.context::getString)
     }
