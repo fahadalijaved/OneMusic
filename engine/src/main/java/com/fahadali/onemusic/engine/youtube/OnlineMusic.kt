@@ -758,9 +758,12 @@ object OnlineMusic {
         return response
     }
 
-    /** The album whose playlist this is ("VLOLAK…", what an album's share link names), as YouTube resolves its address; null if it is none. */
-    suspend fun albumOf(playlistBrowseId: String): Result<String?> = call("albumOf") {
-        InnertubeParser.parseResolvedPage(Innertube.resolve("https://music.youtube.com/playlist?list=${playlistBrowseId.removePrefix("VL")}"))?.takeIf { it.startsWith("MPREb") }
+    /**
+     * The browse id of the page an address of YouTube Music leads to, as YouTube resolves it ([path]: "playlist?list=…", "@someone"); null if
+     * it leads to none. The start page, where it sends every address it doesn't know, is none.
+     */
+    suspend fun pageAt(path: String): Result<String?> = call("pageAt") {
+        InnertubeParser.parseResolvedPage(Innertube.resolve("https://music.youtube.com/$path"))?.takeUnless { it.startsWith("FE") }
     }
 
     /** The page [SongPage.continuation] points at. */

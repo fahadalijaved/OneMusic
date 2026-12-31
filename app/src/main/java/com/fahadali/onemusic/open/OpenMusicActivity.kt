@@ -15,6 +15,7 @@ import com.fahadali.onemusic.engine.playback.SpokenRequest
 import com.fahadali.onemusic.engine.runtime.NetworkState
 import com.fahadali.onemusic.engine.runtime.network
 import com.fahadali.onemusic.engine.settings.DeviceKeys
+import com.fahadali.onemusic.engine.youtube.pages.OnlineTarget
 import com.fahadali.onemusic.engine.youtube.pages.SharedLink
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.settings.ListenTogetherFragment
@@ -87,17 +88,30 @@ class OpenMusicActivity : Activity() {
     private fun follow(graph: AppGraph, text: String) {
         val app = applicationContext
         when (val link = SharedLink.of(text)) {
-            is SharedLink.Page -> startActivity(OnlineDetailFragment.page(link.target).intent(this, alone = true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            is SharedLink.Song -> {
-                play(graph, { graph.musicRequests.playShared(link.videoId) }) {
-                    app.getString(if (graph.runtime.network.value == NetworkState.OFFLINE) R.string.ytm_offline_title else R.string.open_link_failed)
+            is SharedLink.Page -> open(link.target)
+            is SharedLink.Channel -> {
+                // The main screen meanwhile: only YouTube knows whose name it is.
+                openMain()
+                graph.appScope.launch(Dispatchers.Main) {
+                    graph.device.flow(DeviceKeys.ONBOARDING_DONE).first { it }
+                    graph.youtube.start()
+                    val channel = graph.onlinePages.channel(link.name)
+                    if (channel != null) app.open(channel) else Toast.makeText(app, notOpened(graph), Toast.LENGTH_SHORT).show()
                 }
+            }
+            is SharedLink.Song -> {
+                play(graph, { graph.musicRequests.playShared(link.videoId) }) { app.getString(notOpened(graph)) }
                 openMain()
             }
             SharedLink.Other -> Toast.makeText(app, R.string.open_link_other, Toast.LENGTH_SHORT).show()
             null -> Toast.makeText(app, R.string.open_link_none, Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun Context.open(target: OnlineTarget) =
+        startActivity(OnlineDetailFragment.page(target).intent(this, alone = true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    private fun notOpened(graph: AppGraph) = if (graph.runtime.network.value == NetworkState.OFFLINE) R.string.ytm_offline_title else R.string.open_link_failed
 
     /** Runs [start] in the app's scope (this screen is gone by then); Now Playing opens once it plays, else [failure] is said. */
     private fun play(graph: AppGraph, start: suspend () -> Boolean, failure: () -> String) {

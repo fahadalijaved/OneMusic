@@ -15,6 +15,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import java.io.IOException
+import java.net.URLEncoder
 import java.util.concurrent.ConcurrentHashMap
 
 /** What an online page is opened with: its kind and id, and the tapped card's title and art, shown at once. */
@@ -61,8 +62,8 @@ data class PageFetchers(
     val artist: suspend (String) -> Result<ArtistPage>,
     val more: suspend (String) -> Result<OnlineMusic.SongPage>,
     val all: suspend (String) -> Result<List<Song>>,
-    /** The album behind the playlist an album is shared as ("VLOLAK…"); null if there is none. */
-    val albumOf: suspend (String) -> Result<String?> = { Result.success(null) },
+    /** The page an address of YouTube Music leads to ("playlist?list=…", "@someone"); null if to none. */
+    val pageAt: suspend (String) -> Result<String?> = { Result.success(null) },
 ) {
     companion object {
         fun online(): PageFetchers = PageFetchers(
@@ -70,7 +71,7 @@ data class PageFetchers(
             artist = { OnlineMusic.artistPage(it) },
             more = { OnlineMusic.moreSongs(it) },
             all = { OnlineMusic.allSongs(it) },
-            albumOf = { OnlineMusic.albumOf(it) },
+            pageAt = { OnlineMusic.pageAt(it) },
         )
     }
 }
@@ -201,9 +202,12 @@ class OnlinePages(
             )
         }
         else -> {
-            val id = albumOf(target.browseId)
-            fetch.songs(id).map { songs ->
-                val type = browseTypeOf(id, target.kind)
+            val asked = albumOf(target.browseId)
+            val listed = fetch.songs(asked)
+            val show = listed.getOrNull()?.let { showOf(asked, it) }
+            val id = if (show != null) show.first else asked
+            (show?.let { Result.success(it.second) } ?: listed).map { songs ->
+                val type = if (show != null) BrowseType.OTHER else browseTypeOf(id, target.kind)
                 val header = songs.header
                 val art = target.art ?: header?.thumbnailUrl
                 FirstPage(
@@ -235,7 +239,26 @@ class OnlinePages(
      * own cards open.
      */
     private suspend fun albumOf(browseId: String): String =
-        if (browseId.startsWith("VLOLAK")) fetch.albumOf(browseId).getOrNull() ?: browseId else browseId
+        if (browseId.startsWith("VLOLAK")) pageOf(browseId)?.takeIf { it.startsWith("MPREb") } ?: browseId else browseId
+
+    /**
+     * The podcast whose playlist [browseId] is, with its page: that is how one is shared, and YouTube sends such a playlist without a name or
+     * a picture. Null for any other playlist, and when the podcast's own page can't be had: its episodes are there all the same.
+     */
+    private suspend fun showOf(browseId: String, listed: OnlineMusic.SongPage): Pair<String, OnlineMusic.SongPage>? {
+        if (!browseId.startsWith("VL") || listed.songs.isEmpty() || !listed.header?.title.isNullOrBlank()) return null
+        val show = pageOf(browseId)?.takeIf { it.startsWith("MPSP") } ?: return null
+        return fetch.songs(show).getOrNull()?.takeIf { it.songs.isNotEmpty() }?.let { show to it }
+    }
+
+    /** Where the address of the playlist [browseId] leads. */
+    private suspend fun pageOf(browseId: String): String? = fetch.pageAt("playlist?list=" + browseId.removePrefix("VL")).getOrNull()
+
+    /** The page of the channel called [name] ("@someone"); null when there is none, or it can't be asked now. */
+    suspend fun channel(name: String): OnlineTarget? {
+        if (!online()) return null
+        return fetch.pageAt("@" + URLEncoder.encode(name.removePrefix("@"), "UTF-8")).getOrNull()?.takeIf { it.startsWith("UC") }?.let { OnlineTarget.of(it) }
+    }
 
     /** A kept page under the tapped card's title and art, as the network's page would be. */
     private fun seeded(page: DetailPage, target: OnlineTarget) = page.copy(

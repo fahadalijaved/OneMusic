@@ -7,7 +7,7 @@
     <string name="open_file_failed">Couldn\'t open this file</string>
     <!-- Something was shared to OneMusic from another app: no address of a song, album, artist or playlist in it; it could not be had. -->
     <string name="open_link_none">There\'s no YouTube Music link in this</string>
-    <!-- A link of YouTube, but to something OneMusic has no page for (a mix, a podcast, a search). -->
+    <!-- A link of YouTube, but to something OneMusic has no page for (a search, the start page). -->
     <string name="open_link_other">OneMusic can\'t open this kind of link</string>
     <string name="open_link_failed">Couldn\'t open this link</string>
     <string name="open_source_link">Shared song</string>

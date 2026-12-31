@@ -6,7 +6,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.engine.youtube.model.BrowseType
+import com.fahadali.onemusic.engine.youtube.pages.OnlinePages
 import com.fahadali.onemusic.engine.youtube.pages.OnlineTarget
+import com.fahadali.onemusic.engine.youtube.pages.PageFetchers
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.screens.Screens
 import com.fahadali.onemusic.ui.detail.PageAddress
@@ -22,6 +24,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
+import java.io.IOException
 
 /** What another app shares to OneMusic, or a link it opens with it. */
 @RunWith(AndroidJUnit4::class)
@@ -49,6 +52,35 @@ class SharedLinkOpensTest {
         val opened = shared("https://youtu.be/dQw4w9WgXcQ")
         assertEquals(MainActivity::class.java.name, opened?.component?.className)
         assertNull(PageAddress.takeFrom(opened))
+    }
+
+    /** Shares a channel's name; what opens after the main screen, once YouTube has said whose name it is ([id]). */
+    private fun channel(id: String?): Intent? {
+        Screens.prepare()
+        val graph = Screens.app().graph
+        val before = graph.onlinePages
+        val none = PageFetchers(
+            songs = { Result.failure(IOException()) }, artist = { Result.failure(IOException()) }, more = { Result.failure(IOException()) }, all = { Result.failure(IOException()) },
+            pageAt = { Result.success(id.takeIf { _ -> it == "@some.one" }) },
+        )
+        graph.onlinePages = OnlinePages(none, null, accountKey = { "test" })
+        try {
+            val a = Robolectric.buildActivity(OpenMusicActivity::class.java, Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://www.youtube.com/@some.one?si=x")).create().get()
+            val main = shadowOf(a).nextStartedActivity
+            assertEquals(MainActivity::class.java.name, main.component?.className)
+            assertNull(PageAddress.takeFrom(main))
+            Screens.settle(300)
+            return shadowOf(Screens.app()).nextStartedActivity
+        } finally {
+            graph.onlinePages = before
+        }
+    }
+
+    @Test
+    fun aChannelsNameOpensItsPageOverTheMainScreen() {
+        assertEquals(OnlineDetailFragment.page(OnlineTarget(BrowseType.ARTIST, "UCabc")) to true, PageAddress.takeFrom(channel("UCabc")))
+        assertNull(channel(null))
+        assertEquals(Screens.app().getString(R.string.open_link_failed), ShadowToast.getTextOfLatestToast())
     }
 
     @Test
