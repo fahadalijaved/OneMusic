@@ -61,6 +61,20 @@ object OpenSourceLibraries {
             // The index scroller's group mark: one glyph drawn from the pack's group icon.
             listOf("assets/sesl_indexscroll_group_font.ttf"),
         ),
+        Library(
+            "@thatjoshguy/oneui-icons", "OneUI Icons", Licence.MIT, "MIT-oneui-galaxy-audio.txt", emptyList(),
+            files = listOf(
+                "res/drawable/ic_output_buds4.xml",
+                "res/drawable/ic_output_buds3.xml",
+                "res/drawable/ic_output_buds2.xml",
+                "res/drawable/ic_output_buds2_pro.xml",
+                "res/drawable/ic_output_buds_pro.xml",
+                "res/drawable/ic_output_buds.xml",
+                "res/drawable/ic_output_buds_live.xml",
+                "res/drawable/ic_output_buds_on.xml",
+                "res/drawable/ic_output_gear_iconx.xml",
+            ),
+        ),
         apache("Kotlin", "JetBrains s.r.o. and Kotlin contributors", "org.jetbrains.kotlin:*"),
         apache("kotlinx.coroutines", "JetBrains s.r.o. and contributors", "org.jetbrains.kotlinx:kotlinx-coroutines-*"),
         apache("kotlinx.serialization", "JetBrains s.r.o. and contributors", "org.jetbrains.kotlinx:kotlinx-serialization-*"),

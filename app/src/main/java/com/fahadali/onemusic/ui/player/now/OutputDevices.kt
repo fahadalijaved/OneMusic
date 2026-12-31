@@ -6,14 +6,29 @@ import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
+import android.widget.ImageView
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.cast.CastDevice
+import com.fahadali.onemusic.engine.cast.CastState
 import com.fahadali.onemusic.engine.runtime.RuntimeState
 import com.fahadali.onemusic.engine.sound.SoundRuntime
 import dev.oneuiproject.oneui.R as OuiR
 
+internal data class OutputIndicator(val icon: Int, val description: String) {
+    fun show(button: ImageView) {
+        button.setImageResource(icon)
+        button.contentDescription = description
+    }
+}
+
 /** Somewhere the music can play: [device], or the phone itself. */
-data class Output(val id: Int, val kind: Kind, val name: String, val device: AudioDeviceInfo?) {
+data class Output(
+    val id: Int,
+    val kind: Kind,
+    val name: String,
+    val device: AudioDeviceInfo?,
+    val icon: Int = kind.iconFor(name),
+) {
 
     val bluetooth: Boolean get() = device?.type in OutputDevices.BLUETOOTH
 
@@ -22,7 +37,9 @@ data class Output(val id: Int, val kind: Kind, val name: String, val device: Aud
         BUDS(OuiR.drawable.ic_oui_buds_outline),
         HEADPHONES(OuiR.drawable.ic_oui_headphones_outline),
         SPEAKER(R.drawable.ic_output_speaker),
-        TV(R.drawable.ic_output_tv),
+        TV(R.drawable.ic_output_tv);
+
+        fun iconFor(name: String): Int = if (this == BUDS) GalaxyAudioIcons.forName(name) ?: icon else icon
     }
 }
 
@@ -52,9 +69,24 @@ class OutputDevices(private val context: Context, private val runtime: RuntimeSt
         among.firstOrNull { chosen != null && it.id == chosen.id }?.let { return it }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val sent = runCatching { audio?.getAudioDevicesForAttributes(MUSIC) }.getOrNull()?.firstOrNull()
-            sent?.let(::read)?.let { to -> among.firstOrNull { it.id == to.id } ?: among.firstOrNull { it.name == to.name } }?.let { return it }
+            if (sent != null) {
+                among.firstOrNull { it.id == sent.id }?.let { return it }
+                if (sent.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
+                    among.firstOrNull { it.kind == Output.Kind.PHONE }?.let { return it }
+                }
+                among.firstOrNull { it.name == sent.productName.toString().trim() }?.let { return it }
+            }
         }
         return among.lastOrNull { it.kind != Output.Kind.PHONE } ?: among.firstOrNull()
+    }
+
+    /** The player and its editor both give a connected cast session priority over the local route. */
+    internal fun indicator(cast: CastState): OutputIndicator {
+        val remote = (cast as? CastState.There)?.device
+        val local = if (remote == null) current() else null
+        val icon = remote?.kind?.icon ?: local?.icon ?: Output.Kind.PHONE.icon
+        val name = remote?.name ?: local?.name ?: context.getString(R.string.output_phone)
+        return OutputIndicator(icon, context.getString(R.string.output_button, name))
     }
 
     fun choose(output: Output) {
@@ -80,14 +112,15 @@ class OutputDevices(private val context: Context, private val runtime: RuntimeSt
 
     private fun read(device: AudioDeviceInfo): Output? {
         val name = device.productName?.toString()?.trim().orEmpty()
-        val kind = kindOf(device.type, name) ?: return null
+        val modelIcon = if (device.type in BLUETOOTH && device.type != BLE_SPEAKER) GalaxyAudioIcons.forDevice(context, device) else null
+        val kind = if (modelIcon != null) Output.Kind.BUDS else kindOf(device.type, name) ?: return null
         val shown = when {
             kind == Output.Kind.PHONE -> context.getString(R.string.output_phone)
             device.type in WIRED -> context.getString(R.string.output_wired)
             name.isEmpty() || name == Build.MODEL -> context.getString(if (kind == Output.Kind.TV) R.string.output_tv else R.string.output_other)
             else -> name
         }
-        return Output(device.id, kind, shown, device)
+        return Output(device.id, kind, shown, device, modelIcon ?: kind.iconFor(shown))
     }
 
     private fun rank(device: AudioDeviceInfo?): Int = if (device?.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP) 0 else 1
@@ -103,7 +136,9 @@ class OutputDevices(private val context: Context, private val runtime: RuntimeSt
         fun kindOf(type: Int, name: String): Output.Kind? = when (type) {
             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> Output.Kind.PHONE
             AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, BLE_HEADSET, BLE_SPEAKER, HEARING_AID -> when {
-                type == BLE_SPEAKER || SPEAKER.containsMatchIn(name) -> Output.Kind.SPEAKER
+                type == BLE_SPEAKER -> Output.Kind.SPEAKER
+                GalaxyAudioIcons.forName(name) != null -> Output.Kind.BUDS
+                SPEAKER.containsMatchIn(name) -> Output.Kind.SPEAKER
                 TV.containsMatchIn(name) -> Output.Kind.TV
                 BUDS.containsMatchIn(name) -> Output.Kind.BUDS
                 else -> Output.Kind.HEADPHONES

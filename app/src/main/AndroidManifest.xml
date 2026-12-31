@@ -38,7 +38,7 @@
         android:required="false" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
-    <!-- Which codec a Bluetooth headset plays with, shown in the output chooser. Asked for only by a tap there. -->
+    <!-- Identify Bluetooth audio devices and show codec details in the output chooser. Asked for only by a tap there. -->
     <uses-permission
         android:name="android.permission.BLUETOOTH"
         android:maxSdkVersion="30" />
