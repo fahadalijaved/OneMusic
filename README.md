@@ -17,7 +17,7 @@
 <br>
 
 <p align="center"><img src="docs/film/lyrics.webp" width="100%" alt="Every word, right on time. Lyrics fill word by word"></p>
-<p align="center">For a smooth word-by-word reveal, turn on lrc.red or NetEase Cloud Music in Settings > Player > Lyrics > Sources. You can also import <a href="https://github.com/thatjoshguy67/OneUISansFlex">One UI Sans Flex</a> in Lyrics, translate lines or show their pronunciation in Latin letters.</p>
+<p align="center">For a smooth word-by-word reveal, turn on lrc.red or NetEase Cloud Music in Settings > Player > Lyrics > Sources. You can also enable the bundled <a href="https://github.com/thatjoshguy67/OneUISansFlex">One UI Sans Flex</a> in Lyrics, translate lines or show their pronunciation in Latin letters.</p>
 
 <br>
 

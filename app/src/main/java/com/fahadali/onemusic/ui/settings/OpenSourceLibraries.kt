@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.fahadali.onemusic.R
 
 /**
- * The third-party libraries in the app, as Settings > About OneMusic > Open-source licences lists them, each with its licence. A unit
+ * The third-party libraries in the app, as Settings > About OneMusic > Third-party licences lists them, each with its licence. A unit
  * test (OpenSourceLibrariesTest) checks this list against the libraries the build really packs into the APK: every one of them must be
  * covered by an entry here, and every entry must cover at least one of them. The same libraries are listed in NOTICE.
  */
@@ -20,6 +20,7 @@ object OpenSourceLibraries {
         BSL_1(R.string.licence_bsl1),
         LGPL_2_1(R.string.licence_lgpl21),
         GPL_3(R.string.licence_gpl3),
+        ONE_MUSIC_PERMISSION(R.string.licence_one_music_permission),
     }
 
     /**
@@ -52,6 +53,10 @@ object OpenSourceLibraries {
         apache("AndroidX", "The Android Open Source Project", "androidx.*:*"),
         // Named on its own: ExoPlayer plays the songs, Transformer and its effects make the lyrics videos.
         apache("AndroidX Media3", "The Android Open Source Project", "androidx.media3:*"),
+        Library(
+            "One UI Sans Flex", "Josh Skinner, based on One UI Sans by Dalton Maag for Samsung",
+            Licence.ONE_MUSIC_PERMISSION, "OneUISansFlex.txt", emptyList(), listOf("assets/one_ui_sans_flex.ttf"),
+        ),
         Library("Roboto", "Christian Robertson for Google", Licence.APACHE_2, APACHE_TEXT, emptyList(), listOf("res/font/roboto_bold_latin.ttf")),
         apache("SESL AndroidX", "tribalfs, based on AndroidX", "sesl.androidx.*:*"),
         apache("SESL Material Components", "tribalfs, based on Material Components for Android", "sesl.com.google.android.material:*"),

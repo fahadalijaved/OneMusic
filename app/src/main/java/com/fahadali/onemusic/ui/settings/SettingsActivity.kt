@@ -19,7 +19,7 @@ import com.fahadali.onemusic.ui.sound.SoundFragment
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 
 /**
- * The settings pages: Settings itself and the pages under it (About, Credits, Open-source licences, one licence's text). One
+ * The settings pages: Settings itself and the pages under it (About, Credits, Third-party licences, one licence's text). One
  * [Page] per Activity, chosen by [EXTRA_PAGE]; each opens with [SubPages.open], so as a pop-over on a large screen.
  */
 class SettingsActivity : SubPageActivity() {

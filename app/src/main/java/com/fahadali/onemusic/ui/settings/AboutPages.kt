@@ -38,7 +38,7 @@ class CreditsFragment : SettingsPageFragment() {
     }
 }
 
-/** Open-source licences: every library in the app, grouped by licence. A row opens the library's licence text. */
+/** Third-party licences: every library in the app, grouped by licence. A row opens the library's licence text. */
 class LicencesFragment : SettingsPageFragment() {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         val ctx = requireContext()

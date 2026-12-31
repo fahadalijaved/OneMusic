@@ -29,7 +29,6 @@ import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.permissions.Access
 import com.fahadali.onemusic.ui.permissions.Permissions
-import com.fahadali.onemusic.ui.player.lyrics.LyricsFont
 import com.fahadali.onemusic.ui.player.lyrics.LyricsOffsetSheet
 import com.fahadali.onemusic.ui.player.lyrics.LyricsSourceSheet
 import com.google.android.material.snackbar.Snackbar
@@ -53,19 +52,6 @@ class LyricsSettingsFragment : SettingsPageFragment() {
     private lateinit var flex: TwoStatePreference
     private lateinit var currentWordOnly: TwoStatePreference
     private var blur: TwoStatePreference? = null
-
-    private val chooseFont = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@registerForActivityResult
-        val app = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            if (LyricsFont.importFile(app, uri)) {
-                flex.setSummary(R.string.lyrics_flex_summary)
-                settings[Keys.LYRICS_FLEX] = true
-            } else {
-                Snackbar.make(requireView(), R.string.lyrics_flex_error, Snackbar.LENGTH_LONG).lit().show()
-            }
-        }
-    }
 
     private lateinit var offset: SeekBarPreferencePro
     private lateinit var inDownloads: TwoStatePreference
@@ -124,16 +110,8 @@ class LyricsSettingsFragment : SettingsPageFragment() {
         flex = requireNotNull(findPreference<TwoStatePreference>("lyrics_flex")).apply {
             isChecked = settings[Keys.LYRICS_FLEX]
             setOnPreferenceChangeListener { _, value ->
-                if (value == false) {
-                    settings[Keys.LYRICS_FLEX] = false
-                    true
-                } else {
-                    viewLifecycleOwner.lifecycleScope.launch {
-                        if (LyricsFont.load(ctx) != null) settings[Keys.LYRICS_FLEX] = true
-                        else chooseFont.launch(arrayOf("*/*"))
-                    }
-                    false
-                }
+                settings[Keys.LYRICS_FLEX] = value as Boolean
+                true
             }
         }
         currentWordOnly = requireNotNull(findPreference<TwoStatePreference>("lyrics_current_word_only")).apply {
@@ -217,12 +195,7 @@ class LyricsSettingsFragment : SettingsPageFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { settings.flow(Keys.LYRICS_SOURCES).collect { sources.summary = sourcesSummary(requireContext(), it) } }
-                launch {
-                    val available = LyricsFont.available(requireContext())
-                    flex.setSummary(if (available) R.string.lyrics_flex_summary else R.string.lyrics_flex_choose)
-                    if (!available && settings[Keys.LYRICS_FLEX]) settings[Keys.LYRICS_FLEX] = false
-                    settings.flow(Keys.LYRICS_FLEX).collect { flex.isChecked = it }
-                }
+                launch { settings.flow(Keys.LYRICS_FLEX).collect { flex.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_CURRENT_WORD_ONLY).collect { currentWordOnly.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_BLUR).collect { blur?.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_OFFSET_MS).collect { ms -> stepOf(ms).let { if (offset.value != it) offset.value = it } } }

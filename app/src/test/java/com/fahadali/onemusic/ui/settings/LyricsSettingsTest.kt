@@ -52,6 +52,14 @@ class LyricsSettingsTest {
     private fun PreferenceFragmentCompat.row(key: String): Preference = findPreference(key)!!
 
     @Test
+    fun flexLoadsFromTheApkWithoutAnImport() {
+        val face = kotlinx.coroutines.runBlocking {
+            com.fahadali.onemusic.ui.player.lyrics.LyricsFont.load(Screens.app())
+        }
+        assertNotNull(face)
+    }
+
+    @Test
     fun theRowsFollowTheSettings() = page { a ->
         val f = a.prefs()
         assertEquals("YouTube Music, LRCLIB", f.row("lyrics_sources").summary.toString())
@@ -65,7 +73,13 @@ class LyricsSettingsTest {
         assertTrue(settings[Keys.LYRICS_CURRENT_WORD_ONLY])
         emphasis.performClick()
         assertFalse(settings[Keys.LYRICS_CURRENT_WORD_ONLY])
-        assertFalse((f.row("lyrics_flex") as TwoStatePreference).isChecked)
+        val flex = f.row("lyrics_flex") as TwoStatePreference
+        assertFalse(flex.isChecked)
+        flex.performClick()
+        assertTrue(flex.isChecked)
+        assertTrue(settings[Keys.LYRICS_FLEX])
+        flex.performClick()
+        assertFalse(settings[Keys.LYRICS_FLEX])
 
         val blur = f.row("lyrics_blur") as TwoStatePreference
         assertTrue(blur.isChecked)

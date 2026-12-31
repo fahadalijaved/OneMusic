@@ -31,9 +31,11 @@ the song plays, and the lines keep their sources' terms.
 - The way the lyrics move (the sweep through the words, the lines falling
   away and blurring around the one being sung) took am-lyrics as its
   reference. No code of it is used.
-- One UI Sans Flex, an optional lyrics font by Josh Skinner, is based on
-  One UI Sans by Dalton Maag for Samsung. You can import the font from
-  https://github.com/thatjoshguy67/OneUISansFlex.
+- One UI Sans Flex 1.122 by Josh Skinner is bundled for lyrics with his
+  permission. It is based on One UI Sans by Dalton Maag for Samsung.
+  Copyright 2023 Samsung Electronics Co., Ltd. All Rights Reserved.
+  PixelFix Copyright 2023 Dalton Maag Ltd.
+  https://github.com/thatjoshguy67/OneUISansFlex
 
 Third-party components
 
@@ -52,7 +54,7 @@ In the source tree:
   potoken/PoTokenPage.kt follows the BotGuard flow of BgUtils
   (https://github.com/LuanRT/BgUtils), by LuanRT. MIT License; its copyright
   and permission notice are in app/src/main/assets/legal/licenses/MIT-bgutils.txt
-  and under Open-source licences in the app.
+  and under Third-party licences in the app.
 - The DST decoder (engine/src/main/cpp/dsd/dst), by Peter Ross for FFmpeg,
   through DSD-Nexus, with changes (see NOTICE.md there). GNU Lesser General
   Public License, version 2.1 or later. It is a library of its own in the
@@ -82,7 +84,7 @@ In the app, built from source by engine/native/ffmpeg/build.sh:
   version 3.
 
 In the app, as libraries (each keeps its own licence; the app lists them under
-Settings > About OneMusic > Open-source licences, with their licence texts):
+Settings > About OneMusic > Third-party licences, with their licence texts):
 - AndroidX (Android Jetpack) libraries, including AndroidX Media (Media3:
   ExoPlayer, the media session, and Transformer and its effects, which make
   the lyrics videos), by The Android Open Source Project.

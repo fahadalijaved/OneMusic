@@ -1,0 +1,13 @@
+One UI Sans Flex 1.122
+
+Josh Skinner has given OneMusic permission to include and use One UI
+Sans Flex in the app. This permission covers his contribution to the
+font. It does not grant a general licence to reuse the font elsewhere.
+
+One UI Sans Flex is based on One UI Sans by Dalton Maag for Samsung.
+The font retains the original notices.
+
+Copyright 2023 Samsung Electronics Co., Ltd. All Rights Reserved.
+PixelFix Copyright 2023 Dalton Maag Ltd
+
+https://github.com/thatjoshguy67/OneUISansFlex
