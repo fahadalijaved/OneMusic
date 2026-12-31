@@ -46,7 +46,7 @@ jobs:
       - name: Build a debug APK
         run: ./gradlew :app:assembleDebug
 
-      # Libraries can bring fonts whose licence forbids redistribution: every font in the APK must name an open licence.
+      # Check open licences and verify the exact One UI Sans Flex asset and its permission notice.
       - name: Font licences
         run: python3 tools/font-licence-check.py "$(ls app/build/outputs/apk/debug/*.apk)"
 
