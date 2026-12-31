@@ -20,6 +20,7 @@ import com.fahadali.onemusic.screens.Screens
 import com.fahadali.onemusic.ui.library.list.LibraryItem
 import com.fahadali.onemusic.ui.library.list.ListPlayback
 import com.fahadali.onemusic.ui.library.list.PageAction
+import com.fahadali.onemusic.widget.PlaylistTile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,7 +51,7 @@ class SavedHereTest {
     /** Two songs on its first page and a third behind them, which comes when [rest] lets it. */
     private fun pages(rest: suspend () -> Result<OnlineMusic.SongPage>) = OnlinePages(
         PageFetchers(
-            songs = { Result.success(OnlineMusic.SongPage(listOf(song(1), song(2)), "more", header = InnertubeParser.BrowseHeader("Road trip", "Playlist", null))) },
+            songs = { Result.success(OnlineMusic.SongPage(listOf(song(1), song(2)), "more", header = InnertubeParser.BrowseHeader("Road trip", "Playlist", COVER))) },
             artist = { Result.failure(IOException()) }, more = { rest() }, all = { Result.failure(IOException()) },
         ),
         OnlineCache(File(Screens.app().cacheDir, "saved-here").apply { deleteRecursively() }, work), accountKey = { "test" }, online = { true },
@@ -104,6 +105,7 @@ class SavedHereTest {
         val kept = kept().single()
         assertEquals(listOf("Road trip", "VLPLabc", kept.id), listOf(kept.title, kept.source, model.savedHereAs))
         assertEquals(listOf("Song 1", "Song 2", "Song 3"), kept.entries.map { it.song.title })
+        assertEquals("the page's own picture, in a widget too", listOf(COVER, COVER), listOf(kept.cover, PlaylistTile.of(kept).art))
 
         model.toggleSaved()
         assertEquals(OnlineDetailEvent.UNSAVED_HERE, says())
@@ -165,5 +167,9 @@ class SavedHereTest {
         override suspend fun playAll(songs: List<Song>, start: Int, shuffle: Boolean, source: QueueSource) = false
         override suspend fun addToQueue(song: Song, next: Boolean, source: QueueSource) = QueueAddResult.FAILED
         override suspend fun addAllToQueue(songs: List<Song>, next: Boolean, source: QueueSource) = BulkQueueResult(0, 0, failed = true)
+    }
+
+    private companion object {
+        const val COVER = "https://yt3.googleusercontent.com/road=w544-h544"
     }
 }

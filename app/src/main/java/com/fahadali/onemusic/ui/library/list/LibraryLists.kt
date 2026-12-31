@@ -400,7 +400,7 @@ class LibraryLists(
         for (playlist in sorted) {
             val count = text.songs(playlist.entries.size)
             rows += LibraryItem.PlaylistRow(
-                playlist.id, playlist.title, text.join(text.playlistWord, count), covers(songsOf(playlist)),
+                playlist.id, playlist.title, text.join(text.playlistWord, count), covers(playlist, songsOf(playlist)),
                 LibraryItem.groupId(playlist.id), playlistId = playlist.id, count = count,
             )
         }
@@ -419,6 +419,9 @@ class LibraryLists(
         items += LibraryItem.End
         return ListModel(revision, items, emptyList())
     }
+
+    /** The pictures of [playlist], whose songs are [songs]: its own first, if it has one. */
+    fun covers(playlist: Playlist, songs: List<Song>): List<String> = (listOfNotNull(playlist.cover) + covers(songs)).distinct().take(4)
 
     /** Up to four different covers of [songs]: the first is a playlist's picture. */
     fun covers(songs: List<Song>): List<String> = songs.asSequence().mapNotNull { it.thumbnailUrl }.distinct().take(4).toList()

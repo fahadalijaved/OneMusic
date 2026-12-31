@@ -474,7 +474,7 @@ class SearchLists(private val lists: LibraryLists, private val text: SearchText)
         val here = playlist.entries.mapNotNull { library.resolve(it.song) }
         val t = lists.text
         return LibraryItem.PlaylistRow(
-            playlist.id, playlist.title, t.join(t.playlistWord, t.songs(playlist.entries.size)), lists.covers(here),
+            playlist.id, playlist.title, t.join(t.playlistWord, t.songs(playlist.entries.size)), lists.covers(playlist, here),
             LibraryItem.groupId(playlist.id), playlistId = playlist.id,
         )
     }

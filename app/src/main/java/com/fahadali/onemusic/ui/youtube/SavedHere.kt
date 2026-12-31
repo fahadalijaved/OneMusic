@@ -51,7 +51,7 @@ class SavedHere(
         if (source in running.value) return null
         val job = scope.async(start = CoroutineStart.LAZY) {
             val id = try {
-                (songs ?: whole(source, art).getOrNull())?.takeIf { it.isNotEmpty() }?.let { playlists.create(title, it, source) }
+                (songs ?: whole(source, art).getOrNull())?.takeIf { it.isNotEmpty() }?.let { playlists.create(title, it, source, art) }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
