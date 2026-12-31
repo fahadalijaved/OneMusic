@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Audio output (OutputSheet): the places the music can play, the volume there, and the ways to more. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/list_side_margin"
+        android:paddingTop="@dimen/space_l"
+        android:paddingBottom="@dimen/space_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/sheet_text_side"
+            android:accessibilityHeading="true"
+            android:text="@string/output_title"
+            android:textAppearance="@style/TextAppearance.OneMusic.SheetTitle" />
+
+        <LinearLayout
+            android:id="@+id/output_rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:orientation="vertical" />
+
+        <!-- While no TV or speaker is found on the Wi-Fi: that they are looked for, and what they need. -->
+        <include
+            android:id="@+id/output_search"
+            layout="@layout/item_output" />
+
+        <com.fahadali.onemusic.ui.player.now.VolumeBarView
+            android:id="@+id/output_volume"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/now_playing_volume_height"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginVertical="@dimen/space_m" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginHorizontal="@dimen/sheet_rule_side"
+            android:layout_marginVertical="@dimen/space_s"
+            android:background="?android:attr/listDivider" />
+
+        <include
+            android:id="@+id/output_bluetooth"
+            layout="@layout/item_output" />
+
+        <include
+            android:id="@+id/output_more"
+            layout="@layout/item_output" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

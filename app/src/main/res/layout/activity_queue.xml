@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The queue page: back arrow, pinned title "Queue" with how many songs and how long is left, the menu; then the list, or what there is
+     to say when nothing is queued. The page's own mini player floats over the bottom, or what can be done with the songs picked. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/queue_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true"
+    app:title="@string/queue_title">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <dev.oneuiproject.oneui.widget.RoundedRecyclerView
+            android:id="@+id/queue_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/list_side_margin"
+            android:scrollbarStyle="outsideOverlay"
+            app:fillHorizontalPadding="true" />
+
+        <include layout="@layout/view_queue_empty" />
+    </FrameLayout>
+
+    <include layout="@layout/include_player_foot" />
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

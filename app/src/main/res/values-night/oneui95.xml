@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One UI 9.5's values of the library's own parts, where the public library still has the older ones: its names, with what the version in
+     9.5 gives them. Nothing here is a taste of ours; a part of our own belongs in dimens.xml or colors.xml. -->
+<resources>
+    <color name="sesl_circular_seekbar_color">#26FCFCFF</color>
+    <color name="sesl_floating_pane_drag_handler_color">#80CCCCCE</color>
+    <color name="sesl_grid_medium_size_color">#A3A3A7</color>
+    <color name="sesl_grid_small_size_color">#A3A3A7</color>
+
+    <!-- The large grey button is darker than the small ones. -->
+    <style name="OneUI.ContainedButtonTheme" parent="Widget.AppCompat.Button.Custom">
+        <item name="android:textSize">17sp</item>
+        <item name="buttonCornerRadius">26dp</item>
+        <item name="colorButtonNormal">#2D2D30</item>
+    </style>
+</resources>

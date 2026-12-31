@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Storage and data. StorageFragment binds every row to the settings store and the app's own files. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The song cache: what it holds of what it may (worked out off the main thread; a tap chooses the size) and clearing it
+         (confirmed; the row is greyed out with its progress while the clear runs). -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_song_cache"
+        android:title="@string/storage_group_song_cache">
+        <com.fahadali.onemusic.ui.settings.ChoicePreference
+            android:key="cache_limit"
+            android:title="@string/storage_cache_limit" />
+        <Preference
+            android:key="cache_clear"
+            android:title="@string/storage_cache_clear" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="cache_caption"
+        android:title="@string/storage_cache_caption" />
+
+    <!-- What the downloads take (worked out off the main thread) and the Downloads page. -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_downloads"
+        android:title="@string/storage_group_downloads">
+        <Preference
+            android:key="manage_downloads"
+            android:title="@string/downloads_settings_manage" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_backup"
+        android:title="@string/storage_group_backup">
+        <Preference
+            android:key="backup"
+            android:summary="@string/storage_backup_summary"
+            android:title="@string/storage_backup" />
+        <Preference
+            android:key="restore"
+            android:summary="@string/storage_restore_summary"
+            android:title="@string/storage_restore" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <!-- Playlists from and for other players, as files. -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_playlist_files"
+        android:title="@string/playlists_group_files">
+        <Preference
+            android:key="import_playlists"
+            android:summary="@string/playlists_import_summary"
+            android:title="@string/playlists_import" />
+        <Preference
+            android:key="export_playlists"
+            android:summary="@string/playlists_export_summary"
+            android:title="@string/playlists_export" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_history"
+        android:title="@string/storage_group_history">
+        <SwitchPreferenceCompat
+            android:key="history_paused"
+            android:summary="@string/storage_pause_history_summary"
+            android:title="@string/storage_pause_history" />
+        <Preference
+            android:key="clear_listening"
+            android:title="@string/storage_clear_listening" />
+        <SwitchPreferenceCompat
+            android:key="search_history"
+            android:title="@string/storage_search_history" />
+        <Preference
+            android:key="clear_search"
+            android:title="@string/storage_clear_search" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_library"
+        android:title="@string/storage_group_library">
+        <SwitchPreferenceCompat
+            android:key="hide_short"
+            android:summary="@string/storage_hide_short_summary"
+            android:title="@string/storage_hide_short" />
+        <Preference
+            android:key="hidden_folders"
+            android:title="@string/storage_hidden_folders" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+</PreferenceScreen>

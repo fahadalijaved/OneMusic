@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play next: a list whose first line is about to play. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M12.5,6.25h7.5M4,12.25h16M4,18.25h16"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M4,3.6c0,-0.55 0.6,-0.9 1.08,-0.62l4.4,2.6c0.47,0.28 0.47,0.96 0,1.24l-4.4,2.6c-0.48,0.28 -1.08,-0.07 -1.08,-0.62z" />
+</vector>

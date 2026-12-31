@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- PermissionRowView's content: the icon, the permission's name, what it is used for (grey), its state when granted (the
+     summary colour of a value), and an optional text button at the end. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ImageView
+        android:id="@+id/permission_icon"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_marginEnd="@dimen/space_l"
+        android:importantForAccessibility="no"
+        app:tint="@color/text_explains" />
+
+    <LinearLayout
+        android:id="@+id/permission_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/permission_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioTitle"
+            app:lineHeight="23sp" />
+
+        <TextView
+            android:id="@+id/permission_summary"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioText"
+            app:lineHeight="17sp" />
+
+        <TextView
+            android:id="@+id/permission_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/permission_allowed"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioText"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/permission_action"
+        style="@style/OneUI.ButtonStyleTransparent"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_s"
+        android:minHeight="@dimen/touch_min"
+        android:visibility="gone" />
+</merge>

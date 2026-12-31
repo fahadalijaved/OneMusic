@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The downloads' notifications: their channel in the system's notification settings, and what they say. -->
+    <string name="download_channel_name">Downloads</string>
+    <string name="download_channel_description">Songs being downloaded to listen offline</string>
+    <string name="download_preparing">Preparing downloads…</string>
+    <!-- "Downloading 3 of 12": the song under way and how many the downloads are. -->
+    <string name="download_progress_title">Downloading %1$d of %2$d</string>
+    <!-- "45% · 18.2 of 40.5 MB" -->
+    <string name="download_progress_text">%1$d%% · %2$s of %3$s MB</string>
+    <string name="download_progress_percent">%1$d%%</string>
+    <string name="download_action_pause_all">Pause all</string>
+    <string name="download_action_cancel">Cancel</string>
+    <plurals name="download_done_title">
+        <item quantity="one">%1$d song downloaded</item>
+        <item quantity="other">%1$d songs downloaded</item>
+    </plurals>
+    <plurals name="download_failed_title">
+        <item quantity="one">%1$d download failed</item>
+        <item quantity="other">%1$d downloads failed</item>
+    </plurals>
+
+    <!-- Download wherever it is offered: a menu, a page's action, a selection, a header's button. -->
+    <string name="download">Download</string>
+    <string name="download_remove">Remove download</string>
+    <string name="download_cancel">Cancel download</string>
+    <!-- An album's or playlist's Download action: "Downloading 4 of 12", once all are here, and when some are missing. -->
+    <string name="download_page_running">Downloading %1$d of %2$d</string>
+    <!-- Under the page action's ring while an album or playlist downloads: the song under way of all of them. -->
+    <string name="download_page_done">Downloaded</string>
+    <string name="download_page_more">Download %1$d more</string>
+
+    <!-- A row's badge, spoken after the row: "Song, Artist, Downloaded". -->
+    <string name="download_badge_description">%1$s, %2$s</string>
+    <string name="download_badge_done">Downloaded</string>
+    <string name="download_badge_running">Downloading</string>
+    <string name="download_badge_paused">Download paused</string>
+    <string name="download_badge_waiting">Waiting to download</string>
+    <string name="download_badge_failed">Couldn\'t download</string>
+
+    <!-- What a Download tap says. -->
+    <plurals name="downloads_started">
+        <item quantity="one">Downloading %1$d song</item>
+        <item quantity="other">Downloading %1$d songs</item>
+    </plurals>
+    <plurals name="downloads_will_wait_network">
+        <item quantity="one">%1$d song will download when you\'re online</item>
+        <item quantity="other">%1$d songs will download when you\'re online</item>
+    </plurals>
+    <string name="downloads_will_wait_wifi">Will download on Wi-Fi</string>
+    <string name="downloads_download_now">Download now</string>
+    <string name="downloads_view">View</string>
+    <string name="downloads_view_downloads">View downloads</string>
+    <string name="downloads_already_done">Already downloaded</string>
+    <string name="downloads_already_running">Already downloading</string>
+    <string name="downloads_nothing_online">No YouTube Music songs to download. Songs on your phone already play offline.</string>
+    <string name="downloads_notifications_refused">Downloads continue without a progress notification</string>
+    <string name="downloads_no_space_title">Not enough storage</string>
+    <!-- "These songs need about 1.2 GB. 640 MB is free." -->
+    <string name="downloads_no_space_message">These songs need about %1$s. %2$s is free.</string>
+    <string name="downloads_free_up_space">Free up space</string>
+    <plurals name="downloads_remove_title">
+        <item quantity="one">Remove %1$d download?</item>
+        <item quantity="other">Remove %1$d downloads?</item>
+    </plurals>
+    <!-- "340 MB will be freed. …" -->
+    <string name="downloads_remove_message">%1$s will be freed. Songs stay in your library and playlists.</string>
+    <string name="downloads_remove">Remove</string>
+    <plurals name="downloads_removed">
+        <item quantity="one">%1$d download removed</item>
+        <item quantity="other">%1$d downloads removed</item>
+    </plurals>
+
+    <!-- The Downloads page. -->
+    <string name="downloads_title">Downloads</string>
+    <!-- "86 songs · 1.4 GB" -->
+    <string name="downloads_summary">%1$s · %2$s</string>
+    <plurals name="downloads_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <string name="downloads_in_progress">In progress (%1$d)</string>
+    <string name="downloads_resume_all">Resume all</string>
+    <string name="downloads_retry_failed">Retry failed</string>
+    <string name="downloads_select">Select</string>
+    <string name="downloads_downloaded">Downloaded</string>
+    <string name="downloads_sort_date">Date added</string>
+    <string name="downloads_sort_name">Name</string>
+    <string name="downloads_sort_size">Size</string>
+    <!-- "Artist · 7.1 MB" -->
+    <string name="downloads_song_line">%1$s · %2$s</string>
+    <!-- "Album · 12 songs · 84 MB" -->
+    <string name="downloads_collection_line">%1$s · %2$s · %3$s</string>
+    <string name="downloads_starting">Downloading…</string>
+    <string name="downloads_waiting">Waiting</string>
+    <string name="downloads_waiting_wifi">Waiting for Wi-Fi</string>
+    <string name="downloads_waiting_network">Waiting for network</string>
+    <string name="downloads_waiting_offline_mode">Paused in Offline mode</string>
+    <string name="downloads_continues_later">Paused · Continues later</string>
+    <string name="downloads_waiting_smart">Waits for Wi-Fi and charging</string>
+    <string name="downloads_paused">Paused</string>
+    <string name="downloads_no_space">Not enough storage · Free up space</string>
+    <string name="downloads_unavailable">Can\'t be downloaded</string>
+    <string name="downloads_failed">Couldn\'t download · Tap to retry</string>
+    <string name="downloads_missing">File missing · Download again</string>
+    <string name="downloads_pause">Pause download</string>
+    <string name="downloads_resume">Resume download</string>
+    <string name="downloads_retry">Retry download</string>
+    <string name="downloads_notifications_hint">Turn on notifications to see download progress</string>
+    <string name="downloads_notifications_action">Settings</string>
+    <string name="downloads_offline_mode_hint">Downloads are paused in Offline mode</string>
+    <string name="downloads_offline_mode_action">Turn off</string>
+    <string name="downloads_wifi_action">Use mobile data</string>
+    <string name="downloads_wifi_action_description">Download using mobile data this time</string>
+    <!-- "Downloads 1.4 GB · Song cache 640 MB · 22.3 GB free" -->
+    <!-- The storage bar's key: each dot is drawn in its part's colour (the downloads' accent, the grey of everything else used);
+         the free space on its own line under it. -->
+    <string name="downloads_storage_line">●\u00A0Downloads %1$s \u2003●\u00A0Other %2$s\n%3$s free</string>
+    <string name="downloads_storage_description">Downloads use %1$s and the song cache %2$s. %3$s of %4$s free.</string>
+    <string name="downloads_settings">Download settings</string>
+    <string name="downloads_empty_title">No downloads yet</string>
+    <string name="downloads_empty_text">Tap Download on a song, album or playlist.</string>
+    <string name="downloads_offline_hint">You\'re offline. Downloads continue when you\'re back online.</string>
+    <string name="downloads_offline_title">You\'re offline</string>
+    <string name="downloads_offline_text">Downloaded songs still play. New downloads start when you\'re back online.</string>
+    <string name="smart_downloaded">Downloaded</string>
+
+    <!-- Settings > Downloads. -->
+    <string name="settings_downloads">Downloads</string>
+    <!-- "1.4 GB · Wi-Fi only" -->
+    <string name="settings_downloads_summary">%1$s · %2$s</string>
+    <string name="settings_downloads_none">No downloads</string>
+    <string name="settings_downloads_wifi_only_short">Wi-Fi only</string>
+    <string name="settings_downloads_any_network_short">Wi-Fi and mobile data</string>
+    <string name="downloads_settings_wifi_only">Download using Wi-Fi only</string>
+    <string name="downloads_settings_wifi_only_summary">On mobile data, downloads wait for Wi-Fi.</string>
+    <string name="downloads_settings_quality">Download quality</string>
+    <string name="downloads_settings_quality_normal">Normal</string>
+    <string name="downloads_settings_quality_normal_description">AAC, about 1 MB a minute</string>
+    <string name="downloads_settings_quality_high">High</string>
+    <string name="downloads_settings_quality_high_description">Opus, about 1.2 MB a minute. AAC when there\'s no Opus.</string>
+    <string name="downloads_settings_location">Download location</string>
+    <string name="downloads_settings_location_music">Music folder (OneMusic)</string>
+    <string name="downloads_settings_location_music_description">Other apps can play them. Kept if you uninstall.</string>
+    <string name="downloads_settings_location_app">Only in OneMusic</string>
+    <string name="downloads_settings_location_app_description">Removed if you uninstall OneMusic</string>
+    <!-- The Location row's value: the place, then what that means. -->
+    <string name="downloads_settings_location_summary">%1$s. %2$s</string>
+    <!-- Changing the location with downloads already made: they move too. -->
+    <plurals name="downloads_move_title">
+        <item quantity="one">Move %d download?</item>
+        <item quantity="other">Move %d downloads?</item>
+    </plurals>
+    <string name="downloads_move_to_music">They\'ll be moved to the Music folder, where other apps can play them.</string>
+    <string name="downloads_move_to_app">They\'ll be moved into OneMusic and removed if you uninstall it.</string>
+    <string name="downloads_move">Move</string>
+    <string name="downloads_move_new_only">New only</string>
+    <plurals name="downloads_moved">
+        <item quantity="one">%d download moved</item>
+        <item quantity="other">%d downloads moved</item>
+    </plurals>
+    <string name="downloads_settings_manage">Manage downloads</string>
+    <string name="downloads_settings_manage_summary">%1$s · %2$s</string>
+    <string name="downloads_settings_group_network">Network</string>
+    <string name="downloads_settings_group_files">Files</string>
+    <string name="storage_group_downloads">Downloads</string>
+
+    <!-- Smart downloads (Settings > Downloads > Smart downloads). -->
+    <string name="smart_downloads">Smart downloads</string>
+    <string name="smart_downloads_description">Keeps the music you play most downloaded, so it\'s there with no connection. It downloads on Wi-Fi while your phone is charging and never goes over the storage limit.</string>
+    <string name="smart_downloads_row_off">Off</string>
+    <!-- Settings > Downloads row value when on: "On · up to 2 GB" -->
+    <string name="smart_downloads_row_on">On · up to %1$s</string>
+    <string name="smart_downloads_group_sources">Download</string>
+    <string name="smart_downloads_favorites">Favourites</string>
+    <string name="smart_downloads_favorites_summary">YouTube Music songs you added to Favourites.</string>
+    <string name="smart_downloads_on_repeat">On repeat</string>
+    <string name="smart_downloads_on_repeat_summary">Your 50 most played songs of the last 30 days.</string>
+    <string name="smart_downloads_followed">Downloaded playlists</string>
+    <string name="smart_downloads_followed_summary">New songs in playlists you downloaded.</string>
+    <string name="smart_downloads_group_storage">Storage</string>
+    <string name="smart_downloads_limit">Storage limit</string>
+    <!-- "Up to 2 GB · 340 MB used" -->
+    <string name="smart_downloads_limit_summary">Up to %1$s · %2$s used</string>
+    <string name="smart_downloads_last_updated">Last updated</string>
+    <string name="smart_downloads_never">Not yet</string>
+    <string name="smart_downloads_update_now">Update now</string>
+    <string name="smart_downloads_update_now_summary">Starts on Wi-Fi, even if your phone isn\'t charging.</string>
+    <string name="smart_downloads_update_queued">Smart downloads will update on Wi-Fi</string>
+    <!-- The Downloads page with nothing downloaded: the offer under the hint. -->
+    <string name="downloads_empty_smart_offer">Turn on Smart downloads</string>
+    <!-- Smart downloads found many new songs in a downloaded playlist: "Evening Drive has 64 new songs" -->
+    <plurals name="smart_follow_ask_title">
+        <item quantity="one">%2$s has %1$d new song</item>
+        <item quantity="other">%2$s has %1$d new songs</item>
+    </plurals>
+    <string name="smart_follow_ask_text">Download them with Smart downloads?</string>
+
+    <!-- After a reinstall, with no access to music: the Downloads page row that finds earlier downloads again. -->
+    <string name="downloads_relink_title">Find earlier downloads</string>
+    <string name="downloads_relink_action">Allow access to music</string>
+    <plurals name="downloads_relinked">
+        <item quantity="one">%d download found</item>
+        <item quantity="other">%d downloads found</item>
+    </plurals>
+    <string name="downloads_relink_none">No earlier downloads were found</string>
+
+    <!-- Queue more menu: download the songs still to come. -->
+    <string name="queue_download">Download queue</string>
+    <!-- The queue page's menu: every song in the queue into a playlist. -->
+    <string name="queue_menu_playlist">Add queue to playlist</string>
+    <string name="queue_download_none">Every song still to come is already on this phone</string>
+</resources>

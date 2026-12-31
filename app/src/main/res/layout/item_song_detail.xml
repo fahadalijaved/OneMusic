@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One thing known about a song: what it is over its value, and a line under them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:screenReaderFocusable="true">
+
+    <TextView
+        android:id="@+id/detail_label"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_m"
+        android:layout_marginBottom="1dp"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.RadioText" />
+
+    <TextView
+        android:id="@+id/detail_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_m"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.DetailValue" />
+
+    <View
+        android:id="@+id/detail_rule"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/listDividerColor" />
+</LinearLayout>

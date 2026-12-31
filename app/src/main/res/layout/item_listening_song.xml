@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening: a top song, its place, its cover, its name and how often it was played. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="@dimen/space_s">
+
+    <TextView
+        android:id="@+id/listening_rank"
+        android:layout_width="28dp"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.Strong"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="16sp" />
+
+    <include layout="@layout/include_listening_art" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/track_art_gap"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/listening_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceListItem"
+            android:textSize="17sp" />
+
+        <TextView
+            android:id="@+id/listening_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/track_line_gap"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+            android:textSize="15sp" />
+    </LinearLayout>
+</LinearLayout>

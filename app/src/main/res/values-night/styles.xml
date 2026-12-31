@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Night: the library's dark floating icon + label bar for the selection actions. -->
+    <style name="Widget.OneMusic.EditBar" parent="Widget.Design.BottomNavigationView.Floating.IconText" />
+
+    <!-- The dark sheets (values/themes.xml has the light ones). -->
+    <style name="ThemeOverlay.OneMusic.Sheet" parent="OneUI.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.OneMusic.Sheet</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Design.BottomSheetDialog</item>
+        <item name="rowSurface">@color/sheet_ground</item>
+        <item name="android:selectableItemBackground">@drawable/row_press</item>
+        <item name="selectableItemBackground">@drawable/row_press</item>
+    </style>
+</resources>

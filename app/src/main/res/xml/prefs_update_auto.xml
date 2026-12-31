@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App update > Auto download (UpdateAutoFragment). -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:key="group_update_auto">
+        <SwitchPreferenceCompat
+            android:key="update_wifi"
+            android:summary="@string/update_wifi_summary"
+            android:title="@string/update_wifi" />
+        <SwitchPreferenceCompat
+            android:key="update_daily"
+            android:summary="@string/update_daily_summary"
+            android:title="@string/update_daily" />
+    </PreferenceCategory>
+</PreferenceScreen>

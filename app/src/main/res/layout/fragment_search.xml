@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search page, over the main screen's tabs while searching: tabs like the main screen's to show one kind of result
+     (once the words typed find something), then the list (recent searches while nothing is typed, else the results under their headings).
+     With nothing in it one line says so in the middle of what shows, or, while the phone's music may not be read, the empty state with
+     the way to allow it. The list's bottom padding (room above the mini player and the gesture bar) is set by the page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:orientation="vertical">
+
+    <com.fahadali.onemusic.ui.shell.TabPillStrip
+        android:id="@+id/search_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/tab_strip_gap"
+        android:paddingHorizontal="@dimen/space_m"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.fahadali.onemusic.ui.common.MusicList
+            android:id="@+id/library_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/list_side_margin"
+            android:scrollbarStyle="outsideOverlay"
+            app:fillHorizontalPadding="true" />
+
+        <TextView
+            android:id="@+id/search_line"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.OneMusic.SearchLine"
+            android:visibility="gone" />
+
+        <com.fahadali.onemusic.ui.common.EmptyStateView
+            android:id="@+id/search_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:paddingTop="@dimen/space_xxl"
+            android:visibility="gone" />
+    </FrameLayout>
+</LinearLayout>

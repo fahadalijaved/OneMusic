@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening: a sentence on the page over the card that shows it. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:lineSpacingExtra="3dp"
+    android:paddingTop="@dimen/space_xl"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+    android:textColor="@color/brief_text"
+    android:textSize="15sp"
+    android:textDirection="locale" />

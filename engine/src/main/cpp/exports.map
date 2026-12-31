@@ -1,0 +1,6 @@
+/* OneMusic's native libraries export JNI_OnLoad only: every native method is registered from it (register.h). */
+{
+    global:
+        JNI_OnLoad;
+    local: *;
+};

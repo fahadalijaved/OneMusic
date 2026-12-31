@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song row of the queue: the cover in a 48dp rounded box (the One UI music glyph while there is none, the playing mark on the song
+     playing now), the title and the artist in grey, and at the end More options. While the queue is edited a check box stands at the
+     start, the rest moves over for it, and the handle takes More's place on the rows that can be moved. The whole row is the tap
+     target; TalkBack reads it as one item with Remove, Move up and Move down as actions. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/queue_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:minHeight="@dimen/track_row_height">
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/queue_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/row_check_start"
+        android:background="@null"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="invisible" />
+
+    <LinearLayout
+        android:id="@+id/queue_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/track_row_padding_start"
+        android:paddingEnd="@dimen/row_more_end">
+
+        <FrameLayout
+            android:id="@+id/queue_art_box"
+            android:layout_width="@dimen/track_art"
+            android:layout_height="@dimen/track_art"
+            android:layout_marginEnd="@dimen/track_art_gap"
+            android:importantForAccessibility="no">
+
+            <ImageView
+                android:id="@+id/queue_art_glyph"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_cover_note" />
+
+            <ImageView
+                android:id="@+id/queue_art"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/queue_words"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/space_m">
+
+            <TextView
+                android:id="@+id/queue_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceListItem" />
+
+            <TextView
+                android:id="@+id/queue_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/track_line_gap"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/queue_more"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="@dimen/space_xs"
+            android:scaleType="center"
+            android:src="@drawable/ic_oui_more"
+            app:tint="@color/queue_more" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/queue_handle"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="@dimen/row_more_end"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_reorder"
+        android:visibility="invisible"
+        app:tint="@color/queue_handle" />
+</FrameLayout>

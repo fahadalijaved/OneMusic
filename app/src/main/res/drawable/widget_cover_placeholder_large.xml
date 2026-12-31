@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The large widget's cover box with no picture (a smaller glyph for its bigger box): the One UI music glyph in the middle of a square (the square gives the box its shape where the box
+     takes its width from the picture). Tinted by the widget. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@android:color/transparent" />
+            <size android:width="160dp" android:height="160dp" />
+        </shape>
+    </item>
+    <item android:width="48dp" android:height="48dp" android:gravity="center" android:drawable="@drawable/ic_oui_audio_outline" />
+</layer-list>

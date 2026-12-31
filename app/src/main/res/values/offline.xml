@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Offline mode: the main screen's More item and its line under the title, and the switch in Settings > Downloads. -->
+    <string name="offline_mode">Offline mode</string>
+    <string name="offline_mode_summary">Use only music on this phone. Nothing is streamed or downloaded.</string>
+
+    <!-- Said once when the phone goes offline (not when the app starts offline): "142 songs" counts what plays on the phone. -->
+    <plurals name="offline_notice">
+        <item quantity="one">You\'re offline. %1$d song on this phone and downloads still play.</item>
+        <item quantity="other">You\'re offline. %1$d songs on this phone and downloads still play.</item>
+    </plurals>
+    <string name="offline_notice_none">You\'re offline. Downloads and songs on this phone still play.</string>
+    <string name="offline_notice_action">Downloads</string>
+
+    <!-- The YouTube Music tab and Explore offline: the capsule in the chips' place, the Ready offline shelf, the empty state. -->
+    <string name="ytm_ready_offline">Ready offline</string>
+    <string name="ytm_offline_ready_text">Connect to see YouTube Music. Your downloads still play.</string>
+    <string name="ytm_offline_mode_title">Offline mode is on</string>
+    <string name="ytm_offline_mode_text">Turn it off to see YouTube Music.</string>
+    <string name="ytm_offline_turn_off">Turn off Offline mode</string>
+
+    <!-- Favourites offline with no YouTube Music favourite on the phone. -->
+    <string name="favourites_online_need_connection">Online favourites need a connection</string>
+
+    <!-- Search offline: the line over the results, and the Downloaded group. -->
+    <string name="search_offline_line">You\'re offline · showing music on this phone</string>
+    <string name="search_downloaded_heading">Downloaded</string>
+
+    <!-- The queue offline: songs passed over, and nothing left that plays. -->
+    <plurals name="offline_skipped">
+        <item quantity="one">Skipped %1$d song that isn\'t on this phone</item>
+        <item quantity="other">Skipped %1$d songs that aren\'t on this phone</item>
+    </plurals>
+    <string name="offline_nothing_ready">Nothing in this queue is on your phone</string>
+    <string name="offline_play_downloads">Play downloads</string>
+
+    <!-- Songs whole in the song cache, listed apart from downloads: "142 songs · from your listening". -->
+    <string name="also_ready_heading">Also ready offline</string>
+    <string name="also_ready_download_all">Download all</string>
+    <plurals name="also_ready_summary">
+        <item quantity="one">%1$d song · from your listening</item>
+        <item quantity="other">%1$d songs · from your listening</item>
+    </plurals>
+    <string name="also_ready_show">Show</string>
+    <string name="also_ready_hide">Hide</string>
+</resources>

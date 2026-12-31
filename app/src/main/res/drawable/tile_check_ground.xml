@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind the white check box on a grid's covers: a see-through dark disc as wide as the box's circle, so that it reads on any cover. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="20.7dp"
+        android:height="20.7dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#51231F20" />
+            <stroke
+                android:width="1px"
+                android:color="#80797979" />
+        </shape>
+    </item>
+</layer-list>

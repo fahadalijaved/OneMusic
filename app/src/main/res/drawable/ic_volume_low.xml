@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The quiet end of Now Playing's volume bar: One UI's speaker (ic_oui_volume) with its inner wave only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:fillType="evenOdd"
+        android:pathData="M 11.9694 5.0524 L 7.3814 8.9224 L 4.7504 8.9224 C 3.9214 8.9224 3.2504 9.5944 3.2504 10.4224 L 3.2504 13.4224 C 3.2504 14.2504 3.9214 14.9224 4.7504 14.9224 L 7.3784 14.9224 L 11.9694 18.7974 C 12.5834 19.3484 13.0844 19.1254 13.0844 18.3004 L 13.0844 5.5504 C 13.0844 4.7254 12.5834 4.5014 11.9694 5.0524 Z M 15.8005 8.8 C 17.6235 10.526 17.6235 13.324 15.8005 15.05"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

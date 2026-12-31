@@ -1,0 +1,484 @@
+{
+ "responseContext": {
+  "serviceTrackingParams": [
+   {
+    "service": "GFEEDBACK",
+    "params": [
+     {
+      "key": "logged_in",
+      "value": "1"
+     }
+    ]
+   }
+  ]
+ },
+ "contents": {
+  "singleColumnMusicWatchNextResultsRenderer": {
+   "tabbedRenderer": {
+    "watchNextTabbedResultsRenderer": {
+     "tabs": [
+      {
+       "tabRenderer": {
+        "title": "Up next",
+        "content": {
+         "musicQueueRenderer": {
+          "content": {
+           "playlistPanelRenderer": {
+            "title": "Mix",
+            "contents": [
+             {
+              "playlistPanelVideoWrapperRenderer": {
+               "primaryRenderer": {
+                "playlistPanelVideoRenderer": {
+                 "title": {
+                  "runs": [
+                   {
+                    "text": "Paper Lanterns"
+                   }
+                  ]
+                 },
+                 "longBylineText": {
+                  "runs": [
+                   {
+                    "text": "Harbour Lights",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "UC0000000000000000000001",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " \u2022 "
+                   },
+                   {
+                    "text": "Night Market",
+                    "navigationEndpoint": {
+                     "browseEndpoint": {
+                      "browseId": "MPREb_fixture01",
+                      "browseEndpointContextSupportedConfigs": {
+                       "browseEndpointContextMusicConfig": {
+                        "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                       }
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "text": " \u2022 "
+                   },
+                   {
+                    "text": "2024"
+                   }
+                  ]
+                 },
+                 "shortBylineText": {
+                  "runs": [
+                   {
+                    "text": "Harbour Lights"
+                   }
+                  ]
+                 },
+                 "thumbnail": {
+                  "thumbnails": [
+                   {
+                    "url": "https://lh3.googleusercontent.com/fixture-atvFixture1=w60-h60-l90-rj",
+                    "width": 60,
+                    "height": 60
+                   },
+                   {
+                    "url": "https://lh3.googleusercontent.com/fixture-atvFixture1=w120-h120-l90-rj",
+                    "width": 120,
+                    "height": 120
+                   }
+                  ]
+                 },
+                 "lengthText": {
+                  "runs": [
+                   {
+                    "text": "3:32"
+                   }
+                  ],
+                  "accessibility": {
+                   "accessibilityData": {
+                    "label": "3:32"
+                   }
+                  }
+                 },
+                 "selected": true,
+                 "navigationEndpoint": {
+                  "clickTrackingParams": "TP",
+                  "watchEndpoint": {
+                   "videoId": "atvFixture1",
+                   "playlistId": "RDAMVMatvFixture1",
+                   "index": 0,
+                   "params": "OAHyAQIIAQ%3D%3D",
+                   "playerParams": "0gcJCZQKZ4bFz_8J",
+                   "watchEndpointMusicSupportedConfigs": {
+                    "watchEndpointMusicConfig": {
+                     "hasPersistentPlaylistPanel": true,
+                     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                    }
+                   }
+                  }
+                 },
+                 "videoId": "atvFixture1",
+                 "trackingParams": "TP0",
+                 "canReorder": true,
+                 "playlistSetVideoId": "SV0"
+                }
+               },
+               "counterpart": [
+                {
+                 "counterpartRenderer": {
+                  "playlistPanelVideoRenderer": {
+                   "title": {
+                    "runs": [
+                     {
+                      "text": "Paper Lanterns (Official Video)"
+                     }
+                    ]
+                   },
+                   "longBylineText": {
+                    "runs": [
+                     {
+                      "text": "Harbour Lights",
+                      "navigationEndpoint": {
+                       "browseEndpoint": {
+                        "browseId": "UC0000000000000000000001",
+                        "browseEndpointContextSupportedConfigs": {
+                         "browseEndpointContextMusicConfig": {
+                          "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                         }
+                        }
+                       }
+                      }
+                     },
+                     {
+                      "text": " \u2022 "
+                     },
+                     {
+                      "text": "4.1M views"
+                     },
+                     {
+                      "text": " \u2022 "
+                     },
+                     {
+                      "text": "52K likes"
+                     }
+                    ]
+                   },
+                   "shortBylineText": {
+                    "runs": [
+                     {
+                      "text": "Harbour Lights"
+                     }
+                    ]
+                   },
+                   "thumbnail": {
+                    "thumbnails": [
+                     {
+                      "url": "https://i.ytimg.com/vi/omvFixture1/sddefault.jpg",
+                      "width": 640,
+                      "height": 480
+                     }
+                    ]
+                   },
+                   "lengthText": {
+                    "runs": [
+                     {
+                      "text": "4:05"
+                     }
+                    ],
+                    "accessibility": {
+                     "accessibilityData": {
+                      "label": "4:05"
+                     }
+                    }
+                   },
+                   "selected": true,
+                   "navigationEndpoint": {
+                    "clickTrackingParams": "TP",
+                    "watchEndpoint": {
+                     "videoId": "omvFixture1",
+                     "playlistId": "RDAMVMomvFixture1",
+                     "index": 0,
+                     "params": "OAHyAQIIAQ%3D%3D",
+                     "playerParams": "0gcJCZQKZ4bFz_8J",
+                     "watchEndpointMusicSupportedConfigs": {
+                      "watchEndpointMusicConfig": {
+                       "hasPersistentPlaylistPanel": true,
+                       "musicVideoType": "MUSIC_VIDEO_TYPE_OMV"
+                      }
+                     }
+                    }
+                   },
+                   "videoId": "omvFixture1",
+                   "trackingParams": "TP0",
+                   "canReorder": true,
+                   "playlistSetVideoId": "SV0"
+                  }
+                 },
+                 "segmentMap": {
+                  "segment": [
+                   {
+                    "primaryVideoStartTimeMilliseconds": "0",
+                    "counterpartVideoStartTimeMilliseconds": "12500",
+                    "durationMilliseconds": "210000"
+                   }
+                  ]
+                 }
+                }
+               ]
+              }
+             },
+             {
+              "playlistPanelVideoRenderer": {
+               "title": {
+                "runs": [
+                 {
+                  "text": "Tidewater"
+                 }
+                ]
+               },
+               "longBylineText": {
+                "runs": [
+                 {
+                  "text": "Ada Ferreira",
+                  "navigationEndpoint": {
+                   "browseEndpoint": {
+                    "browseId": "UC0000000000000000000002",
+                    "browseEndpointContextSupportedConfigs": {
+                     "browseEndpointContextMusicConfig": {
+                      "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 {
+                  "text": " \u2022 "
+                 },
+                 {
+                  "text": "Coastline",
+                  "navigationEndpoint": {
+                   "browseEndpoint": {
+                    "browseId": "MPREb_fixture02",
+                    "browseEndpointContextSupportedConfigs": {
+                     "browseEndpointContextMusicConfig": {
+                      "pageType": "MUSIC_PAGE_TYPE_ALBUM"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 {
+                  "text": " \u2022 "
+                 },
+                 {
+                  "text": "2023"
+                 }
+                ]
+               },
+               "shortBylineText": {
+                "runs": [
+                 {
+                  "text": "Ada Ferreira"
+                 }
+                ]
+               },
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://lh3.googleusercontent.com/fixture-nxtFixture1=w60-h60-l90-rj",
+                  "width": 60,
+                  "height": 60
+                 },
+                 {
+                  "url": "https://lh3.googleusercontent.com/fixture-nxtFixture1=w120-h120-l90-rj",
+                  "width": 120,
+                  "height": 120
+                 }
+                ]
+               },
+               "lengthText": {
+                "runs": [
+                 {
+                  "text": "3:01"
+                 }
+                ],
+                "accessibility": {
+                 "accessibilityData": {
+                  "label": "3:01"
+                 }
+                }
+               },
+               "selected": false,
+               "navigationEndpoint": {
+                "clickTrackingParams": "TP",
+                "watchEndpoint": {
+                 "videoId": "nxtFixture1",
+                 "playlistId": "RDAMVMnxtFixture1",
+                 "index": 1,
+                 "params": "OAHyAQIIAQ%3D%3D",
+                 "playerParams": "0gcJCZQKZ4bFz_8J",
+                 "watchEndpointMusicSupportedConfigs": {
+                  "watchEndpointMusicConfig": {
+                   "hasPersistentPlaylistPanel": true,
+                   "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+                  }
+                 }
+                }
+               },
+               "videoId": "nxtFixture1",
+               "trackingParams": "TP1",
+               "canReorder": true,
+               "playlistSetVideoId": "SV1"
+              }
+             },
+             {
+              "playlistPanelVideoRenderer": {
+               "title": {
+                "runs": [
+                 {
+                  "text": "Red Signal (Live)"
+                 }
+                ]
+               },
+               "longBylineText": {
+                "runs": [
+                 {
+                  "text": "Ada Ferreira",
+                  "navigationEndpoint": {
+                   "browseEndpoint": {
+                    "browseId": "UC0000000000000000000002",
+                    "browseEndpointContextSupportedConfigs": {
+                     "browseEndpointContextMusicConfig": {
+                      "pageType": "MUSIC_PAGE_TYPE_ARTIST"
+                     }
+                    }
+                   }
+                  }
+                 },
+                 {
+                  "text": " \u2022 "
+                 },
+                 {
+                  "text": "88K views"
+                 },
+                 {
+                  "text": " \u2022 "
+                 },
+                 {
+                  "text": "1.2K likes"
+                 }
+                ]
+               },
+               "shortBylineText": {
+                "runs": [
+                 {
+                  "text": "Ada Ferreira"
+                 }
+                ]
+               },
+               "thumbnail": {
+                "thumbnails": [
+                 {
+                  "url": "https://i.ytimg.com/vi/nxtFixture2/sddefault.jpg",
+                  "width": 640,
+                  "height": 480
+                 }
+                ]
+               },
+               "lengthText": {
+                "runs": [
+                 {
+                  "text": "5:12"
+                 }
+                ],
+                "accessibility": {
+                 "accessibilityData": {
+                  "label": "5:12"
+                 }
+                }
+               },
+               "selected": false,
+               "navigationEndpoint": {
+                "clickTrackingParams": "TP",
+                "watchEndpoint": {
+                 "videoId": "nxtFixture2",
+                 "playlistId": "RDAMVMnxtFixture2",
+                 "index": 2,
+                 "params": "OAHyAQIIAQ%3D%3D",
+                 "playerParams": "0gcJCZQKZ4bFz_8J",
+                 "watchEndpointMusicSupportedConfigs": {
+                  "watchEndpointMusicConfig": {
+                   "hasPersistentPlaylistPanel": true,
+                   "musicVideoType": "MUSIC_VIDEO_TYPE_UGC"
+                  }
+                 }
+                }
+               },
+               "videoId": "nxtFixture2",
+               "trackingParams": "TP2",
+               "canReorder": true,
+               "playlistSetVideoId": "SV2"
+              }
+             }
+            ],
+            "playlistId": "RDAMVMatvFixture1",
+            "isInfinite": true,
+            "numItemsToShow": 25
+           }
+          },
+          "hack": true
+         }
+        }
+       }
+      },
+      {
+       "tabRenderer": {
+        "title": "Lyrics",
+        "unselectable": true,
+        "endpoint": {
+         "browseEndpoint": {
+          "browseId": "MPLYt_fixture1"
+         }
+        }
+       }
+      },
+      {
+       "tabRenderer": {
+        "title": "Related",
+        "endpoint": {
+         "browseEndpoint": {
+          "browseId": "MPTRt_fixture1"
+         }
+        }
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "currentVideoEndpoint": {
+  "clickTrackingParams": "TP",
+  "watchEndpoint": {
+   "videoId": "atvFixture1",
+   "playlistId": "RDAMVMatvFixture1",
+   "index": 0,
+   "watchEndpointMusicSupportedConfigs": {
+    "watchEndpointMusicConfig": {
+     "hasPersistentPlaylistPanel": true,
+     "musicVideoType": "MUSIC_VIDEO_TYPE_ATV"
+    }
+   }
+  }
+ },
+ "trackingParams": "TPROOT"
+}

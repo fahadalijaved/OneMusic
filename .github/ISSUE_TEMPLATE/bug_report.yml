@@ -1,0 +1,40 @@
+name: Report a problem
+description: Something in OneMusic doesn't work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What did you do, what did you expect, and what happened instead? A screenshot or a screen recording helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again
+      placeholder: |
+        1. Open …
+        2. Tap …
+  - type: input
+    id: version
+    attributes:
+      label: OneMusic's version
+      description: Settings > About OneMusic
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone, Android and One UI
+      placeholder: Samsung SM-F976B, Android 17, One UI 9.5
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details from the app
+      description: >
+        Settings > Report a problem > Share details makes a text file: drag it in here. It has your settings, the last crash and the
+        last messages about songs that played, and nothing about your account. You can read it in the app first.

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First run, page 2 (Permissions): the title, then "Optional" over the permissions (YouTube Music plays without them), straight on the
+     page, and a closing line. OnboardingActivity gives the parts their places for the screen (FirstRunSizes); it scrolls when the screen
+     is short. The notifications are left out where they are not a permission (before Android 13). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:fadingEdgeLength="@dimen/space_xxl"
+    android:requiresFadingEdge="vertical"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:overScrollMode="ifContentScrolls">
+
+    <LinearLayout
+        android:id="@+id/permissions_column"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/permissions_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:gravity="center"
+            android:text="@string/permissions_title"
+            android:textAppearance="@style/TextAppearance.OneMusic.OnboardingPageTitle"
+            app:lineHeight="35sp" />
+
+        <LinearLayout
+            android:id="@+id/permissions_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/permissions_heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/permissions_optional"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.OneMusic.FirstRunWords" />
+
+            <com.fahadali.onemusic.ui.onboarding.PermissionRowView
+                android:id="@+id/permission_music"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.fahadali.onemusic.ui.onboarding.PermissionRowView
+                android:id="@+id/permission_notifications"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/permissions_caption"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.OneMusic.FirstRunWords"
+                app:lineHeight="21sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

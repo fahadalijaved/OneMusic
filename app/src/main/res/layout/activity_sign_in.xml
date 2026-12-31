@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sign-in page: the library's frame with its bar pinned (back arrow, "Sign in to YouTube Music", the page's address under it), a
+     thin progress line while a page loads, Google's own sign-in page filling the rest, and one primary pill, "Use this account", at the
+     frame's footer. SignInActivity puts the page into sign_in_page.
+     Before the page, on a phone with Google accounts: the accounts step (sign_in_pick) in the page's place, a large grey One UI icon,
+     a title and one line, centred like an empty state, with a primary pill, "Choose an account", and a plain one, "Use another
+     account", at the footer instead of "Use this account". -->
+<dev.oneuiproject.oneui.layout.ToolbarLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sign_in_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:expanded="false"
+    app:showNavButtonAsBack="true"
+    app:title="@string/sign_in_title">
+
+    <FrameLayout
+        android:id="@+id/sign_in_content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <FrameLayout
+            android:id="@+id/sign_in_page"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@string/sign_in_page" />
+
+        <!-- The accounts step: shown instead of the page until an account is chosen (or another one asked for). -->
+        <ScrollView
+            android:id="@+id/sign_in_pick"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:overScrollMode="ifContentScrolls"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:paddingHorizontal="@dimen/space_xl"
+                android:paddingVertical="@dimen/space_xl">
+
+                <ImageView
+                    android:layout_width="@dimen/empty_state_icon"
+                    android:layout_height="@dimen/empty_state_icon"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_oui_contact_outline"
+                    app:tint="?android:attr/textColorSecondary" />
+
+                <TextView
+                    android:id="@+id/sign_in_pick_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_l"
+                    android:accessibilityHeading="true"
+                    android:gravity="center"
+                    android:maxWidth="@dimen/empty_state_max_width"
+                    android:text="@string/sign_in_pick_title"
+                    android:textAppearance="@style/TextAppearance.OneMusic.EmptyTitle" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_s"
+                    android:breakStrategy="balanced"
+                    android:gravity="center"
+                    android:maxWidth="@dimen/empty_state_max_width"
+                    android:text="@string/sign_in_pick_text"
+                    android:textAppearance="@style/TextAppearance.OneMusic.EmptyText" />
+            </LinearLayout>
+        </ScrollView>
+
+        <androidx.appcompat.widget.SeslProgressBar
+            android:id="@+id/sign_in_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/sign_in_progress"
+            android:layout_gravity="top"
+            android:importantForAccessibility="no"
+            android:max="100"
+            android:maxHeight="@dimen/sign_in_progress"
+            android:minHeight="@dimen/sign_in_progress"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/sign_in_footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/space_xl"
+        android:paddingTop="@dimen/space_m"
+        android:paddingBottom="20dp"
+        app:layout_location="footer">
+
+        <com.fahadali.onemusic.ui.common.ColumnLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:orientation="vertical"
+            app:maxColumnWidth="@dimen/large_button_width">
+
+            <FrameLayout
+                android:id="@+id/sign_in_use_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <Button
+                    android:id="@+id/sign_in_use"
+                    style="@style/OneUI.ContainedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:enabled="false"
+                    android:text="@string/sign_in_use_account"
+                    android:theme="@style/OneUI.ContainedPrimaryColorButtonTheme" />
+
+                <com.fahadali.onemusic.ui.common.BusySpinner
+                    android:id="@+id/sign_in_use_busy"
+                    style="?android:attr/progressBarStyle"
+                    android:layout_width="@dimen/button_spinner"
+                    android:layout_height="@dimen/button_spinner"
+                    android:layout_gravity="center"
+                    android:elevation="8dp"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <Button
+                android:id="@+id/sign_in_pick_choose"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/sign_in_pick_choose"
+                android:theme="@style/OneUI.ContainedPrimaryColorButtonTheme"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/sign_in_pick_other"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_s"
+                android:text="@string/sign_in_pick_other"
+                android:theme="@style/OneUI.ContainedTransparentButtonTheme"
+                android:visibility="gone" />
+        </com.fahadali.onemusic.ui.common.ColumnLayout>
+    </FrameLayout>
+</dev.oneuiproject.oneui.layout.ToolbarLayout>

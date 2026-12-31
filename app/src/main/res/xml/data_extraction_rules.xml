@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: what cloud backup and phone-to-phone transfer copy. Everything but the phone's own state
+     (prefs file onemusic_device: first run done, answers to permission requests), which would be wrong on another phone, and
+     the web pages' own folder (app_webview: the sign-in page's cookie jar and storage), which a sign-in must never leave through,
+     and the downloads' folder (files/downloads: songs, partial files and their records), which is far too big to copy and is
+     downloaded again instead, the home-screen widgets' prefs (onemusic_widgets: this phone's widget ids), and the journal of
+     adding lyrics to downloads (files/lyrics/retag.json: this phone's files, mid-rewrite), and a song's edit cut short (files/song-edit). The lyrics choices beside it are kept. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="onemusic_device.xml" />
+        <exclude domain="root" path="app_webview/" />
+        <exclude domain="file" path="downloads/" />
+        <exclude domain="file" path="lyrics/retag.json" />
+        <exclude domain="file" path="song-edit/" />
+        <exclude domain="sharedpref" path="onemusic_widgets.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="onemusic_device.xml" />
+        <exclude domain="root" path="app_webview/" />
+        <exclude domain="file" path="downloads/" />
+        <exclude domain="file" path="lyrics/retag.json" />
+        <exclude domain="file" path="song-edit/" />
+        <exclude domain="sharedpref" path="onemusic_widgets.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The players' previous: ic_player_next mirrored. Tinted by the view. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:scaleX="-1">
+        <group
+            android:pivotX="12.53"
+            android:pivotY="12"
+            android:scaleX="0.6"
+            android:scaleY="0.78"
+            android:translateX="-5.235">
+            <path
+                android:fillColor="@android:color/black"
+                android:pathData="M8.762,19.519L18.011,13.476C19.148,12.82 19.148,11.18 18.011,10.524L8.762,4.481C7.626,3.825 6.205,4.645 6.205,5.957L6.205,18.042C6.205,19.355 7.626,20.175 8.762,19.519" />
+        </group>
+        <group
+            android:pivotX="12.53"
+            android:pivotY="12"
+            android:scaleX="0.6"
+            android:scaleY="0.78"
+            android:translateX="2.27">
+            <path
+                android:fillColor="@android:color/black"
+                android:pathData="M8.762,19.519L18.011,13.476C19.148,12.82 19.148,11.18 18.011,10.524L8.762,4.481C7.626,3.825 6.205,4.645 6.205,5.957L6.205,18.042C6.205,19.355 7.626,20.175 8.762,19.519" />
+        </group>
+        <path
+            android:fillColor="@android:color/black"
+            android:pathData="M19.6,6C20.097,6 20.5,6.403 20.5,6.9L20.5,17.1C20.5,17.597 20.097,18 19.6,18C19.103,18 18.7,17.597 18.7,17.1L18.7,6.9C18.7,6.403 19.103,6 19.6,6Z" />
+    </group>
+</vector>

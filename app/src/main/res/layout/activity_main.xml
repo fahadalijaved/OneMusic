@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The main screen on a phone (and a folded foldable's cover screen). The pages sit beside each other in a pager that fills the whole
+     screen, up under the status bar; over them lies the header (FloatingHeader: the app's name, Search, More options and the tab row,
+     in floating glass once the page has left its top), and the mini player floats at the bottom.
+
+     Searching, the search page takes the pages' place and the search field stands under the mini player (SearchDock).
+
+     The library's page frame is underneath: its toolbar is shown only while selecting ("3 selected"), when MainActivity lifts
+     it over the header's first row.
+
+     layout-sw600dp/activity_main.xml is the large-screen version: same ids, a side menu instead of the tab row. Folding or
+     unfolding recreates the screen with the other one (MainActivity keeps the open tab). -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/shell_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="false"
+    app:title="@string/app_name">
+
+    <!-- The pages and the header over them. -->
+    <FrameLayout
+        android:id="@+id/main_column"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?android:attr/colorBackground"
+        app:layout_location="root">
+
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/tab_pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <com.fahadali.onemusic.ui.shell.FloatingHeader
+            android:id="@+id/floating_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </FrameLayout>
+
+    <!-- The search page (SearchFragment), from under the status bar, while searching; MainActivity shows and fills it. -->
+    <com.fahadali.onemusic.ui.common.QuietFrameLayout
+        android:id="@+id/search_host"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:layout_location="root" />
+
+    <!-- The pages opened over the tabs, or over the search (OpenedPages): albums, artists, playlists, pages of YouTube Music, the downloads. -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/opened_pages"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_location="root" />
+
+    <!-- The search field, under the mini player, while searching. -->
+    <com.fahadali.onemusic.ui.search.SearchDock
+        android:id="@+id/search_dock"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/search_dock_height"
+        android:layout_gravity="bottom"
+        android:layout_marginHorizontal="@dimen/floating_side_padding"
+        app:layout_location="root" />
+
+    <!-- The mini player, floating: the library's One UI 9 floating container draws the blurred pill behind its first child and
+         keeps it above the gesture bar (MainActivity sets the inset). The gap under the pill is the container's bottom padding, so the
+         pill's shadow is drawn in full inside it. -->
+    <com.google.android.material.oneui.floatingactioncontainer.FloatingBottomLayout
+        android:id="@+id/floating_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/floating_side_padding"
+        android:paddingBottom="@dimen/floating_bottom_padding"
+        app:layout_location="root">
+
+        <!-- The container draws its pill around this one child: the mini player, or in selection mode the selection actions in
+             its place (a BottomNavigationView, as the Phone app's multi-select bar). Only one of the two shows. -->
+        <FrameLayout
+            android:id="@+id/floating_content"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:clipChildren="false"
+            android:clipToPadding="false">
+
+            <com.fahadali.onemusic.ui.player.MiniPlayerView
+                android:id="@+id/mini_player"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal" />
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/edit_bar"
+                style="@style/Widget.OneMusic.EditBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center_horizontal"
+                android:clipToPadding="false"
+                android:visibility="gone" />
+        </FrameLayout>
+    </com.google.android.material.oneui.floatingactioncontainer.FloatingBottomLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

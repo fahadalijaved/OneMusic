@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One UI 9.5's values of the library's own parts, where the public library still has the older ones: its names, with what the version in
+     9.5 gives them. Nothing here is a taste of ours; a part of our own belongs in dimens.xml or colors.xml. -->
+<resources>
+    <dimen name="oui_des_widget_item_vertical_padding">12dp</dimen>
+</resources>

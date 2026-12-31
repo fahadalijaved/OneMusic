@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A radio row that counts (SongCountPreference): less and more at its end. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.OneMusic.RadioRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingEnd="@dimen/space_s">
+
+    <RadioButton
+        android:id="@+id/radio"
+        style="@style/Widget.OneMusic.RadioRow.Button" />
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.RadioTitle" />
+
+    <!-- 48dp to touch, in a row no higher than the others. -->
+    <ImageButton
+        android:id="@+id/count_less"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_marginVertical="-13dp"
+        android:background="@null"
+        android:contentDescription="@string/sleep_timer_fewer"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_minus"
+        app:tint="?android:attr/textColorPrimary" />
+
+    <ImageButton
+        android:id="@+id/count_more"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_marginVertical="-13dp"
+        android:background="@null"
+        android:contentDescription="@string/sleep_timer_more"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_add"
+        app:tint="?android:attr/textColorPrimary" />
+</LinearLayout>

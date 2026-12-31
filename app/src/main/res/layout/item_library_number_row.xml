@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A song on its album's page, as One UI 9.5's music has it: its number in the middle of a 60dp column from the screen's edge (a dash
+     where the file names none; the playing mark stands in its place), its name a size up from other rows', who sings it under that
+     only on an album of several artists (else the row has one line and is lower), and its length before More options. The ids are the
+     other rows' (item_library_row). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:minHeight="@dimen/touch_min">
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/row_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/number_check_start"
+        android:background="@null"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="invisible" />
+
+    <LinearLayout
+        android:id="@+id/row_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/row_art_box"
+            android:layout_width="@dimen/number_column"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginEnd="@dimen/list_side_margin"
+            android:importantForAccessibility="no">
+
+            <TextView
+                android:id="@+id/row_number"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.OneMusic.RowNumber" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="@dimen/row_name_end"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/track_row_space">
+
+            <TextView
+                android:id="@+id/row_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.OneMusic.AlbumSong" />
+
+            <LinearLayout
+                android:id="@+id/row_line"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/row_subtitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:importantForAccessibility="no"
+                    android:singleLine="true"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+                    android:textColor="@color/list_text_second" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Before the length, not under the name: the row stays as high as it is when its song comes in. -->
+        <ImageView
+            android:id="@+id/row_badge"
+            android:layout_width="@dimen/row_badge"
+            android:layout_height="@dimen/row_badge"
+            android:layout_marginEnd="@dimen/space_s"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/row_end_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowLength" />
+
+        <ImageButton
+            android:id="@+id/row_more"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="@dimen/row_end_text_gap"
+            android:layout_marginEnd="@dimen/number_more_end"
+            android:scaleType="center"
+            android:src="@drawable/ic_oui_more"
+            app:tint="@color/list_text_second" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/row_handle"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="@dimen/number_more_end"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_reorder"
+        android:visibility="invisible"
+        app:tint="@color/list_handle" />
+</FrameLayout>

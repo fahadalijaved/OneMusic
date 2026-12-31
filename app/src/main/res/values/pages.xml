@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- The pages opened from a list (an album, a playlist, an artist) and YouTube Music's shelves: One UI 9.5's sizes, type and
+         colours. -->
+
+    <!-- The picture's part of an opened page's width; sideways, of its column's. Larger screens and sideways: values-sw481dp,
+         values-sw800dp, values-land and so on. -->
+    <item name="page_art_part" type="dimen" format="float">0.6</item>
+
+    <!-- An opened page's header on the phone: the space over the artist, over the small line and under it all. -->
+    <dimen name="page_artist_gap">14dp</dimen>
+    <dimen name="page_line_gap">5dp</dimen>
+    <dimen name="page_header_bottom">32dp</dimen>
+
+    <!-- A YouTube Music page's header: the space over the picture, over the artist (and the arrow after it), over the small line and under
+         it all; how far its words keep in from the page's sides, on an artist's page a little more. -->
+    <dimen name="online_page_top">12dp</dimen>
+    <dimen name="online_page_artist_gap">4dp</dimen>
+    <dimen name="online_page_arrow">12dp</dimen>
+    <dimen name="online_page_arrow_gap">2dp</dimen>
+    <dimen name="online_page_line_gap">2dp</dimen>
+    <dimen name="online_page_bottom">4dp</dimen>
+    <dimen name="online_page_side">20dp</dimen>
+    <dimen name="online_artist_side">24dp</dimen>
+
+    <!-- An artist's two tabs under the bar (a row as high as the main screen's, header_tab_row): the first word 24dp from the edge. -->
+    <dimen name="page_tab_side">9dp</dimen>
+    <!-- One of them with how much it has: "Tracks (12)". -->
+    <string name="page_tab_count">%1$s (%2$d)</string>
+
+    <!-- An album's head over its songs on its artist's page: the cover starts 18dp from the screen's edge (8 inside the list's own 10). -->
+    <dimen name="album_head_art">67dp</dimen>
+    <dimen name="album_head_start">8dp</dimen>
+    <dimen name="album_head_gap">14dp</dimen>
+
+    <!-- The heading of a shelf of cards: a line 44dp high, its words and its arrow 24dp from the screen's edges, the press 12dp from them.
+         Its top 4dp are the touch area's alone. Over it, from the shelf before. -->
+    <dimen name="shelf_title_height">48dp</dimen>
+    <dimen name="shelf_title_over">4dp</dimen>
+    <dimen name="shelf_title_press_inset">4dp</dimen>
+    <dimen name="shelf_title_side">12dp</dimen>
+    <dimen name="shelf_title_arrow">20dp</dimen>
+    <dimen name="shelf_space">26dp</dimen>
+
+    <!-- The name in the bar with a line under it: the library sets it at measure from this dimension, over the text appearance. -->
+    <dimen name="sesl_toolbar_title_text_size_with_subtitle">21dp</dimen>
+
+    <!-- A shelf's cards: an artist's circle (sideways a little smaller: values-land); the space over the words in a grid of cards and under a
+         circle (a shelf's: card_text_top); from a song's cover to its words, and round its place in a chart; over a chart's first row. A
+         chip's capsule. -->
+    <dimen name="shelf_circle">96dp</dimen>
+    <dimen name="card_grid_text_top">8dp</dimen>
+    <dimen name="shelf_song_gap">16dp</dimen>
+    <dimen name="chart_over">10dp</dimen>
+    <dimen name="chip_height">32dp</dimen>
+
+    <!-- Most played's two cards: the space over them, and the words under a cover (8dp in from its sides, 8dp under it, 2dp apart). -->
+    <dimen name="top_card_over">20dp</dimen>
+    <dimen name="cover_words_side">8dp</dimen>
+
+    <!-- The words of these pages are the lists' colours (list_text, list_text_second); a YouTube Music page's header has two besides. -->
+    <color name="page_text_artist">#252528</color>
+    <color name="page_text_meta">#848487</color>
+    <!-- The lines between a chart's songs; a chip's outline. -->
+    <color name="chart_line">#E4E4E7</color>
+    <color name="chip_outline">#CCCCCE</color>
+    <!-- The line under the name in the bar. -->
+    <color name="bar_text_sub">#636368</color>
+
+    <!-- The name in the closed bar and the line under it. The toolbar takes the number as dp and lets it grow by a fifth at most. -->
+    <style name="TextAppearance.OneMusic.BarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
+        <item name="android:textSize">21dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.BarSubtitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Subtitle">
+        <item name="android:textSize">13dp</item>
+        <item name="android:textColor">@color/bar_text_sub</item>
+    </style>
+
+    <!-- A page's header: the name, the artist under it, the small grey line. They keep their size when the phone's text grows, as the
+         picture they are as wide as does. -->
+    <style name="TextAppearance.OneMusic.PageTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">19dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.PageArtist" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.PageLine" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <!-- The same three on a YouTube Music page. -->
+    <style name="TextAppearance.OneMusic.OnlinePageTitle" parent="TextAppearance.OneMusic.PageTitle">
+        <item name="android:textSize">19sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.OnlinePageArtist" parent="TextAppearance.OneMusic.PageArtist">
+        <item name="android:textColor">@color/page_text_artist</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.OnlinePageLine" parent="TextAppearance.OneMusic.PageLine">
+        <item name="android:textColor">@color/page_text_meta</item>
+    </style>
+
+    <!-- A shelf's heading; a card's name and its second line; a song of a shelf or a chart and its second line. -->
+    <style name="TextAppearance.OneMusic.ShelfTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">18sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <!-- What a shelf is narrowed to (the charts' country), after its title: as the sort over a list. -->
+    <style name="TextAppearance.OneMusic.ShelfChoice" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.CardTitle" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.CardLine" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12dp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.ShelfSong" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.ShelfSongLine" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <!-- A chart row's rank: the numbers line up in their own column. -->
+    <style name="TextAppearance.OneMusic.Rank" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <!-- A streaming page's chip: a mood, a way to one of its pages. -->
+    <style name="TextAppearance.OneMusic.PageChip" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13dp</item>
+        <item name="android:textColor">@color/page_text_artist</item>
+    </style>
+</resources>

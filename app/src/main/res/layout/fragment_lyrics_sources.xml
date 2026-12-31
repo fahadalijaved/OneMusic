@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Lyrics > Sources: one rounded group with a row per source (drag handle, name and what it gives, switch), and a caption
+     under the group. -->
+<dev.oneuiproject.oneui.widget.RoundedRecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/lyrics_sources_list"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/list_side_margin"
+    android:scrollbarStyle="outsideOverlay"
+    app:fillHorizontalPadding="true" />

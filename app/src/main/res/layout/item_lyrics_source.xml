@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of the lyrics source sheet: a radio button on the source in use (or Automatic), the source's name and how it fared for this
+     song (Searching, Word by word, Line by line, Text only, Not found). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/Widget.OneMusic.RadioRow.OnSheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingVertical="@dimen/radio_row_space_two_lines">
+
+    <RadioButton
+        android:id="@+id/lyrics_source_check"
+        style="@style/Widget.OneMusic.RadioRow.Button" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/lyrics_source_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioTitle" />
+
+        <TextView
+            android:id="@+id/lyrics_source_state"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioText" />
+    </LinearLayout>
+</LinearLayout>

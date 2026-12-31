@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The orders a queue plays in: its own, or shuffled. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <group android:checkableBehavior="single">
+        <item android:id="@+id/queue_order_own" android:title="@string/queue_order_own" />
+        <item android:id="@+id/queue_order_shuffled" android:title="@string/queue_order_shuffled" />
+    </group>
+</menu>

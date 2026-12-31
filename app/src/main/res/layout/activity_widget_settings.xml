@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget's settings page, opened by the launcher (when the widget is added, and from its long-press Settings): back arrow and title,
+     the widget itself, which stays where it is, and its options, with Cancel and Done over the page's foot (AnswerPill).
+     WidgetSettingsActivity stands the two beside each other on a screen that lies on its side. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/widget_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:mainRoundedCorners="none"
+    app:showNavButtonAsBack="true"
+    app:title="@string/widget_settings_title">
+
+    <FrameLayout
+        android:id="@+id/widget_stage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?attr/roundedCornerColor">
+
+        <LinearLayout
+            android:id="@+id/widget_halves"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:baselineAligned="false"
+            android:orientation="vertical">
+
+            <com.fahadali.onemusic.widget.WidgetPreview
+                android:id="@+id/widget_preview"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/widget_preview_height" />
+
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/settings_page"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="@dimen/widget_options_gap"
+                android:layout_weight="1" />
+        </LinearLayout>
+    </FrameLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

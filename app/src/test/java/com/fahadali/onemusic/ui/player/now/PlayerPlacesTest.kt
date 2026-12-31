@@ -1,0 +1,192 @@
+package com.fahadali.onemusic.ui.player.now
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Where the player's parts stand: One UI 9.5's shares of the window on phones and large screens, and all of it still there on small ones. */
+class PlayerPlacesTest {
+
+    /** A window in dp (one pixel each), the system's bars included. */
+    private fun window(w: Float, h: Float, smallest: Int, top: Float = 32f, bottom: Float = 16f, rtl: Boolean = false) =
+        PageWindow(w, h, 1f, smallest, landscape = w > h, top = top, bottom = bottom, rtl = rtl)
+
+    private fun places(window: PageWindow, queueOpen: Boolean = false, withVolume: Boolean = true) =
+        PlayerPlaces.of(window, infoHeight = if (window.smallest >= 600) 60f else 44f, headHeight = 60f, queueOpen = queueOpen, withVolume = withVolume)
+
+    private val coverScreen = window(411f, 960f, 411)
+
+    @Test
+    fun onAPhoneTheCoverIsLargeWhilePlayingAndMuchSmallerPaused() {
+        val p = places(coverScreen)
+        assertEquals(349f, p.cover.width, 1f)
+        assertEquals(p.cover.width, p.cover.height, 0f)
+        assertEquals(193f, p.coverPaused.width, 1f)
+        assertEquals("its top at 12 %", 115f, p.cover.top, 1f)
+        assertEquals("30dp lower", p.cover.top + 30f, p.coverPaused.top, 0.01f)
+        assertEquals("both in the middle", 205.5f, p.cover.centerX, 0.01f)
+        assertEquals(205.5f, p.coverPaused.centerX, 0.01f)
+        val other = places(window(393f, 852f, 393))
+        assertEquals(315f, other.cover.width, 1f)
+        assertEquals(185f, other.coverPaused.width, 1f)
+    }
+
+    @Test
+    fun theTitleIsRightUnderTheCoverAndComesAlongWithIt() {
+        val p = places(coverScreen)
+        assertEquals(p.cover.bottom + 24f, p.info.top, 0.5f)
+        assertEquals(p.coverPaused.bottom + 32.6f, p.infoPaused.top, 0.5f)
+        assertEquals("85 % of the width", 349f, p.info.width, 1f)
+    }
+
+    @Test
+    fun theButtonsStandFromTheBottomUp() {
+        val p = places(coverScreen)
+        val foot = 960f - 16f
+        // The volume bar is in the room One UI leaves under the big buttons.
+        assertEquals(foot - 44f, p.transport.bottom, 1f)
+        assertEquals(p.transport.bottom, p.volume!!.top, 0f)
+        assertTrue(p.volume!!.bottom <= foot)
+        assertEquals(84f, p.transport.height, 0f)
+        assertEquals(32f, p.seek.height, 0f)
+        assertEquals("right over the seek bar", p.seek.top, p.options.bottom, 0f)
+        assertEquals(62f, p.options.height, 0f)
+        assertEquals("the line starts 30dp in", 30f, p.elapsed.left, 0.5f)
+        assertEquals(411f - 30f, p.remaining.right, 0.5f)
+        assertEquals(23f, p.elapsed.top - p.seek.top, 0.01f)
+        assertTrue("a row of its own under the times", p.statusAlone && p.status.top >= p.elapsed.bottom)
+        assertTrue("high enough for a finger", p.status.height >= 40f)
+        assertTrue("whose words are far from the seek bar", p.status.centerY - p.seek.centerY >= 44f)
+        assertTrue("nothing of it takes the bar's touches", p.status.top - p.seek.bottom >= 12f)
+        assertTrue("and clear of the big buttons' glyphs", p.status.bottom < p.transport.centerY - 26f)
+        assertEquals("the rows are one width", p.transport.left to p.transport.right, p.options.left to p.options.right)
+        // Without a volume bar it is the 4.5 % alone.
+        assertEquals(foot - 43.2f, places(coverScreen, withVolume = false).transport.bottom, 0.01f)
+    }
+
+    /** On its side too the status line has a row of its own: the small buttons go up into the room under the artist. */
+    @Test
+    fun onItsSideTheStatusLineHasItsRowToo() {
+        val p = places(window(852f, 393f, 393, top = 24f, bottom = 0f), withVolume = false)
+        assertTrue(p.statusAlone && p.status.top >= p.elapsed.bottom)
+        assertTrue(p.status.top - p.seek.bottom >= 12f)
+        assertTrue("under the artist", p.options.top >= p.info.bottom)
+        assertTrue("over the seek bar", p.options.bottom <= p.seek.top)
+    }
+
+    /** A window with no room for another row. */
+    @Test
+    fun inALowWindowTheStatusLineIsBetweenTheTimes() {
+        val p = places(window(640f, 320f, 320, top = 24f, bottom = 0f), withVolume = false)
+        assertFalse(p.statusAlone)
+        assertEquals(p.elapsed.right, p.status.left, 0f)
+        assertEquals(p.remaining.left, p.status.right, 0f)
+        assertEquals(p.elapsed.top, p.status.top, 0f)
+        assertEquals(8f, p.transport.top - p.seek.bottom, 0.01f)
+    }
+
+    @Test
+    fun onASmallScreenTheCoverIsAsLargeAsFits() {
+        for (window in listOf(window(360f, 640f, 360, top = 24f, bottom = 48f), window(320f, 480f, 320, top = 24f, bottom = 48f), window(411f, 420f, 411))) {
+            val p = places(window)
+            assertTrue("$window", p.info.bottom <= p.options.top)
+            assertTrue(p.infoPaused.bottom <= p.options.top + 0.01f)
+            assertTrue(p.cover.width >= 0f)
+            assertTrue(p.coverPaused.width <= p.cover.width)
+        }
+        assertEquals("too little for a cover: none", 0f, places(window(360f, 360f, 340)).cover.width, 0f)
+    }
+
+    @Test
+    fun aPhoneOnItsSideHasTheCoverBesideTheRestWhichIsSpreadOverTheHeight() {
+        val p = places(window(852f, 393f, 393, top = 24f, bottom = 0f), withVolume = false)
+        assertEquals(295f, p.cover.width, 1f)
+        assertEquals(207f, p.coverPaused.width, 1f)
+        assertEquals("45 : 55", 0.45f * 852f, p.column.left, 0.5f)
+        assertTrue(p.cover.right <= p.column.left)
+        assertEquals("in the middle of the height", p.cover.centerY, p.coverPaused.centerY, 0.01f)
+        assertEquals("under the bar", p.bar.bottom, p.info.top, 0.01f)
+        assertEquals("the big buttons on the edge", 393f, p.transport.bottom, 0.01f)
+        assertEquals("the small ones half way", (p.info.bottom + p.seek.top) / 2f, p.options.centerY, 0.5f)
+        assertNull(p.volume)
+        assertNull("no room for a small cover over the title", p.corner)
+        assertEquals(0f, p.headed, 0f)
+    }
+
+    @Test
+    fun unfoldedTheQueueStandsAtTheStartAndTheRestBesideIt() {
+        // The inner screen held upright and sideways, and a smaller one.
+        val upright = places(window(802f, 890f, 802), queueOpen = true)
+        assertEquals(282f, upright.cover.width, 1f)
+        assertEquals(220f, upright.coverPaused.width, 1f)
+        assertEquals("50dp lower", upright.cover.top + 50f, upright.coverPaused.top, 0.01f)
+        assertEquals(0.45f * 802f, upright.queue.right, 0.5f)
+        assertEquals(upright.queue.right, upright.column.left, 0.01f)
+        assertTrue(upright.transport.left > upright.queue.right)
+        val sideways = places(window(890f, 802f, 802), queueOpen = true)
+        assertEquals(181f, sideways.cover.width, 1f)
+        assertEquals(157f, sideways.coverPaused.width, 1f)
+        val smaller = places(window(841f, 701f, 701), queueOpen = true)
+        assertEquals(222f, smaller.cover.width, 1f)
+        assertEquals(171f, smaller.coverPaused.width, 1f)
+        for (p in listOf(upright, sideways, smaller)) {
+            assertEquals(1f, p.headed, 0f)
+            assertTrue("all of it over the small buttons", p.info.bottom <= p.options.top)
+        }
+    }
+
+    @Test
+    fun unfoldedWithoutTheQueueItIsAColumnUprightAndTwoSidesSideways() {
+        val upright = places(window(802f, 890f, 802))
+        assertEquals(305f, upright.cover.width, 1f)
+        assertEquals(200.5f, upright.coverPaused.width, 1f)
+        assertEquals(401f, upright.cover.centerX, 0.5f)
+        assertTrue("the queue is off the page", upright.queue.right <= 0f)
+        val sideways = places(window(841f, 701f, 701))
+        assertEquals(284f, sideways.cover.width, 1f)
+        assertEquals(174f, sideways.coverPaused.width, 1f)
+        assertTrue(sideways.cover.right < sideways.column.left)
+        assertNotNull(sideways.corner)
+        assertTrue("over the title, under the bar", sideways.corner!!.bottom < sideways.info.top && sideways.corner!!.top > sideways.bar.bottom)
+        assertEquals(sideways.info.centerX, sideways.corner!!.centerX, 0.01f)
+    }
+
+    @Test
+    fun onTheWayAllIsBetweenTheTwo() {
+        val window = window(841f, 701f, 701)
+        val closed = places(window)
+        val open = places(window, queueOpen = true)
+        val half = closed.toward(open, 0.5f)
+        assertEquals((closed.cover.left + open.cover.left) / 2f, half.cover.left, 0.01f)
+        assertEquals((closed.seek.width + open.seek.width) / 2f, half.seek.width, 0.01f)
+        assertEquals(0.5f, half.headed, 0f)
+        assertEquals("the lyrics' own place changes at once", closed.lyrics, closed.toward(open, 0.4f).lyrics)
+        assertEquals(open.lyrics, closed.toward(open, 0.6f).lyrics)
+        assertEquals(closed, closed.toward(open, 0f))
+        assertEquals(open, closed.toward(open, 1f))
+    }
+
+    @Test
+    fun theLyricsAndAPhonesQueueEndALittleOverTheSeekBar() {
+        val p = places(coverScreen)
+        assertEquals(p.seek.top - 42f, p.queue.bottom, 0.01f)
+        assertEquals("from the very top", 0f, p.queue.top, 0f)
+        assertEquals(p.queue.bottom, p.lyrics.top + p.lyricsCut, 0.01f)
+        assertEquals("behind the buttons to the screen's foot", 944f, p.lyrics.bottom, 0.01f)
+        assertEquals("under the row with the small cover", p.head.bottom, p.lyrics.top, 0f)
+    }
+
+    @Test
+    fun fromRightToLeftItIsTheMirror() {
+        val window = window(841f, 701f, 701)
+        val ltr = places(window, queueOpen = true)
+        val rtl = places(window.copy(rtl = true), queueOpen = true)
+        assertEquals(841f - ltr.queue.right, rtl.queue.left, 0.01f)
+        assertEquals(841f - ltr.elapsed.left, rtl.elapsed.right, 0.01f)
+        assertEquals(ltr.cover.top, rtl.cover.top, 0f)
+        assertEquals(841f - ltr.cover.centerX, rtl.cover.centerX, 0.01f)
+    }
+}

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FloatingHeader's parts, which it places itself: the app's name (with "Offline mode" under it while that is on), the glass behind the
+     tabs and behind the actions, the tab row, and the actions (New playlist on the Playlists tab, Search, More options). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:id="@+id/header_title_block"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/header_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:maxLines="1"
+            android:text="@string/app_name"
+            android:textAppearance="@style/TextAppearance.OneMusic.HeaderTitle" />
+
+        <TextView
+            android:id="@+id/header_subtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <com.fahadali.onemusic.ui.common.GlassPlate
+        android:id="@+id/header_tabs_plate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <com.fahadali.onemusic.ui.common.GlassPlate
+        android:id="@+id/header_actions_plate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <com.fahadali.onemusic.ui.shell.TabPillStrip
+        android:id="@+id/tab_strip"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" />
+
+    <LinearLayout
+        android:id="@+id/header_actions"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <!-- New playlist, on the Playlists tab only. -->
+        <ImageButton
+            android:id="@+id/header_create"
+            android:layout_width="@dimen/header_action_width"
+            android:layout_height="@dimen/header_bar_height"
+            android:background="@null"
+            android:contentDescription="@string/playlists_new"
+            android:scaleType="center"
+            android:src="@drawable/ic_oui_add"
+            android:visibility="gone"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <ImageButton
+            android:id="@+id/header_search"
+            android:layout_width="@dimen/header_action_width"
+            android:layout_height="@dimen/header_bar_height"
+            android:background="@null"
+            android:contentDescription="@string/action_search"
+            android:scaleType="center"
+            android:src="@drawable/ic_oui_search"
+            app:tint="?android:attr/textColorPrimary" />
+
+        <ImageButton
+            android:id="@+id/header_more"
+            android:layout_width="@dimen/header_action_width"
+            android:layout_height="@dimen/header_bar_height"
+            android:background="@null"
+            android:contentDescription="@string/action_more"
+            android:scaleType="center"
+            android:src="@drawable/ic_oui_more"
+            app:tint="?android:attr/textColorPrimary" />
+    </LinearLayout>
+</merge>

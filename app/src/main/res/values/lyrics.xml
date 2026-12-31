@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lyrics in Now Playing: the states of the lyrics view. -->
+    <string name="lyrics_finding">Finding lyrics…</string>
+    <string name="lyrics_not_synced">These lyrics aren\'t synced</string>
+    <string name="lyrics_instrumental_break">Instrumental break</string>
+    <string name="lyrics_not_found_title">No lyrics for this song</string>
+    <string name="lyrics_not_found_text">Your lyrics sources don\'t have this song.</string>
+    <string name="lyrics_search_other_sources">Search other sources</string>
+    <string name="lyrics_offline_title">Lyrics need a connection</string>
+    <string name="lyrics_offline_text">Connect to the internet to find the words to this song.</string>
+    <string name="lyrics_offline_mode_text">Turn off Offline mode to find lyrics.</string>
+    <string name="lyrics_instrumental_title">This song is instrumental</string>
+    <string name="lyrics_instrumental_text">There are no words to show.</string>
+    <!-- Now Playing: the lyrics button and the More menu's lyrics group. -->
+    <string name="now_playing_lyrics">Lyrics</string>
+    <!-- The button that opens the phone's own panel for where the music plays. -->
+    <string name="now_playing_output">Audio output</string>
+    <!-- The queue in the cover's place: its button's state, and the arrow to the queue's own page. -->
+    <string name="now_playing_queue_on">Queue shown</string>
+    <string name="now_playing_queue_off">Queue hidden</string>
+    <string name="now_playing_queue_page">Open the queue</string>
+    <string name="now_playing_lyrics_on">On</string>
+    <string name="now_playing_lyrics_off">Off</string>
+    <string name="menu_lyrics_timing">Lyrics timing</string>
+    <string name="menu_lyrics_source">Lyrics source</string>
+
+    <!-- The lyrics timing sheet. -->
+    <string name="lyrics_timing_title">Lyrics timing</string>
+    <string name="lyrics_timing_caption">Move the lyrics if they come early or late.</string>
+    <string name="lyrics_timing_value">%1$+.1f s</string>
+    <string name="lyrics_timing_earlier">Earlier by 0.1 seconds</string>
+    <string name="lyrics_timing_later">Later by 0.1 seconds</string>
+    <string name="lyrics_timing_minus">−0.1 s</string>
+    <string name="lyrics_timing_plus">+0.1 s</string>
+    <string name="lyrics_timing_this_song">This song</string>
+    <string name="lyrics_timing_all_songs">All songs</string>
+    <string name="lyrics_timing_reset">Reset</string>
+    <string name="lyrics_timing_no_line">The lyrics will move as you change the timing.</string>
+
+    <!-- The lyrics source sheet. -->
+    <string name="lyrics_source_title">Lyrics source</string>
+    <string name="lyrics_source_automatic">Automatic</string>
+    <string name="lyrics_source_automatic_summary">The best lyrics the sources have</string>
+    <string name="lyrics_source_searching">Searching…</string>
+    <string name="lyrics_source_word">Word by word</string>
+    <string name="lyrics_source_line">Line by line</string>
+    <string name="lyrics_source_text">Text only</string>
+    <string name="lyrics_source_found">Has lyrics</string>
+    <string name="lyrics_source_not_found">Not found</string>
+    <string name="lyrics_source_not_asked">Tap to search</string>
+    <string name="lyrics_source_search_again">Search again</string>
+    <string name="lyrics_source_settings">Lyrics settings</string>
+
+    <!-- The sources by name. -->
+    <string name="lyrics_source_embedded">In the song\'s file</string>
+    <string name="lyrics_source_youtube_music">YouTube Music</string>
+    <string name="lyrics_source_lrclib">LRCLIB</string>
+    <string name="lyrics_source_lrc_red">lrc.red</string>
+    <string name="lyrics_source_kugou">KuGou</string>
+    <string name="lyrics_source_youtube_music_caption">Line by line</string>
+    <string name="lyrics_source_lrclib_caption">Community lyrics, line by line</string>
+    <string name="lyrics_source_lrc_red_caption">Word by word</string>
+    <string name="lyrics_source_kugou_caption">Line by line, good for Asian songs</string>
+
+    <!-- Settings > Lyrics. -->
+    <string name="settings_group_lyrics">Lyrics</string>
+    <string name="settings_lyrics">Lyrics</string>
+    <string name="settings_lyrics_summary">Sources, timing and downloads</string>
+    <string name="lyrics_settings_sources">Sources</string>
+    <string name="lyrics_settings_sources_none">None</string>
+    <string name="lyrics_settings_sources_caption">Sources are asked in this order. Drag to reorder; lyrics timed word by word win over lines, and timed lines win over text.</string>
+    <string name="lyrics_settings_blur">Blur other lines</string>
+    <string name="lyrics_settings_blur_summary">Softens the lines that aren\'t being sung.</string>
+    <string name="lyrics_settings_live">Live lyrics</string>
+    <string name="lyrics_settings_live_off">Off</string>
+    <string name="lyrics_settings_live_controls">Now bar</string>
+    <!-- The same place on phones without One UI. -->
+    <string name="lyrics_settings_live_player">Media player</string>
+    <string name="lyrics_settings_live_card">Live notification</string>
+    <string name="lyrics_live_blocked">Allow live notifications to show live lyrics</string>
+    <string name="lyrics_live_channel">Live lyrics</string>
+    <string name="lyrics_live_channel_about">Shows the lyrics while the song plays</string>
+    <dimen name="live_lyrics_cover">64dp</dimen>
+    <color name="live_lyrics_chip">#3E5BA9</color>
+    <string name="lyrics_settings_timing">Default timing</string>
+    <string name="lyrics_settings_downloads">Save lyrics with downloads</string>
+    <string name="lyrics_settings_downloads_summary">Downloaded songs show their lyrics offline and in other players.</string>
+    <string name="lyrics_settings_retag">Add lyrics to downloaded songs</string>
+    <string name="lyrics_settings_retag_summary">For songs downloaded before lyrics were saved with them.</string>
+    <string name="lyrics_settings_retag_none">No downloaded songs</string>
+    <string name="lyrics_settings_retag_running">Adding lyrics… %1$d of %2$d</string>
+    <string name="lyrics_settings_retag_queued">Starts when the phone is online</string>
+    <plurals name="lyrics_settings_retag_done">
+        <item quantity="one">Added to %1$d song.</item>
+        <item quantity="other">Added to %1$d songs.</item>
+    </plurals>
+    <plurals name="lyrics_settings_retag_not_changed">
+        <item quantity="one">%1$d could not be changed.</item>
+        <item quantity="other">%1$d could not be changed.</item>
+    </plurals>
+    <string name="lyrics_settings_group_display">Display</string>
+    <string name="lyrics_settings_group_downloads">Downloads</string>
+
+    <!-- Translation (D2d). -->
+    <string name="menu_lyrics_translate">Translate lyrics</string>
+    <string name="menu_lyrics_share">Share lyrics</string>
+    <string name="lyrics_already_in">Already in %1$s</string>
+    <string name="lyrics_settings_group_translation">Translation</string>
+    <string name="lyrics_settings_translate">Translate lyrics</string>
+    <string name="lyrics_settings_translate_summary">Shows a translation under each line. Lines are sent to Google Translate.</string>
+    <string name="lyrics_settings_translate_into">Translate into</string>
+    <string name="lyrics_settings_translate_app_language">Same as phone (%1$s)</string>
+    <!-- The same words in other letters, not a translation. -->
+    <string name="lyrics_settings_hindi">Hindi and Punjabi lyrics</string>
+    <string name="lyrics_settings_hindi_as_is">Original</string>
+    <string name="lyrics_settings_hindi_urdu">Urdu (اردو)</string>
+    <string name="lyrics_settings_hindi_roman">Roman (tere bina)</string>
+    <string name="lyrics_settings_hindi_urdu_summary">Urdu (اردو). Spelling is checked with Google Translate.</string>
+    <string name="lyrics_settings_romanize">Show pronunciation</string>
+    <string name="lyrics_settings_romanize_summary">Shows how lyrics in other scripts sound, in Latin letters. Lines are sent to Google Translate.</string>
+
+    <!-- Picking lines to share. -->
+    <string name="lyrics_pick_none">Select lines</string>
+    <plurals name="lyrics_pick_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="lyrics_pick_cancel">Cancel</string>
+    <string name="lyrics_pick_share">Share</string>
+    <string name="lyrics_pick_full">That\'s as much as fits on a card</string>
+
+    <!-- The share sheet. -->
+    <string name="lyrics_share_title">Share lyrics</string>
+    <string name="lyrics_share_style_cover">Cover</string>
+    <string name="lyrics_share_style_story">Story</string>
+    <string name="lyrics_share_style_clear">Transparent</string>
+    <string name="lyrics_share_logo">Show OneMusic name</string>
+    <string name="lyrics_share_picture">Share picture</string>
+    <string name="lyrics_share_video">Share video</string>
+    <string name="lyrics_share_save">Save to Pictures</string>
+    <string name="lyrics_share_saved">Saved to Pictures</string>
+    <string name="lyrics_share_save_failed">Couldn\'t save the picture</string>
+    <string name="lyrics_share_failed">Couldn\'t make the card</string>
+    <string name="lyrics_share_making_video">Making the video… %1$d%%</string>
+    <string name="lyrics_share_video_failed">Couldn\'t make the video</string>
+    <string name="lyrics_share_no_sound">No sound: this song isn\'t saved on your phone</string>
+    <string name="lyrics_share_chooser">Share lyrics</string>
+    <string name="lyrics_share_preview">Preview of the lyrics card</string>
+
+    <!-- Onboarding. -->
+    <string name="onboarding_feature_lyrics_title">Lyrics that follow the song</string>
+    <string name="onboarding_feature_lyrics_text">Line by line, or word by word where the sources have it, and saved with your downloads.</string>
+</resources>

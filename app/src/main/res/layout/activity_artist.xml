@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An artist's page on this phone: Back and the name in the bar, under it two tabs (the songs by album, the albums), swiped between
+     (ArtistTabs). The same ids as activity_detail.xml. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/detail_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- The two lists (page_artist_list), swiped between. -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/artist_pager"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
+
+        <!-- Over the lists, under the bar: ArtistTabs moves it up with them. -->
+        <com.fahadali.onemusic.ui.shell.TabPillStrip
+            android:id="@+id/artist_tabs"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/header_tab_row"
+            android:paddingHorizontal="@dimen/page_tab_side"
+            android:visibility="invisible" />
+
+        <com.fahadali.onemusic.ui.common.EmptyStateView
+            android:id="@+id/detail_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:visibility="gone" />
+
+        <com.fahadali.onemusic.ui.common.LoadingView
+            android:id="@+id/library_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

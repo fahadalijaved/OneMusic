@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- About OneMusic: the app's name and version, whether there is a newer one, and three buttons. AboutFragment gives the parts their shares of the window, one over the
+     other or side by side; the spaces tagged "over" and "under" count only side by side. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:id="@+id/about_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:baselineAligned="false"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/about_words"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_xl">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.9"
+                android:tag="over" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:gravity="center"
+                android:text="@string/app_name"
+                android:textAppearance="@style/TextAppearance.OneMusic.AboutName" />
+
+            <TextView
+                android:id="@+id/about_version"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.OneMusic.RadioText"
+                android:textDirection="locale" />
+
+            <TextView
+                android:id="@+id/about_update"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.OneMusic.RadioText"
+                android:textDirection="locale" />
+
+            <Button
+                android:id="@+id/about_update_button"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="20dp"
+                android:minWidth="120dp"
+                android:text="@string/update_update"
+                android:theme="@style/OneUI.ContainedPrimaryColorButtonTheme"
+                android:visibility="gone" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.1"
+                android:tag="under" />
+        </LinearLayout>
+
+        <Space
+            android:id="@+id/about_between"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:id="@+id/about_buttons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.9"
+                android:tag="over" />
+
+            <Button
+                android:id="@+id/about_licence"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="240dp"
+                android:layout_height="wrap_content"
+                android:text="@string/about_licence"
+                android:theme="@style/OneUI.ContainedButtonTheme" />
+
+            <Button
+                android:id="@+id/about_open_source"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="240dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:text="@string/about_open_source"
+                android:theme="@style/OneUI.ContainedButtonTheme" />
+
+            <Button
+                android:id="@+id/about_credits"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="240dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="15dp"
+                android:text="@string/about_credits"
+                android:theme="@style/OneUI.ContainedButtonTheme" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.1"
+                android:tag="under" />
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

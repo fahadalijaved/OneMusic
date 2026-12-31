@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report a problem (ReportFragment): where to report it, and the details that go with it. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:key="group_report">
+        <Preference
+            android:key="report_github"
+            android:summary="@string/report_github_summary"
+            android:title="@string/report_github" />
+        <Preference
+            android:key="report_share"
+            android:summary="@string/report_share_summary"
+            android:title="@string/report_share" />
+        <Preference
+            android:key="report_view"
+            android:summary="@string/report_view_summary"
+            android:title="@string/report_view" />
+    </PreferenceCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="report_caption"
+        android:title="@string/report_caption" />
+</PreferenceScreen>

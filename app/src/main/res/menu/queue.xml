@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The queue page's menu. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <!-- Check boxes and handles on the songs (a long press on one does the same). -->
+    <item
+        android:id="@+id/queue_menu_edit"
+        android:title="@string/queue_menu_edit"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/queue_menu_shuffle"
+        android:title="@string/queue_menu_shuffle"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/queue_menu_history"
+        android:title="@string/queue_menu_history"
+        app:showAsAction="never" />
+    <!-- Every song in the queue, in its order, into a playlist (a new one or one there is). -->
+    <item
+        android:id="@+id/queue_menu_playlist"
+        android:title="@string/queue_menu_playlist"
+        app:showAsAction="never" />
+    <!-- Downloads the songs still to come that are not on the phone yet. -->
+    <item
+        android:id="@+id/queue_menu_download"
+        android:title="@string/queue_download"
+        app:showAsAction="never" />
+    <!-- The songs put in with Play next and Add to queue; the album or list they were put into plays on. -->
+    <item
+        android:id="@+id/queue_menu_clear_added"
+        android:title="@string/queue_menu_clear_added"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/queue_menu_clear"
+        android:title="@string/queue_menu_clear"
+        app:showAsAction="never" />
+</menu>

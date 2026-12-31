@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of the two lists of an artist's page: ArtistTabs gives the albums' an id of its own. -->
+<com.fahadali.onemusic.ui.common.MusicList xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/library_list"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/list_side_margin"
+    android:scrollbarStyle="outsideOverlay"
+    app:fillHorizontalPadding="true" />

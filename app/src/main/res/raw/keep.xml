@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Resources looked up by name at runtime. The resource shrinker cannot see those lookups and would remove them from
+  release builds.
+
+  - meta_998_sesl_app  named by the "theming-meta" meta-data; without it release builds lose the One UI palette.
+
+  Add every new by-name lookup here (grep getIdentifier). tools:keep takes * and ? wildcards.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@xml/meta_998_sesl_app" />

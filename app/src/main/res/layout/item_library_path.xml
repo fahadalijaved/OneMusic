@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The way to a folder over its list, as One UI 9.5's music has it in a tree of folders: a bar 37dp high, the start of the way (all
+     folders) fixed, an arrow, then the folders on it, which scroll sideways; the last, the one that is open, in the full text colour.
+     PathBarHolder puts the folders in. The names take the finger 48dp high: the item reaches down behind the line under it, which has
+     nothing at its start on a folder's page. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/touch_min"
+    android:layout_marginBottom="@dimen/path_bar_over"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/track_row_padding_start"
+    android:paddingEnd="@dimen/space_s">
+
+    <TextView
+        android:id="@+id/path_root"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:paddingBottom="@dimen/path_bar_foot"
+        android:textAppearance="@style/TextAppearance.OneMusic.PathPart" />
+
+    <ImageView
+        android:layout_width="@dimen/path_arrow"
+        android:layout_height="@dimen/path_arrow"
+        android:layout_marginHorizontal="@dimen/space_s"
+        android:layout_marginBottom="@dimen/path_arrow_foot"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_path_arrow"
+        app:tint="@color/path_part" />
+
+    <HorizontalScrollView
+        android:id="@+id/path_scroll"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/path_parts"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+</LinearLayout>

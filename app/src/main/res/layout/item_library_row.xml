@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of a library list, as One UI 9.5's music has it for nearly everything: the picture in a 48dp box with 8dp corners (an artist
+     of YouTube Music's in a circle; a white note on grey while there is no picture; a small folder in the corner of a folder's), the
+     title and a grey line right under it (a download's 14dp badge before it when there is one), and the More options button at the end.
+     The row is 70dp high and grows with the phone's text size; the whole row is the tap target and TalkBack reads it as one item.
+
+     Selection mode: the round check box grows in at the start while the row's content slides over by its width, and More gives way
+     (to the drag handle where rows can be reordered). Only translation, scale, alpha and visibility between visible and invisible
+     change, so no row is measured again. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:minHeight="@dimen/track_row_height">
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/row_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="@dimen/row_check_start"
+        android:background="@null"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:visibility="invisible" />
+
+    <LinearLayout
+        android:id="@+id/row_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_vertical"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/track_row_padding_start"
+        android:paddingEnd="@dimen/row_more_end">
+
+        <FrameLayout
+            android:id="@+id/row_art_box"
+            android:layout_width="@dimen/track_art"
+            android:layout_height="@dimen/track_art"
+            android:layout_marginEnd="@dimen/track_art_gap"
+            android:importantForAccessibility="no">
+
+            <ImageView
+                android:id="@+id/row_glyph"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/ic_cover_note" />
+
+            <ImageView
+                android:id="@+id/row_art"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+
+            <ImageView
+                android:id="@+id/row_tag"
+                android:layout_width="@dimen/cover_tag"
+                android:layout_height="@dimen/cover_tag"
+                android:layout_gravity="bottom|end"
+                android:layout_margin="@dimen/space_xs"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_cover_folder"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/track_row_space">
+
+            <TextView
+                android:id="@+id/row_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceListItem"
+                android:textColor="@color/list_text" />
+
+            <!-- The line: a download's badge (downloaded, its ring while it runs, waiting, failed; gone otherwise), then the grey
+                 text. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:importantForAccessibility="no"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/row_badge"
+                    android:layout_width="@dimen/row_badge"
+                    android:layout_height="@dimen/row_badge"
+                    android:layout_marginEnd="@dimen/row_badge_gap"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/row_subtitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:importantForAccessibility="no"
+                    android:singleLine="true"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+                    android:textColor="@color/list_text_second" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/row_more"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="@dimen/space_s"
+            android:scaleType="center"
+            android:src="@drawable/ic_oui_more"
+            app:tint="@color/list_text_second" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/row_handle"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="@dimen/row_more_end"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_reorder"
+        android:visibility="invisible"
+        app:tint="@color/list_handle" />
+</FrameLayout>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play speed: the speed over a slider from 0.5x to 2x, the usual speeds as chips under it, and Skip silence. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/list_side_margin"
+        android:paddingBottom="@dimen/space_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_l"
+            android:accessibilityHeading="true"
+            android:text="@string/play_speed_title"
+            android:textAppearance="@style/TextAppearance.OneMusic.SheetTitle" />
+
+        <TextView
+            android:id="@+id/speed_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.OneMusic.SliderValue" />
+
+        <com.fahadali.onemusic.ui.oneui95.Slider
+            android:id="@+id/speed_seek"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_rule_side"
+            android:layout_marginTop="@dimen/space_s"
+            android:contentDescription="@string/play_speed_title"
+            app:seslSeekBarMode="expand" />
+
+        <LinearLayout
+            android:id="@+id/speed_chips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_xs"
+            android:layout_marginBottom="@dimen/chip_reach_back"
+            android:orientation="horizontal" />
+
+        <dev.oneuiproject.oneui.widget.SwitchItemView
+            android:id="@+id/speed_skip_silence"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            app:showTopDivider="false"
+            app:title="@string/settings_skip_silence" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

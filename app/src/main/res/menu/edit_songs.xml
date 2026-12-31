@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selection mode on a list of songs (Tracks, an album, an artist, a folder, a smart playlist): the floating bar's actions, all in sight, as
+     One UI 9.5 has them. Queue and Favourites are where Add leads. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/edit_play" android:icon="@drawable/ic_oui_control_play" android:title="@string/edit_play" app:showAsAction="always" />
+    <item android:id="@+id/edit_add_to_playlist" android:icon="@drawable/ic_oui_list_add" android:title="@string/edit_add" app:contentDescription="@string/edit_add_to_playlist" app:showAsAction="always" />
+    <item android:id="@+id/edit_share" android:icon="@drawable/ic_oui_share_outline" android:title="@string/edit_share" app:showAsAction="always" />
+    <item android:id="@+id/edit_delete" android:icon="@drawable/ic_oui_delete_outline" android:title="@string/edit_delete" app:showAsAction="always" />
+</menu>

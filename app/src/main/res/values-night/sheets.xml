@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="press_shade">#33FFFFFF</color>
+    <color name="chip_fill">#3A3A3D</color>
+    <color name="chip_text">#CCCCCE</color>
+    <color name="text_sub">#99999E</color>
+    <color name="sheet_ground">#252528</color>
+</resources>

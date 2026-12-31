@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A widget's options (WidgetSettingsActivity), under the widget itself. Each row reads the widget's own settings (WidgetStore) and
+     changes the preview; Done keeps them. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <SwitchPreferenceCompat
+        android:key="background"
+        android:title="@string/widget_settings_background" />
+    <!-- The listening widget only: a plain card, or the colours of the time of day. The opacity and the colours stand in group_look then. -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_type"
+        android:title="@string/widget_settings_type" />
+    <PreferenceCategory android:key="group_look" />
+    <!-- Four stops: 1, 30, 65 and 100 %. -->
+    <com.fahadali.onemusic.widget.OpacityPreference
+        android:key="opacity"
+        android:title="@string/widget_settings_opacity" />
+    <com.fahadali.onemusic.ui.settings.ChoicePreference
+        android:key="theme"
+        android:title="@string/widget_settings_theme" />
+    <SwitchPreferenceCompat
+        android:key="colourful"
+        android:summary="@string/widget_settings_colourful_summary"
+        android:title="@string/widget_settings_colourful" />
+    <!-- A playlist widget only: the song in the player, or its playlist. -->
+    <com.fahadali.onemusic.ui.settings.ChoicePreference
+        android:key="colour_from"
+        android:title="@string/widget_settings_colour_from" />
+
+    <!-- A 2x2 on One UI Home only. -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_shape"
+        android:title="@string/widget_settings_shape">
+        <com.fahadali.onemusic.widget.WidgetShapePreference
+            android:key="shape"
+            android:title="@string/widget_settings_shape" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_content"
+        android:title="@string/widget_settings_group_content">
+        <!-- A playlist widget only: which lists it shows. -->
+        <Preference
+            android:key="lists"
+            android:title="@string/widget_settings_lists" />
+        <SwitchPreferenceCompat
+            android:key="cover"
+            android:title="@string/widget_settings_cover" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="caption"
+        android:title="@string/widget_settings_caption" />
+</PreferenceScreen>

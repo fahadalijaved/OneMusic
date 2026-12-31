@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Report a problem (ReportFragment, ProblemReport). -->
+<resources>
+    <string name="report_title">Report a problem</string>
+    <string name="report_github">Report on GitHub</string>
+    <string name="report_github_summary">Opens a form with your phone and OneMusic\'s version filled in. You need a GitHub account.</string>
+    <string name="report_share">Share details</string>
+    <string name="report_share_summary">A text file that helps to find the cause. Send it, or save it and add it to your report.</string>
+    <string name="report_view">View details</string>
+    <string name="report_view_summary">See everything that\'s in the file.</string>
+    <string name="report_caption">The details have your phone\'s model, OneMusic\'s version and settings, its last crash and its last messages about songs that played. They don\'t have your account, your searches or your files. OneMusic sends nothing by itself.</string>
+    <string name="report_no_browser">There\'s no browser on this phone to open GitHub with.</string>
+</resources>

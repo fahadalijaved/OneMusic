@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A recent search: the words, and a button that removes them. A result that was tapped has its kind on a grey line, and a YouTube Music
+     song or page its own picture. The row is the tap target and TalkBack reads it as one item. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/track_row_padding_start"
+    android:paddingEnd="@dimen/search_remove_end">
+
+    <FrameLayout
+        android:id="@+id/recent_art_box"
+        android:layout_width="@dimen/track_art"
+        android:layout_height="@dimen/track_art"
+        android:layout_marginEnd="@dimen/track_art_gap"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:id="@+id/recent_art"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:orientation="vertical"
+        android:paddingVertical="@dimen/space_l">
+
+        <TextView
+            android:id="@+id/recent_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RecentSearch" />
+
+        <TextView
+            android:id="@+id/recent_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/recent_remove"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:background="@drawable/search_remove"
+        android:padding="@dimen/search_remove_glyph_inset"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_oui_close"
+        app:tint="@color/search_remove_glyph" />
+</LinearLayout>

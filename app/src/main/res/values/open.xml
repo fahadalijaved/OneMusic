@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Playing what other apps ask for, the home-screen shortcuts, playlist files and finer seeking. -->
+<resources>
+    <!-- The queue's name for a file opened from another app, and for what an assistant asked to play. -->
+    <string name="open_source_file">Opened file</string>
+    <string name="open_source_search">Voice search</string>
+    <string name="open_file_failed">Couldn\'t open this file</string>
+    <!-- Audio files are being dragged over the app. -->
+    <string name="file_drop">Drop to play</string>
+    <color name="file_drop_dim">#66000000</color>
+    <!-- %1$s: what the assistant was asked for. -->
+    <string name="open_nothing_found">Couldn\'t find “%1$s”</string>
+
+    <!-- Shortcuts: the app icon's Play, and a page's own on the home screen. -->
+    <string name="action_play_all_short">Play</string>
+    <string name="menu_add_to_home">Add to Home screen</string>
+    <!-- Kept at the top of the YouTube Music tab. -->
+    <string name="menu_pin">Pin</string>
+    <string name="menu_unpin">Unpin</string>
+    <string name="pins_title">Pinned</string>
+    <string name="pin_added">Pinned to the YouTube Music tab</string>
+    <string name="pin_removed">Unpinned</string>
+    <color name="shortcut_background">#FF3E91FF</color>
+
+    <!-- Settings > Storage and data > Playlist files. -->
+    <string name="playlists_group_files">Playlist files</string>
+    <string name="playlists_import">Import playlists</string>
+    <string name="playlists_import_summary">Add playlists saved by other music apps (M3U, M3U8 and SMPL files).</string>
+    <string name="playlists_export">Export playlists</string>
+    <string name="playlists_export_summary">Save every playlist to a folder, for other music apps.</string>
+    <string name="playlists_imported_title">Playlists imported</string>
+    <!-- %1$s: "3 playlists", %2$s: "45 songs". -->
+    <string name="playlists_imported">Added %1$s with %2$s.</string>
+    <plurals name="playlists_songs">
+        <item quantity="one">%1$d song</item>
+        <item quantity="other">%1$d songs</item>
+    </plurals>
+    <plurals name="playlists_import_favourites">
+        <item quantity="one">%1$d song was added to your favourites.</item>
+        <item quantity="other">%1$d songs were added to your favourites.</item>
+    </plurals>
+    <plurals name="playlists_import_missing">
+        <item quantity="one">%1$d song isn\'t on this phone. It\'ll play once it is.</item>
+        <item quantity="other">%1$d songs aren\'t on this phone. They\'ll play once they are.</item>
+    </plurals>
+    <plurals name="playlists_import_unread">
+        <item quantity="one">%1$d file isn\'t a playlist, so it was skipped.</item>
+        <item quantity="other">%1$d files aren\'t playlists, so they were skipped.</item>
+    </plurals>
+    <string name="playlists_import_nothing_title">Nothing to import</string>
+    <string name="playlists_import_nothing">There was nothing new to add.</string>
+    <string name="playlists_import_access">OneMusic needs access to the music on this phone to find the songs in your playlists.</string>
+    <plurals name="playlists_exported">
+        <item quantity="one">%1$d playlist exported</item>
+        <item quantity="other">%1$d playlists exported</item>
+    </plurals>
+    <string name="playlists_export_none">You don\'t have any playlists to export</string>
+    <string name="playlists_export_failed_title">Couldn\'t export</string>
+    <string name="playlists_export_failed">The playlists couldn\'t be saved in this folder. Try another one.</string>
+
+    <!-- Set as: a song as the phone's ringtone, notification sound or alarm. -->
+    <string name="menu_set_as">Set as</string>
+    <string name="ringtone_title">Set as</string>
+    <!-- Which part of the song. -->
+    <string name="set_as_from_start">From the start</string>
+    <string name="set_as_own_part">From a place you choose</string>
+    <string name="ringtone_calls">Ringtone</string>
+    <string name="ringtone_notifications">Notification sound</string>
+    <string name="ringtone_alarms">Alarm sound</string>
+    <!-- The part of the song: "0:45 to 1:25". -->
+    <string name="ringtone_part">%1$s to %2$s</string>
+    <string name="ringtone_start">Where the sound starts</string>
+    <string name="ringtone_setting">Setting…</string>
+    <string name="ringtone_done_calls">Ringtone set</string>
+    <string name="ringtone_done_notifications">Notification sound set</string>
+    <string name="ringtone_done_alarms">Alarm sound set</string>
+    <string name="ringtone_failed">Couldn\'t set this song</string>
+    <string name="ringtone_access_title">Allow changing sounds</string>
+    <string name="ringtone_access">To set a sound, OneMusic needs to change system settings. Allow it on the next page, then come back and tap Save again.</string>
+
+    <!-- In a bubble over the seek bar while it is held: how to seek more slowly, and how slowly it is seeking. -->
+    <string name="seek_slower_hint">Drag up to seek slower</string>
+    <string name="seek_half">Seeking at 1/2 speed</string>
+    <string name="seek_quarter">Seeking at 1/4 speed</string>
+</resources>

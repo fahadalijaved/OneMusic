@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Listening together (ListenTogetherFragment, PartyNotices): words, sizes and type. -->
+<resources>
+    <string name="listen_together_title">Listen together</string>
+    <string name="listen_together_off">Off</string>
+    <!-- TalkBack: the player's button. The second part: "3 people". -->
+    <string name="listen_together_button">Listen together, %1$s</string>
+    <plurals name="listen_together_people">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+
+    <!-- In no session. -->
+    <string name="listen_together_start">Start a session</string>
+    <string name="listen_together_start_line">Get a QR code and a link for your friends.</string>
+    <string name="listen_together_start_first">Set a server first.</string>
+    <string name="listen_together_scan">Scan a QR code</string>
+    <string name="listen_together_scan_line">From the phone that started the session.</string>
+    <string name="listen_together_join">Join with a code</string>
+    <string name="listen_together_connecting">Connecting…</string>
+    <string name="listen_together_name">Your name</string>
+    <string name="listen_together_name_none">The others see this name.</string>
+    <string name="listen_together_server">Server</string>
+    <string name="listen_together_server_own">OneMusic\'s own</string>
+    <string name="listen_together_server_none">Not set. A QR code or link from a friend sets it for you.</string>
+    <string name="listen_together_about">Up to 8 people hear the same song at the same time. Only songs from YouTube Music are shared, not files on your phone. The others see your name and what is playing.</string>
+    <string name="listen_together_needs_server">The phones find each other through a server. Everyone in a session uses the same one. How to run your own is on OneMusic\'s GitHub page.</string>
+
+    <!-- The dialogs. -->
+    <string name="listen_together_name_ask">What should the others call you?</string>
+    <string name="listen_together_name_hint">Name</string>
+    <string name="listen_together_join_ask">Enter the code from the phone that started the session, or paste the link you were sent.</string>
+    <string name="listen_together_code_hint">Code or link</string>
+    <string name="listen_together_code_alone">A code alone needs a server. Set one first, or paste the link instead.</string>
+    <string name="listen_together_join_button">Join</string>
+    <string name="listen_together_joining">Joining…</string>
+    <string name="listen_together_server_ask">The address of a OneMusic session server.</string>
+    <string name="listen_together_server_ask_own">The address of another session server. Left empty, OneMusic\'s own is used.</string>
+    <string name="listen_together_server_hint">music.example.com</string>
+    <string name="listen_together_server_wrong">That isn\'t a server address.</string>
+    <string name="listen_together_done">Done</string>
+
+    <!-- An invitation opened from a link. %1$s: the code, %2$s: the server. -->
+    <string name="listen_together_invited">Join this session?</string>
+    <string name="listen_together_invited_line">Code %1$s on %2$s. The others see your name and what is playing.</string>
+    <string name="listen_together_invited_leave">You leave the session you are in now.</string>
+    <string name="listen_together_invite_wrong">This link isn\'t an invitation.</string>
+
+    <!-- The camera (ScanInviteActivity). -->
+    <string name="listen_together_scan_close">Close</string>
+    <string name="listen_together_scan_guide">Point the camera at the QR code on your friend\'s phone</string>
+    <string name="listen_together_scan_other">This isn\'t a OneMusic invitation</string>
+    <string name="listen_together_scan_allow">Allow the camera in your phone\'s settings for OneMusic to scan a QR code.</string>
+    <string name="listen_together_scan_failed">Couldn\'t open the camera.</string>
+
+    <!-- Why a session could not be had. -->
+    <string name="listen_together_no_session">No session has this code.</string>
+    <string name="listen_together_full">This session is full.</string>
+    <string name="listen_together_busy">The server is busy. Try again in a few minutes.</string>
+    <string name="listen_together_version">This version of OneMusic doesn\'t fit the server.</string>
+    <string name="listen_together_unreachable">Couldn\'t reach the server.</string>
+
+    <!-- In a session. -->
+    <string name="listen_together_code">Session code</string>
+    <string name="listen_together_share">Share link</string>
+    <string name="listen_together_copy">Copy link</string>
+    <string name="listen_together_copied">Link copied</string>
+    <string name="listen_together_invite">Listen with me in OneMusic: %1$s</string>
+    <string name="listen_together_qr">QR code to join this session</string>
+    <string name="listen_together_qr_line">Scan with the camera, or in OneMusic</string>
+    <string name="listen_together_reconnecting">Connecting again…</string>
+    <string name="listen_together_back">Listen with the others again</string>
+    <string name="listen_together_back_line">The others are still listening.</string>
+    <string name="listen_together_who">In this session</string>
+    <string name="listen_together_you">%1$s (you)</string>
+    <string name="listen_together_host">Host</string>
+    <string name="listen_together_away">Not listening right now</string>
+    <string name="listen_together_offline">Connection lost</string>
+    <string name="listen_together_lock">Only I choose the music</string>
+    <string name="listen_together_lock_line">Others can only pause on their own phone.</string>
+    <string name="listen_together_everyone_chooses">Everyone can choose songs, skip and pause for all.</string>
+    <string name="listen_together_host_chooses">%1$s chooses the music. If you pause, only your phone pauses.</string>
+    <string name="listen_together_leave">Leave the session</string>
+    <string name="listen_together_leave_line">The others can go on without you.</string>
+    <string name="listen_together_remove_label">Remove %1$s</string>
+    <string name="listen_together_remove">Remove %1$s from the session?</string>
+    <string name="listen_together_remove_line">With the code they can join again.</string>
+    <string name="listen_together_remove_button">Remove</string>
+
+    <!-- In passing. -->
+    <string name="listen_together_joined">%1$s is listening too</string>
+    <string name="listen_together_left">%1$s left the session</string>
+    <string name="listen_together_now_host">You are the host now</string>
+    <string name="listen_together_only_host">Only %1$s chooses the music in this session</string>
+    <string name="listen_together_only_here">This song is only on your phone. The others play on without you.</string>
+    <string name="listen_together_removed">The host removed you from the session</string>
+    <string name="listen_together_ended">The session has ended</string>
+
+    <!-- The QR code on its white plate, in light and dark: scanners want dark on light, with some room around. -->
+    <dimen name="listen_together_qr">192dp</dimen>
+    <dimen name="listen_together_qr_room">18dp</dimen>
+    <dimen name="qr_plate_corner">22dp</dimen>
+    <!-- The window over the camera's picture. -->
+    <dimen name="listen_together_scan_window">260dp</dimen>
+    <dimen name="listen_together_scan_guide_bottom">64dp</dimen>
+
+    <!-- The code: large and wide apart, to be read out. -->
+    <dimen name="listen_together_button_width">128dp</dimen>
+    <!-- The library's field stands 10 and 4 dp inside its box: with these its line runs from the title's start to 24 dp from the edge. -->
+    <dimen name="listen_together_field_start">14dp</dimen>
+    <dimen name="listen_together_field_end">20dp</dimen>
+    <style name="TextAppearance.OneMusic.SessionCode" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">34sp</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+</resources>

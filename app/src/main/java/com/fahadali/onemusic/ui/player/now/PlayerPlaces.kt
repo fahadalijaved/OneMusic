@@ -1,0 +1,326 @@
+package com.fahadali.onemusic.ui.player.now
+
+/** A place on the player's page, in pixels. */
+data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+    val width: Float get() = right - left
+    val height: Float get() = bottom - top
+    val centerX: Float get() = (left + right) / 2f
+    val centerY: Float get() = (top + bottom) / 2f
+
+    /** This place on its way to [other]: 0 here, 1 there. */
+    fun toward(other: Box, t: Float) = Box(
+        PlayerSheetPose.lerp(left, other.left, t), PlayerSheetPose.lerp(top, other.top, t),
+        PlayerSheetPose.lerp(right, other.right, t), PlayerSheetPose.lerp(bottom, other.bottom, t),
+    )
+
+    /** The same place on a page [width] wide that reads from right to left. */
+    fun mirrored(width: Float) = Box(width - right, top, width - left, bottom)
+}
+
+/** The window the page stands in, in pixels: its size, what the system's bars take of its sides, and Android's names for it. */
+data class PageWindow(
+    val width: Float,
+    val height: Float,
+    val density: Float,
+    /** The smallest width in dp (the resources' sw...). */
+    val smallest: Int,
+    val landscape: Boolean,
+    val left: Float = 0f,
+    val top: Float = 0f,
+    val right: Float = 0f,
+    val bottom: Float = 0f,
+    val rtl: Boolean = false,
+) {
+    /** An unfolded phone or a tablet: the queue has a place of its own beside the player. */
+    val large: Boolean get() = smallest >= LARGE
+
+    companion object {
+        /** One UI 9.5's one switch between a phone's player and a large screen's. */
+        const val LARGE = 500
+    }
+}
+
+/**
+ * Where everything on Now Playing's page stands, as One UI 9.5 has it: worked out from the window's size alone ([of]), so the page is the
+ * same page on every phone. The numbers are shares of the window's width and height, or dp.
+ *
+ * - **Upright** all is one column: the cover, the title and artist right under it, and from the bottom up the big buttons, the seek
+ *   bar and the row of small buttons. What the screen has too much of stands between the artist and the small buttons.
+ * - **A phone held sideways** has the cover at the start (45 %) and the rest beside it, spread over the height.
+ * - **On a large screen** the queue may stand open at the start (45 %), and the column is beside it. Without it an upright one is as a
+ *   phone's, one held sideways has the cover at the start.
+ *
+ * What One UI does not have stands where it leaves room: the volume bar in the space under the big buttons, the status line in a row of its
+ * own under the times, clear of the seek bar for a finger ([statusAlone]); in a window too low for one more row, between the times. A cover too large for what is left over the buttons (a small or a split screen) is as large as fits.
+ */
+data class PlayerPlaces(
+    val bar: Box,
+    /** The song's cover while it plays, and while it is paused. */
+    val cover: Box,
+    val coverPaused: Box,
+    /** The cover's own page: a swipe crosses it. */
+    val pane: Box,
+    val info: Box,
+    val infoPaused: Box,
+    /** The column the title and the buttons stand in. */
+    val column: Box,
+    val options: Box,
+    val optionsPaused: Box,
+    val seek: Box,
+    /** The elapsed time and the one at the end; their figures stand at the top of these. */
+    val elapsed: Box,
+    val remaining: Box,
+    val status: Box,
+    /** The status line has a row of its own, and its text stands in the middle of it; else it is level with the times beside it. */
+    val statusAlone: Boolean,
+    val transport: Box,
+    val volume: Box?,
+    /** The small cover and the song's name over the lyrics, and the lyrics under them, as far as they reach with the buttons gone. */
+    val head: Box,
+    val lyrics: Box,
+    /** Where the lyrics end over the buttons (their own bottom: nothing is under them). */
+    val lyricsCut: Float,
+    /** Where the small buttons' row begins while the lyrics have the cover's place: right over the seek bar, on every screen. */
+    val optionsLow: Float,
+    /** Where the cover goes while the lyrics have its place; null: there is no room. */
+    val corner: Box?,
+    val queue: Box,
+    /** How much of the lyrics' head there is: 1 in a column, 0 with the cover beside the title, which stays where it is. */
+    val headed: Float,
+) {
+    /** These on their way to [other] (0..1). What cannot be in between is the nearer one's. */
+    fun toward(other: PlayerPlaces, t: Float): PlayerPlaces {
+        if (t <= 0f) return this
+        if (t >= 1f) return other
+        val near = if (t < 0.5f) this else other
+        return PlayerPlaces(
+            bar.toward(other.bar, t), cover.toward(other.cover, t), coverPaused.toward(other.coverPaused, t), pane.toward(other.pane, t),
+            info.toward(other.info, t), infoPaused.toward(other.infoPaused, t), column.toward(other.column, t),
+            options.toward(other.options, t), optionsPaused.toward(other.optionsPaused, t), seek.toward(other.seek, t),
+            elapsed.toward(other.elapsed, t), remaining.toward(other.remaining, t), status.toward(other.status, t), near.statusAlone,
+            transport.toward(other.transport, t), if (volume != null && other.volume != null) volume.toward(other.volume, t) else near.volume,
+            head.toward(other.head, t), near.lyrics, near.lyricsCut, optionsLow + (other.optionsLow - optionsLow) * t,
+            if (corner != null && other.corner != null) corner.toward(other.corner, t) else near.corner,
+            queue.toward(other.queue, t), PlayerSheetPose.lerp(headed, other.headed, t),
+        )
+    }
+
+    private fun mirrored(width: Float) = PlayerPlaces(
+        bar.mirrored(width), cover.mirrored(width), coverPaused.mirrored(width), pane.mirrored(width), info.mirrored(width),
+        infoPaused.mirrored(width), column.mirrored(width), options.mirrored(width), optionsPaused.mirrored(width), seek.mirrored(width),
+        elapsed.mirrored(width), remaining.mirrored(width), status.mirrored(width), statusAlone, transport.mirrored(width), volume?.mirrored(width),
+        head.mirrored(width), lyrics.mirrored(width), lyricsCut, optionsLow, corner?.mirrored(width), queue.mirrored(width), headed,
+    )
+
+    companion object {
+        /**
+         * The places in [window], with the queue ([queueOpen]) at the start of a large screen. [infoHeight]: the title and the artist as
+         * they are; [headHeight]: the row over the lyrics. [withVolume]: the volume bar is there.
+         */
+        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean): PlayerPlaces {
+            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume)
+            return if (window.rtl) places.mirrored(window.width) else places
+        }
+
+        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean): PlayerPlaces {
+            val w = window.width
+            val h = window.height
+            val large = window.large
+            val land = window.landscape
+            val besideQueue = large && queueOpen
+            /** The cover has a side of its own, beside the title and the buttons. */
+            val beside = land && !besideQueue
+            fun dp(value: Float) = value * window.density
+
+            val start = window.left
+            val end = w - window.right
+            val foot = h - window.bottom
+            val middle = start + CENTRE * (end - start)
+            val barHeight = dp(if (h >= dp(TALL_ENOUGH_DP)) BAR_DP else BAR_LOW_DP)
+            val bar = Box(start, window.top, end, window.top + barHeight)
+            val columnStart = if (beside || besideQueue) middle else start
+            val pane = if (beside) Box(start, 0f, middle, h) else Box(columnStart, 0f, end, h)
+
+            // From the bottom up: the big buttons, the seek bar, the small buttons.
+            val side = MARGIN * w
+            val rowStart = columnStart + side
+            val rowEnd = end - side
+            val under = when {
+                land -> 0f
+                window.smallest >= 600 -> 0.06f
+                large -> 0.037f
+                else -> 0.045f
+            } * h
+            val volumeRoom = if (withVolume) dp(VOLUME_DP + VOLUME_UNDER_DP) else 0f
+            val transportEnd = foot - maxOf(under, volumeRoom)
+            val transport = Box(rowStart, transportEnd - dp(if (large && window.smallest < 600) 72f else 84f), rowEnd, transportEnd)
+            val timesDown = dp(if (large) 29f else 23f)
+            val near = if (large) 0.027f * h else dp(8f)
+            val row = maxOf(near, timesDown + dp(TIMES_DP + STATUS_DP - STATUS_OVER_DP - SEEK_DP))
+            // Over it there must still be room for the title and the artist, and in a column for a small cover.
+            val over = if (beside) maxOf(if (large) window.top + 0.24f * h else 0.2f * h, bar.bottom) else bar.bottom + 0.025f * h + dp(LEAST_DP + 4f)
+            val statusAlone = transport.top - row - dp(SEEK_DP + OPTIONS_DP) - (if (large) 0.017f * h else 0f) >= over + infoHeight
+            val seekEnd = transport.top - if (statusAlone) row else near
+            val seek = Box(rowStart, seekEnd - dp(SEEK_DP), rowEnd, seekEnd)
+            val lowest = seek.top - (if (large) 0.017f * h else 0f) - dp(OPTIONS_DP)
+
+            // From the top down: the cover, and the title under or beside it.
+            val small: Float
+            var size: Float
+            when {
+                besideQueue && land -> {
+                    val column = (1 - CENTRE) * w
+                    size = minOf((if (window.smallest >= 800) 0.37f else 0.48f) * column, 0.32f * h)
+                    small = minOf((if (window.smallest >= 800) 0.32f else 0.37f) * column, 0.28f * h)
+                }
+                besideQueue -> {
+                    val column = (1 - CENTRE) * w
+                    size = (if (window.smallest >= 800) 0.64f else 0.68f) * column
+                    small = (if (window.smallest >= 800) 0.5f else 0.46f) * column
+                }
+                beside -> {
+                    size = minOf((if (large) 0.75f else 0.8f) * CENTRE * w, 0.75f * h)
+                    small = maxOf((if (large) 0.46f else 0.54f) * CENTRE * w, dp(SMALLEST_DP))
+                }
+                large -> {
+                    size = minOf(0.38f * w, 0.36f * h)
+                    small = maxOf(0.25f * w, dp(SMALLEST_DP))
+                }
+                else -> {
+                    val most = when {
+                        window.smallest >= 360 -> 0.37f
+                        window.smallest >= 320 -> 0.34f
+                        else -> 0.4f
+                    }
+                    size = minOf(0.85f * w, most * h)
+                    small = maxOf(0.47f * w, dp(SMALLEST_DP))
+                }
+            }
+            val cover: Box
+            val coverPaused: Box
+            val infoTop: Float
+            val infoPausedTop: Float
+            if (beside) {
+                val x = (start + COVER_START * w + middle) / 2f
+                val y = (window.top + foot) / 2f
+                cover = square(x, y - size / 2f, size)
+                val less = minOf(small, size)
+                coverPaused = square(x, y - less / 2f, less)
+                infoTop = maxOf(if (large) window.top + 0.24f * h else 0.2f * h, bar.bottom)
+                infoPausedTop = infoTop
+            } else {
+                val x = (columnStart + end) / 2f
+                val from = maxOf((if (!large) 0.12f else if (window.smallest >= 800 && !land) 0.14f else 0.11f) * h, bar.bottom)
+                val gap = 0.025f * h
+                // No larger than the room it has over the small buttons, its title and artist included.
+                val room = lowest - from - gap - infoHeight - dp(4f)
+                size = minOf(size, room).coerceAtLeast(0f)
+                if (size < dp(LEAST_DP)) size = 0f
+                cover = square(x, from, size)
+                val less = minOf(small, size)
+                val drop = if (land) 0f else dp(if (window.smallest >= 800) 50f else 30f)
+                coverPaused = square(x, from + minOf(drop, size - less), less)
+                infoTop = if (size > 0f) cover.bottom + gap else maxOf(bar.bottom, minOf(from, lowest - infoHeight))
+                infoPausedTop = if (size > 0f) minOf(coverPaused.bottom + 0.034f * h, maxOf(infoTop, lowest - infoHeight)) else infoTop
+            }
+            val across = (1 - WORDS) / 2f * (end - columnStart)
+            fun info(top: Float) = Box(columnStart + across, top, end - across, top + infoHeight)
+            val info = info(infoTop)
+            val infoPaused = info(infoPausedTop)
+            // Sideways the small buttons stand half way between the artist and the seek bar, upright right over it.
+            fun options(under: Box): Box {
+                val top = if (land) maxOf(under.bottom, minOf(lowest, (under.bottom + lowest) / 2f)) else lowest
+                return Box(rowStart, top, rowEnd, top + dp(OPTIONS_DP))
+            }
+            val options = options(info)
+
+            val ends = dp(SEEK_SIDE_DP)
+            val timesTop = seek.top + timesDown
+            val timesEnd = if (statusAlone) timesTop + dp(TIMES_DP) else transport.top + dp(TIMES_OVER_DP)
+            val timeWidth = dp(if (large) 84f else 64f)
+            val elapsed = Box(seek.left + ends, timesTop, seek.left + ends + timeWidth, timesEnd)
+            val remaining = Box(seek.right - ends - timeWidth, timesTop, seek.right - ends, timesEnd)
+            val status = if (statusAlone) Box(seek.left + ends, timesEnd, seek.right - ends, timesEnd + dp(STATUS_DP)) else Box(elapsed.right, timesTop, remaining.left, timesEnd)
+            val volume = if (withVolume) Box(seek.left + ends, transport.bottom, seek.right - ends, transport.bottom + dp(VOLUME_DP)) else null
+
+            val head = Box(columnStart, bar.bottom, end, bar.bottom + headHeight)
+            val list = seek.top - dp(PANEL_OVER_SEEK_DP)
+            val lyrics = if (beside) Box(start, bar.bottom, middle, foot) else Box(columnStart, head.bottom, end, foot)
+            val corner = if (!beside) {
+                val inset = (headHeight - dp(HEAD_COVER_DP)) / 2f
+                val left = columnStart + dp(HEAD_SIDE_DP)
+                Box(left, head.top + inset, left + dp(HEAD_COVER_DP), head.top + inset + dp(HEAD_COVER_DP))
+            } else {
+                val gap = dp(CORNER_GAP_DP)
+                val room = minOf(dp(CORNER_DP), infoTop - bar.bottom - 2 * gap)
+                if (room < CORNER_LEAST * dp(CORNER_DP)) null else square(info.centerX, infoTop - gap - room, room)
+            }
+            val queue = when {
+                large -> if (queueOpen) Box(start, 0f, middle, h) else Box(start - middle, 0f, 0f, h)
+                land -> Box(start, 0f, middle, h)
+                else -> Box(start, 0f, end, list)
+            }
+            return PlayerPlaces(
+                bar = bar, cover = cover, coverPaused = coverPaused, pane = pane, info = info, infoPaused = infoPaused,
+                column = Box(columnStart, 0f, end, h), options = options, optionsPaused = options(infoPaused), seek = seek, elapsed = elapsed,
+                remaining = remaining, status = status, statusAlone = statusAlone, transport = transport,
+                volume = volume, head = head, lyrics = lyrics, lyricsCut = if (beside) lyrics.height else (list - lyrics.top).coerceAtLeast(0f),
+                optionsLow = if (beside) options.top else maxOf(options.top, lowest),
+                corner = corner, queue = queue, headed = if (beside) 0f else 1f,
+            )
+        }
+
+        private fun square(centerX: Float, top: Float, size: Float) = Box(centerX - size / 2f, top, centerX + size / 2f, top + size)
+
+        /** Where the middle line is, with something at the start. */
+        const val CENTRE = 0.45f
+
+        /** The bar over the page, and the lower one of a window under [TALL_ENOUGH_DP] high. */
+        private const val BAR_DP = 60f
+        private const val BAR_LOW_DP = 56f
+        private const val TALL_ENOUGH_DP = 441f
+
+        /** Free at either side of the rows of buttons, and before a cover at the start. */
+        private const val MARGIN = 0.03f
+        private const val COVER_START = 0.045f
+
+        /** The title and the artist's part of their column. */
+        private const val WORDS = 0.85f
+
+        /** The paused cover is no smaller; and one with less room than this is not there at all. */
+        private const val SMALLEST_DP = 136f
+        private const val LEAST_DP = 48f
+
+        private const val OPTIONS_DP = 62f
+        private const val SEEK_DP = 32f
+
+        /** The seek bar's line starts and ends this far inside its row, over the times' ends. */
+        const val SEEK_SIDE_DP = 18f
+
+        /** With the status line between them the times and it take a touch down to here, in the empty edge of the big buttons' row. */
+        private const val TIMES_OVER_DP = 16f
+
+        /**
+         * The times' height with the status line in a row under them; that row's own height, all of it for a finger; and how far it reaches
+         * into the empty edge of the big buttons' row.
+         */
+        private const val TIMES_DP = 22f
+        private const val STATUS_DP = 40f
+        private const val STATUS_OVER_DP = 12f
+
+        private const val VOLUME_DP = 40f
+        private const val VOLUME_UNDER_DP = 4f
+
+        /** The lyrics and the queue end this far over the seek bar. */
+        private const val PANEL_OVER_SEEK_DP = 42f
+
+        /** The row over the lyrics: its cover, and what is before it. */
+        const val HEAD_COVER_DP = 52f
+        const val HEAD_SIDE_DP = 24f
+
+        /** The cover over the title, beside the lyrics: at most this large, no smaller than this part of it, this far from what is around. */
+        private const val CORNER_DP = 112f
+        private const val CORNER_LEAST = 0.6f
+        private const val CORNER_GAP_DP = 16f
+    }
+}

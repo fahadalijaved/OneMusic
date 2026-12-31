@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Manage tabs: a page with a back arrow and a large title that opens closed, one rounded group with a row per tab (check box, name, drag
+     handle), and a caption under the group. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/manage_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="true"
+    app:expanded="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true"
+    app:title="@string/action_manage_tabs">
+
+    <dev.oneuiproject.oneui.widget.RoundedRecyclerView
+        android:id="@+id/manage_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/list_side_margin"
+        android:scrollbarStyle="outsideOverlay"
+        app:fillHorizontalPadding="true" />
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

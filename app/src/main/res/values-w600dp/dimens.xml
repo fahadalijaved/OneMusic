@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="menu_columns">2</integer>
+    <!-- The bars on the YouTube Music tab's listening card. -->
+    <dimen name="listening_card_bars">168dp</dimen>
+</resources>

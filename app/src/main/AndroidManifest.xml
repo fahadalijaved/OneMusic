@@ -1,0 +1,414 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The phone's music: "Music and audio" from Android 13, the shared storage before that. Asked on the first run's Continue and
+         by the Allow button of the local tabs, never on its own. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <!-- Deleting songs on Android 8 and 9 (later versions ask the user per deletion instead). -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <!-- Set as ringtone: Android asks for this on a page of its own, the first time a sound is set. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+
+    <!-- Optional (download progress and other notices; playback controls do not need it). Asked only by its own Allow button. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Live lyrics: a notification that is under way, shown in the status bar and the Now Bar (Android 16 and later). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+
+    <!-- Playback: the service runs in the foreground while music plays, and keeps the CPU awake for it with the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Downloads: the service that runs them after a tap is a dataSync one; the job that carries them on after a reboot is
+         persisted, which needs the boot permission (there is no boot receiver: Android runs the job itself). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- A USB DAC can be played to directly (Sound > USB DAC); no phone needs to have USB for that. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <!-- Which codec a Bluetooth headset plays with, shown in the output chooser. Asked for only by a tap there. -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Listen together: scanning the QR code of a session. Asked for only by a tap on that; no phone needs to have a camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature
+        android:name="android.hardware.camera.any"
+        android:required="false" />
+
+    <!-- Streaming from YouTube Music and its sign-in; the network state says when the phone is offline or on mobile data
+         (streaming quality, read-ahead, waiting for the network instead of skipping). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- The app's own new versions, from its releases on GitHub (Settings > App update), installed when the listener says so. The first
+         must be allowed on Android's own page; with the second Android 12 and later need not ask again for each one. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+
+    <!-- Voice search: whether the phone has something that turns speech into words. -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
+    <!-- Backup: the user's settings go with them to a new phone; this phone's own state (first run, permission answers) does not
+         (res/xml/data_extraction_rules.xml from Android 12, res/xml/backup_rules.xml before). -->
+    <application
+        android:name=".OneMusicApp"
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.OneMusic">
+
+        <!-- oneui-design reads the device's One UI palette through this: res/xml/meta_998_sesl_app.xml, kept in
+             release builds by res/raw/keep.xml. -->
+        <meta-data
+            android:name="theming-meta"
+            android:value="meta_998_sesl_app" />
+
+        <!-- Android Auto. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/car_app" />
+
+        <!-- One UI's Now Bar and lock screen show the playing music as an ongoing activity. -->
+        <meta-data
+            android:name="com.samsung.android.support.ongoing_activity"
+            android:value="true" />
+
+        <!-- The main screen, with Now Playing growing out of its mini player in the same window, and the pages of albums, artists, playlists
+             and downloads opening over its tabs. Not kept through size changes: folding or unfolding loads the other layout (phone or
+             large screen); an open Now Playing and the opened pages come back open. -->
+        <activity
+            android:name=".ui.shell.MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.OneMusic.Flat">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- What other apps hand over: an audio file opened from a file manager or a message, an assistant's "play …", and the app
+             icon's Play shortcut. It draws nothing and is gone at once; the main screen opens with Now Playing. An invitation to listen
+             together, from the session server's page, opens that page of the settings, which asks before it joins. -->
+        <activity
+            android:name=".open.OpenMusicActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/ogg" />
+                <data android:mimeType="application/x-ogg" />
+                <data android:mimeType="application/x-flac" />
+            </intent-filter>
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="onemusic" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- The queue page, opened from the mini player and Now Playing. Folding or turning recreates it; the queue lives in the
+             playback service. -->
+        <activity
+            android:name=".ui.player.queue.QueueActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OneMusic.Flat" />
+
+        <!-- Add to playlist: where picked songs go. Turning or folding recreates it with the songs it was opened for. -->
+        <activity
+            android:name=".ui.library.AddToPlaylistActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OneMusic.Flat" />
+
+        <!-- Doors: the pages the main screen opens over its tabs, by the names they had as screens of their own. Shortcuts on home screens
+             name them, and so do a widget or a notification made before an update. Each leads to its page and is gone; it draws nothing.
+             These names must stay. -->
+        <activity
+            android:name=".ui.library.DetailActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".ui.youtube.OnlineDetailActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".ui.browse.BrowsePageActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".ui.downloads.DownloadsActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
+            android:name=".ui.listening.ListeningActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The first run (welcome, permissions), opened by the main screen until it is done. Recreated on rotation and folding; it
+             keeps its page. -->
+        <activity
+            android:name=".ui.onboarding.OnboardingActivity"
+            android:exported="false"
+            android:theme="@style/Theme.OneMusic.Flat" />
+
+        <!-- Google's sign-in page for YouTube Music (and YouTube Music itself, to change channel). Typing in it moves it above the
+             keyboard. Turning or folding recreates it; the page keeps its place and its cookies. -->
+        <activity
+            android:name=".ui.account.SignInActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Pages opened from the main screen: a pop-over on large screens. They switch form themselves when the phone is folded or
+             unfolded (SubPageActivity), so size changes do not recreate them. -->
+        <activity
+            android:name=".ui.shell.ManageTabsActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.SettingsActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false" />
+
+        <!-- A song as the ringtone, the notification sound or the alarm, from its More options. -->
+        <activity
+            android:name=".ui.library.SetAsActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false" />
+
+        <!-- A song's Details, from its More options. -->
+        <activity
+            android:name=".ui.library.SongDetailsActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false" />
+
+        <!-- The music video over the whole screen, from Now Playing. It turns itself; the picture is not interrupted by turning or folding. -->
+        <activity
+            android:name=".ui.player.now.video.FullVideoActivity"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.OneMusic.FullVideo" />
+
+        <!-- The camera, for the QR code of a session to join. Turning or folding does not stop it. -->
+        <activity
+            android:name=".ui.settings.ScanInviteActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:theme="@style/Theme.OneMusic.FullVideo" />
+
+        <!-- Edit song info, from a song's More options. -->
+        <activity
+            android:name=".ui.library.edit.EditSongActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Playback: the media session behind the notification, the lock screen, the Now Bar, headsets, cars and the system's
+             media controls. Which controllers may connect is decided when they connect (SessionCallback). -->
+        <service
+            android:name="com.fahadali.onemusic.engine.playback.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="androidx.media3.session.MediaSessionService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Downloads: the service that runs them in the foreground after a tap, with their notification, and the job that carries
+             them on in the background (after a kill, a reboot, the service's time limit, or a wait for the network). -->
+        <service
+            android:name="com.fahadali.onemusic.downloads.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <service
+            android:name="com.fahadali.onemusic.downloads.DownloadJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Draws the widgets again on a new wallpaper: One UI tells its own widgets of it with this. -->
+        <receiver
+            android:name=".widget.WallpaperReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.sec.android.intent.action.WALLPAPER_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <!-- The Download on Smart downloads' ask about a downloaded playlist's many new songs (the app's own notification only). -->
+        <receiver
+            android:name="com.fahadali.onemusic.downloads.SmartDownloadsReceiver"
+            android:exported="false" />
+
+        <!-- More time and Turn off on the sleep timer's notification (the app's own notification only). -->
+        <receiver
+            android:name=".sleep.SleepTimerReceiver"
+            android:exported="false" />
+
+        <!-- Headset and Bluetooth play buttons with nothing playing: they start the service, which resumes the last queue. -->
+        <receiver
+            android:name=".open.PlayButtonReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The home-screen music widget: one widget in every size (res/xml/widget_music), drawn by the playback service as it plays.
+             Not exported: the system delivers the widget broadcasts to it anyway. -->
+        <receiver
+            android:name=".widget.WideMusicWidget"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_music" />
+        </receiver>
+
+        <!-- The playlist widget: covers that play at a tap (res/xml/widget_playlists), drawn by the app as playlists and pins change. -->
+        <receiver
+            android:name=".widget.PlaylistWidget"
+            android:exported="false"
+            android:label="@string/playlists_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_playlists" />
+        </receiver>
+
+        <!-- The listening widget: Your listening at a glance (res/xml/widget_listening), drawn by the app as music is heard. -->
+        <receiver
+            android:name=".widget.ListeningWidget"
+            android:exported="false"
+            android:label="@string/listening_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_listening" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.PlaylistPlayReceiver"
+            android:exported="false" />
+
+        <!-- The widgets' buttons, reached only through the app's own PendingIntents. -->
+        <receiver
+            android:name=".widget.WidgetActionReceiver"
+            android:exported="false" />
+
+        <!-- What Android's installer says about a new version of the app (UpdateInstall). -->
+        <receiver
+            android:name=".update.UpdateReceiver"
+            android:exported="false" />
+
+        <!-- The app was replaced by a newer version of itself. -->
+        <receiver
+            android:name=".update.UpdatedReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- The look for new releases of followed artists (ReleaseAlerts), started by the system's scheduler alone. -->
+        <service
+            android:name=".releases.ReleaseJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- The Quick Settings button: play or pause. Bound by the system alone. -->
+        <service
+            android:name=".widget.MusicTile"
+            android:exported="true"
+            android:icon="@drawable/ic_playlist_outline"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <!-- The app says when to draw it again (MusicTile.update). -->
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+        <!-- A widget's settings, opened by the launcher when it is added and from its long-press Settings. Its own task, out of
+             Recents, so it never brings the app's screens along. -->
+        <activity
+            android:name=".widget.WidgetSettingsActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity="">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <!-- Per-app language below Android 13: AppCompat stores the chosen language itself (Android 13 and later keep it in the
+             system). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+        <!-- Lyrics cards and videos handed to other apps (cacheDir/share; the newest of each only). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.share"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
+    </application>
+
+</manifest>

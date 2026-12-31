@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Replaces the font resource of this name that oneui-design brings for its splash layout (never shown by OneMusic): the library's
+     file is all rights reserved and may not be redistributed. An app resource of the same type and name wins over a library's, so
+     the APK holds this family instead, set in an open font (Roboto Bold, Latin; built by tools/fonts/build_fonts.py). -->
+<font-family xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <font
+        android:font="@font/roboto_bold_latin"
+        android:fontStyle="normal"
+        android:fontWeight="700"
+        app:font="@font/roboto_bold_latin"
+        app:fontStyle="normal"
+        app:fontWeight="700" />
+</font-family>

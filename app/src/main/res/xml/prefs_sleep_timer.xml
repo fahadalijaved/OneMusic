@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Sleep timer. SleepTimerFragment binds the rows to the timer: one card of choices, each with a radio button, and under it five
+     minutes more (while a time runs) and Fade out. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:key="group_sleep">
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference
+            android:key="sleep_off"
+            android:title="@string/settings_sleep_timer_off" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference
+            android:key="sleep_after_song"
+            android:title="@string/sleep_timer_after_song" />
+        <com.fahadali.onemusic.ui.settings.SongCountPreference
+            android:key="sleep_after_songs" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference
+            android:key="sleep_after_queue"
+            android:title="@string/sleep_timer_after_queue" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference android:key="sleep_15" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference android:key="sleep_30" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference android:key="sleep_45" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference
+            android:key="sleep_60"
+            android:title="@string/sleep_timer_hour" />
+        <com.fahadali.onemusic.ui.settings.RadioRowPreference
+            android:key="sleep_custom"
+            android:title="@string/sleep_timer_custom" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="group_sleep_more">
+        <Preference android:key="sleep_more" />
+        <SwitchPreferenceCompat
+            android:key="sleep_fade_out"
+            android:summary="@string/sleep_timer_fade_out_summary"
+            android:title="@string/sleep_timer_fade_out" />
+    </PreferenceCategory>
+</PreferenceScreen>

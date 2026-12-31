@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The playback notification's channel, as Settings > Notifications lists it. -->
+    <string name="playback_channel_name">Now playing</string>
+
+    <!-- Buttons on the playback notification, the lock screen and the Now Bar, as TalkBack reads them. -->
+    <string name="playback_shuffle_on">Shuffle on</string>
+    <string name="playback_shuffle_off">Shuffle off</string>
+    <string name="playback_repeat_off">Repeat off</string>
+    <string name="playback_repeat_all">Repeat all</string>
+    <string name="playback_repeat_one">Repeat this song</string>
+    <string name="playback_favourite_add">Add to favourites</string>
+    <string name="playback_favourite_remove">Remove from favourites</string>
+
+    <!-- What the queue page's snackbar says after a removal it can undo. -->
+    <plurals name="playback_queue_removed_count">
+        <item quantity="one">%1$d song removed</item>
+        <item quantity="other">%1$d songs removed</item>
+    </plurals>
+    <string name="playback_queue_removed_song">%1$s removed</string>
+    <string name="playback_queue_cleared">Queue cleared</string>
+
+    <!-- The title of the item a car or the system's media controls show for the songs last played. -->
+    <string name="playback_recent">Recently played</string>
+
+    <!-- A song whose file names no artist, in lists, the player and the system's media controls. -->
+    <string name="library_unknown_artist">Unknown artist</string>
+</resources>

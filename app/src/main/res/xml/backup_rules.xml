@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and earlier: the same rules as data_extraction_rules.xml for Auto Backup. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="onemusic_device.xml" />
+    <exclude domain="root" path="app_webview/" />
+    <exclude domain="file" path="downloads/" />
+    <exclude domain="file" path="lyrics/retag.json" />
+    <exclude domain="file" path="song-edit/" />
+    <exclude domain="sharedpref" path="onemusic_widgets.xml" />
+</full-backup-content>

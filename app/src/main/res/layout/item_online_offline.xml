@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Offline, in the chips' place: "Offline · Your downloads" as one outlined capsule that opens the downloads. The page sets the
+     row's start padding to the shelves' start. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingTop="@dimen/space_xs">
+
+    <LinearLayout
+        android:id="@+id/offline_capsule"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_min"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_m"
+        android:paddingEnd="@dimen/space_s">
+
+        <ImageView
+            android:layout_width="@dimen/online_chip_icon"
+            android:layout_height="@dimen/online_chip_icon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_wifi_no_connection"
+            app:tint="?android:attr/textColorSecondary" />
+
+        <TextView
+            android:id="@+id/offline_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_s"
+            android:maxLines="1"
+            android:text="@string/ytm_offline_row"
+            android:textAppearance="@style/TextAppearance.OneMusic.PageChip" />
+
+        <ImageView
+            android:layout_width="@dimen/online_chip_icon"
+            android:layout_height="@dimen/online_chip_icon"
+            android:layout_marginStart="@dimen/space_xs"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_arrow_right"
+            app:tint="?android:attr/textColorSecondary" />
+    </LinearLayout>
+</FrameLayout>

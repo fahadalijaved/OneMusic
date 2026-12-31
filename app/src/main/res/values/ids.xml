@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- View tag: the memory-cache key of the cover an ImageView shows (Artwork.load keeps it on screen until the next one loads). -->
+    <item name="art_cache_key" type="id" />
+    <!-- Whether a list dissolves the longer way at its foot, under a floating bar (ListEnds.kt). -->
+    <item name="dissolves_under_bar" type="id" />
+    <!-- The floating bar is away because a list is scrolled far (BarOnScroll.kt). -->
+    <item name="bar_on_scroll" type="id" />
+    <!-- The items of a library row's More options menu and of a list's sort menu. -->
+    <item name="menu_play" type="id" />
+    <item name="menu_play_next" type="id" />
+    <item name="menu_add_to_queue" type="id" />
+    <item name="menu_go_to_album" type="id" />
+    <item name="menu_go_to_artist" type="id" />
+    <item name="menu_share" type="id" />
+    <item name="menu_details" type="id" />
+    <item name="menu_hide_folder" type="id" />
+    <item name="menu_sort_reverse" type="id" />
+    <item name="menu_favourite" type="id" />
+    <item name="menu_add_to_playlist" type="id" />
+    <item name="menu_delete" type="id" />
+    <item name="menu_download" type="id" />
+    <item name="menu_downloads" type="id" />
+    <item name="menu_pause_all" type="id" />
+    <item name="menu_resume_all" type="id" />
+    <item name="menu_retry_failed" type="id" />
+    <item name="menu_download_settings" type="id" />
+    <item name="menu_shuffle" type="id" />
+    <item name="menu_pause" type="id" />
+    <item name="menu_resume" type="id" />
+    <item name="menu_retry" type="id" />
+    <item name="menu_view_downloads" type="id" />
+    <item name="edit_download" type="id" />
+    <item name="menu_remove_from_playlist" type="id" />
+    <item name="menu_remove_from_queue" type="id" />
+    <item name="menu_select" type="id" />
+    <item name="menu_rename" type="id" />
+    <item name="menu_reorder" type="id" />
+    <item name="menu_done" type="id" />
+    <item name="menu_sort" type="id" />
+    <item name="menu_edit" type="id" />
+    <item name="menu_delete_playlist" type="id" />
+    <item name="menu_remove_missing" type="id" />
+    <item name="menu_phone_only" type="id" />
+    <item name="menu_youtube_only" type="id" />
+    <item name="menu_filter" type="id" />
+    <item name="menu_start_radio" type="id" />
+    <item name="menu_add_to_home" type="id" />
+    <item name="menu_pin" type="id" />
+    <item name="search_circle" type="id" />
+    <!-- View tag: what stands at the top of a page while it selects (SelectionTop). -->
+    <item name="selection_top" type="id" />
+    <!-- The second list of an artist's page. -->
+    <item name="artist_albums" type="id" />
+    <item name="menu_set_as" type="id" />
+    <item name="menu_edit_song" type="id" />
+    <item name="menu_app_info" type="id" />
+    <!-- A page's two answers (AnswerPill). -->
+    <item name="answer_no" type="id" />
+    <item name="answer_yes" type="id" />
+
+    <!-- Edit song info: each field's own id, so what is typed is kept under it. -->
+    <item name="edit_title" type="id" />
+    <item name="edit_artist" type="id" />
+    <item name="edit_album" type="id" />
+    <item name="edit_album_artist" type="id" />
+    <item name="edit_genre" type="id" />
+    <item name="edit_year" type="id" />
+    <item name="edit_track" type="id" />
+    <item name="menu_rules" type="id" />
+</resources>

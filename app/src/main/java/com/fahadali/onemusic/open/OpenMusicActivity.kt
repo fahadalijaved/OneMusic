@@ -1,0 +1,94 @@
+package com.fahadali.onemusic.open
+
+import android.app.Activity
+import android.app.SearchManager
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import android.widget.Toast
+import com.fahadali.onemusic.AppGraph
+import com.fahadali.onemusic.R
+import com.fahadali.onemusic.engine.party.PartyInvite
+import com.fahadali.onemusic.engine.playback.SpokenRequest
+import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.ui.settings.ListenTogetherFragment
+import com.fahadali.onemusic.ui.settings.SettingsActivity
+import com.fahadali.onemusic.ui.shell.MainActivity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+/**
+ * The way in for other apps: an audio file to open, an assistant's "play …", and the Play shortcut. It shows nothing itself: it hands
+ * the request to [MusicRequests] and opens the main screen, where Now Playing rises as soon as the song is there. A playlist file is
+ * imported instead, and an invitation to listen together goes to that page, which asks before it joins.
+ */
+class OpenMusicActivity : Activity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) take(intent)
+        finish()
+    }
+
+    private fun take(intent: Intent) {
+        val app = applicationContext
+        val graph = app.graph
+        val requests = graph.musicRequests
+        when (intent.action) {
+            Intent.ACTION_VIEW -> {
+                val uri = intent.data ?: return
+                if (uri.scheme.equals(PartyInvite.APP_SCHEME, ignoreCase = true)) {
+                    startActivity(
+                        SettingsActivity.intent(this, SettingsActivity.Page.LISTEN_TOGETHER)
+                            .putExtra(ListenTogetherFragment.EXTRA_INVITE, uri.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                    return
+                }
+                // Before anything waits: the right to read the file goes when this screen does.
+                requests.keepAccess(uri)
+                if (isPlaylist(intent.type ?: contentResolver.getType(uri), uri)) {
+                    // Storage and data says how the import went.
+                    graph.storageWork.importPlaylists(listOf(uri))
+                    startActivity(SettingsActivity.intent(this, SettingsActivity.Page.STORAGE).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    return
+                }
+                play(graph, { requests.play(uri) }) { app.getString(R.string.open_file_failed) }
+            }
+            MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH -> {
+                val request = SpokenRequest.of(intent)
+                play(graph, { requests.play(request) }) {
+                    val words = intent.getStringExtra(SearchManager.QUERY)?.takeIf { it.isNotBlank() } ?: request.searchText
+                    app.getString(R.string.open_nothing_found, words)
+                }
+            }
+            ACTION_PLAY -> play(graph, { requests.playOn(); true }) { "" }
+            else -> return
+        }
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+        )
+    }
+
+    /** Runs [start] in the app's scope (this screen is gone by then); Now Playing opens once it plays, else [failure] is said. */
+    private fun play(graph: AppGraph, start: suspend () -> Boolean, failure: () -> String) {
+        val app = applicationContext
+        graph.appScope.launch(Dispatchers.Main) {
+            if (start()) graph.askForPlayer() else Toast.makeText(app, failure(), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    companion object {
+        /** The app icon's Play shortcut. */
+        const val ACTION_PLAY = "com.fahadali.onemusic.action.PLAY"
+
+        /** Playlists are audio to Android ("audio/x-mpegurl"), but they are imported, not played. */
+        internal fun isPlaylist(type: String?, uri: Uri): Boolean =
+            type?.contains("mpegurl", ignoreCase = true) == true ||
+                uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase() in setOf("m3u", "m3u8", "smpl")
+
+        fun play(context: Context): Intent = Intent(context, OpenMusicActivity::class.java).setAction(ACTION_PLAY)
+    }
+}

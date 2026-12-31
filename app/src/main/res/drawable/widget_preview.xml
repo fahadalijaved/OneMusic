@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget picker's picture on launchers older than Android 12 (newer ones draw the widget's own layout): the glass with a cover
+     box and a play button. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/widget_surface" />
+            <corners android:radius="@dimen/widget_radius" />
+        </shape>
+    </item>
+    <item android:width="64dp" android:height="64dp" android:left="16dp" android:top="16dp">
+        <shape>
+            <solid android:color="#33808080" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item android:width="44dp" android:height="44dp" android:gravity="bottom|center_horizontal" android:bottom="12dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/widget_text" />
+        </shape>
+    </item>
+</layer-list>

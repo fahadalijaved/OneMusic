@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The update's page (UpdateFragment). With nothing newer known: the app's name and version over a soft light, a line under it, and the
+     button that looks. Else the newer version: its name over the same light, what is new in it, and at the foot how far it is and what
+     can be done. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <!-- A little over the middle. -->
+        <LinearLayout
+            android:id="@+id/update_quiet"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="0.9" />
+
+            <!-- Of a set height: the line finds the name's place only then. -->
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/update_glow_height">
+
+                <com.fahadali.onemusic.ui.common.GlowView
+                    android:id="@+id/update_glow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_centerHorizontal="true" />
+
+                <TextView
+                    android:id="@+id/update_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_centerInParent="true"
+                    android:layout_marginHorizontal="@dimen/space_xxl"
+                    android:accessibilityHeading="true"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.OneMusic.AboutName"
+                    android:textSize="40sp"
+                    app:autoSizeMaxTextSize="40sp"
+                    app:autoSizeMinTextSize="20sp"
+                    app:autoSizeTextType="uniform" />
+
+                <TextView
+                    android:id="@+id/update_line_quiet"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@id/update_name"
+                    android:layout_marginHorizontal="@dimen/space_xxl"
+                    android:accessibilityLiveRegion="polite"
+                    android:gravity="center_horizontal"
+                    android:textAppearance="@style/TextAppearance.OneMusic.FeatureText"
+                    android:textColor="@color/update_points"
+                    android:textDirection="locale"
+                    android:textSize="16sp" />
+            </RelativeLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/update_details"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <!-- The picture, where the window lies on its side. Upright it is behind the bar, over all of the width (PictureGround). -->
+            <View
+                android:id="@+id/update_panel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_xl"
+                android:layout_weight="3"
+                android:visibility="gone" />
+
+            <androidx.core.widget.NestedScrollView
+                android:id="@+id/update_scroll"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="7"
+                android:fadingEdgeLength="@dimen/space_xl"
+                android:requiresFadingEdge="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="@dimen/space_xl"
+                    android:paddingBottom="@dimen/space_xl">
+
+                    <Space
+                        android:id="@+id/update_picture_room"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp" />
+
+                    <TextView
+                        android:id="@+id/update_new_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="40dp"
+                        android:accessibilityHeading="true"
+                        android:gravity="center_vertical"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.OneMusic.AboutName"
+                        android:textSize="30sp"
+                        app:autoSizeMaxTextSize="30sp"
+                        app:autoSizeMinTextSize="18sp"
+                        app:autoSizeTextType="uniform" />
+
+                    <TextView
+                        android:id="@+id/update_heading"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_s"
+                        android:accessibilityHeading="true"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.OneMusic.FeatureTitle"
+                        android:textDirection="locale"
+                        android:textSize="20sp" />
+
+                    <TextView
+                        android:id="@+id/update_notes"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_xl"
+                        android:lineSpacingExtra="@dimen/space_xs"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+                        android:textColor="@color/update_words"
+                        android:textDirection="locale"
+                        android:textSize="13sp" />
+
+                    <View
+                        android:id="@+id/update_rule"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="@dimen/space_xl"
+                        android:background="@color/update_rule" />
+
+                    <TextView
+                        android:id="@+id/update_information"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="28dp"
+                        android:accessibilityHeading="true"
+                        android:text="@string/update_information"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.OneMusic.FeatureTitle"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/update_facts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_m"
+                        android:lineSpacingExtra="@dimen/space_xs"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+                        android:textColor="@color/update_points"
+                        android:textDirection="locale"
+                        android:textSize="13sp" />
+                </LinearLayout>
+            </androidx.core.widget.NestedScrollView>
+        </LinearLayout>
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/update_foot"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_xl">
+
+        <LinearLayout
+            android:id="@+id/update_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:orientation="vertical">
+
+            <androidx.appcompat.widget.SeslProgressBar
+                android:id="@+id/update_bar"
+                style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/update_line"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="@style/TextAppearance.OneMusic.FeatureText"
+                    android:textColor="@color/update_amount" />
+
+                <TextView
+                    android:id="@+id/update_amount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_l"
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="@style/TextAppearance.OneMusic.FeatureText"
+                    android:textColor="@color/update_amount"
+                    android:textDirection="locale" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/update_buttons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:divider="@drawable/update_button_gap"
+            android:orientation="horizontal"
+            android:showDividers="middle">
+
+            <Button
+                android:id="@+id/update_no"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="52dp"
+                android:text="@string/update_later"
+                android:textSize="17sp"
+                android:theme="@style/OneUI.ContainedButtonTheme" />
+
+            <FrameLayout
+                android:id="@+id/update_yes_place"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1">
+
+                <Button
+                    android:id="@+id/update_yes"
+                    style="@style/OneUI.ContainedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="52dp"
+                    android:text="@string/update_check"
+                    android:textSize="17sp"
+                    android:theme="@style/OneUI.ContainedPrimaryColorButtonTheme" />
+
+                <com.fahadali.onemusic.ui.common.BusySpinner
+                    android:id="@+id/update_yes_busy"
+                    style="?android:attr/progressBarStyle"
+                    android:layout_width="@dimen/button_spinner"
+                    android:layout_height="@dimen/button_spinner"
+                    android:layout_gravity="center"
+                    android:elevation="8dp"
+                    android:indeterminate="true"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

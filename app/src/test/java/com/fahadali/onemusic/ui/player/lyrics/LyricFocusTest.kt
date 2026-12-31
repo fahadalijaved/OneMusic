@@ -1,0 +1,61 @@
+package com.fahadali.onemusic.ui.player.lyrics
+
+import com.fahadali.onemusic.engine.lyrics.LyricLine
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+/** Which lines are being sung: every unfinished vocal stays active, and the uppermost holds the list's anchor until its end. */
+class LyricFocusTest {
+    private val overlap = listOf(
+        LyricLine(1_000, "upper", sungUntilMs = 4_000),
+        LyricLine(2_000, "middle", sungUntilMs = 5_000),
+        LyricLine(3_000, "lower", sungUntilMs = 6_000),
+    )
+
+    @Test fun upperLineKeepsAnchorAcrossThreeOverlappingVocals() {
+        assertEquals(listOf(0, 1, 2), activeLyricRows(overlap, 3_500))
+    }
+
+    @Test fun anchorAdvancesExactlyWhenUpperVocalEnds() {
+        assertEquals(listOf(1, 2), activeLyricRows(overlap, 4_000))
+        assertEquals(listOf(2), activeLyricRows(overlap, 5_000))
+    }
+
+    @Test fun finishedMiddleRowDoesNotCutOffLongUpperVocal() {
+        val lines = overlap.toMutableList()
+        lines[1] = lines[1].copy(sungUntilMs = 2_900)
+        assertEquals(listOf(0, 2), activeLyricRows(lines, 3_500))
+    }
+
+    @Test fun backgroundVocalKeepsItsParentRowAnchored() {
+        val lines = listOf(
+            LyricLine(1_000, "lead", sungUntilMs = 1_900,
+                background = LyricLine(1_500, "echo", sungUntilMs = 3_000)),
+            LyricLine(2_000, "next", sungUntilMs = 4_000),
+        )
+        assertEquals(listOf(0, 1), activeLyricRows(lines, 2_500))
+        assertEquals(listOf(1), activeLyricRows(lines, 3_000))
+    }
+
+    @Test fun plainLrcAdvancesWithoutInventingAnOverlap() {
+        val lines = overlap.map { it.copy(sungUntilMs = null) }
+        assertEquals(listOf(1), activeLyricRows(lines, 2_500))
+    }
+
+    @Test fun backwardSeekRecomputesTheAnchor() {
+        assertEquals(listOf(2), activeLyricRows(overlap, 5_500))
+        assertEquals(listOf(0), activeLyricRows(overlap, 1_500))
+        assertEquals(emptyList<Int>(), activeLyricRows(overlap, 500))
+    }
+
+    /** The frame loop's own answers agree with the list's, without making one. */
+    @Test fun theFrameLoopsAnswersMatch() {
+        val focus = LyricFocus(overlap)
+        for (at in listOf(500L, 1_500L, 3_500L, 4_000L, 5_500L, 9_000L)) {
+            val rows = activeLyricRows(overlap, at)
+            assertEquals(rows.firstOrNull() ?: -1, focus.firstActive(at))
+            val latest = focus.latestAt(at)
+            assertEquals(rows, overlap.indices.filter { focus.isActive(it, at, latest) })
+        }
+    }
+}

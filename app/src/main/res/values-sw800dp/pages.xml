@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A large unfolded screen, upright. -->
+    <item name="page_art_part" type="dimen" format="float">0.4</item>
+</resources>

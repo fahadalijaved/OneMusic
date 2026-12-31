@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening: how long, against the time before, in two sentences. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="@dimen/space_l"
+    android:paddingBottom="@dimen/space_s">
+
+    <com.fahadali.onemusic.ui.listening.BriefText
+        android:id="@+id/listening_total"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.Strong"
+        android:textColor="@color/brief_text"
+        android:textSize="34sp" />
+
+    <com.fahadali.onemusic.ui.listening.BriefText
+        android:id="@+id/listening_compared"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+        android:textColor="@color/brief_text"
+        android:textSize="18sp" />
+</LinearLayout>

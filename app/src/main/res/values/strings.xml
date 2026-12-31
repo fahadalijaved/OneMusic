@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Copy is written in British English (favourite, colour, licence). -->
+    <string name="app_name" translatable="false">OneMusic</string>
+
+    <!-- Main screen tabs. "YouTube Music" is a service's name: never translated. -->
+    <string name="tab_youtube_music" translatable="false">YouTube Music</string>
+    <string name="tab_favorites">Favourites</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="tab_tracks">Tracks</string>
+    <string name="tab_albums">Albums</string>
+    <string name="tab_artists">Artists</string>
+    <string name="tab_folders">Folders</string>
+    <string name="tab_genres">Genres</string>
+    <string name="tab_composers">Composers</string>
+
+    <!-- What each tab shows while it has nothing yet: a title, then one line. -->
+    <string name="empty_youtube_music_title">Not connected yet</string>
+    <string name="empty_youtube_music_text">Sign in to see your playlists, mixes and likes here.</string>
+    <string name="empty_favorites_title">No favourites yet</string>
+    <string name="empty_favorites_text">Tap the heart in the player, or choose Add to favourites from a song\'s menu.</string>
+    <string name="empty_playlists_title">No playlists yet</string>
+    <string name="empty_playlists_text">No playlists yet. Tap + to make one.</string>
+    <string name="empty_playlists_line">Tap + to make one.</string>
+    <string name="empty_tracks_title">No music on this phone yet</string>
+    <string name="empty_tracks_text">Copy songs to this phone\'s Music folder and they show here.</string>
+    <string name="empty_albums_title">No albums yet</string>
+    <string name="empty_albums_text">Songs show here once their files name an album.</string>
+    <string name="empty_artists_title">No artists yet</string>
+    <string name="empty_folders_title">No folders with music</string>
+    <string name="empty_genres_title">No genres</string>
+    <string name="empty_genres_text">Songs show here once their files name a genre.</string>
+    <string name="empty_composers_title">No composers</string>
+    <string name="empty_composers_text">Songs show here once their files name a composer.</string>
+
+    <!-- Tracks, Albums, Artists and Folders while OneMusic may not read the phone's music. The second text is for when Android no
+         longer shows its prompt; %1$s is the permission's name as Android's permission page shows it. -->
+    <string name="music_access_title">Allow access to music</string>
+    <string name="music_access_text">OneMusic needs access to the music and audio files on this phone to show your songs here.</string>
+    <string name="music_access_blocked_text">To show your songs here, open Settings and turn on %1$s under Permissions.</string>
+
+    <!-- Buttons that ask Android for a permission, or open OneMusic's page in Android's settings. -->
+    <string name="action_allow">Allow</string>
+    <string name="action_open_settings">Open settings</string>
+    <!-- TalkBack: a permission row's button, for example "Allow, Notifications". -->
+    <string name="permission_action_description">%1$s, %2$s</string>
+
+    <!-- First run. Page 1: welcome. -->
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_welcome_pane">Welcome to OneMusic</string>
+    <string name="onboarding_feature_stream_title">Stream YouTube Music</string>
+    <string name="onboarding_feature_stream_text">Your playlists, mixes and likes. Songs you play stay ready offline, and downloads keep them for good.</string>
+    <string name="onboarding_feature_files_title">Play your own music</string>
+    <string name="onboarding_feature_files_text">The songs on this phone, sorted by album, artist and folder.</string>
+    <string name="onboarding_feature_design_title">Made for One UI</string>
+    <string name="onboarding_feature_design_text">Takes its colours from your phone, in light and dark mode, on any screen size.</string>
+    <!-- The notice above Continue, then the link that opens the app's licence. -->
+    <string name="onboarding_notice">OneMusic is free and open-source software.</string>
+    <string name="onboarding_notice_link">Read the licence</string>
+
+    <!-- First run. Page 2: permissions. Names as Android's permission page shows them (Android 13 and later; before that). -->
+    <string name="permissions_title">App permissions</string>
+    <string name="permissions_optional">Optional</string>
+    <string name="permission_music">Music and audio</string>
+    <string name="permission_music_legacy">Files and media</string>
+    <string name="permission_music_use">Find and play the songs saved on this phone. YouTube Music plays without it.</string>
+    <string name="permission_notifications">Notifications</string>
+    <string name="permission_notifications_use">Download progress and other notices. Playing music doesn\'t need this.</string>
+    <string name="permission_allowed">Allowed</string>
+    <!-- Under them: the first sentence only while the music permission is not allowed yet (%1$s: its name). -->
+    <string name="permissions_caption_ask">OneMusic asks for %1$s when you tap Continue.</string>
+    <string name="permissions_caption_change">You can change these at any time in your phone\'s Settings, under Apps.</string>
+
+    <!-- Toolbar actions of the main screen. -->
+    <string name="action_search">Search</string>
+    <string name="action_manage_tabs">Manage tabs</string>
+    <string name="action_settings">Settings</string>
+
+    <!-- Tracks: the count under the large title, a row's second line (artist, then length: "Artist · 3:45"), and what a tap that
+         could not start playback says. -->
+    <plurals name="episodes_count">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <plurals name="tracks_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="track_row_subtitle">%1$s · %2$s</string>
+    <string name="play_failed">Couldn\'t start playing. Try again.</string>
+    <!-- A toast when playback passes over a track it cannot play. %1$s is the song's title. -->
+    <string name="unplayable_other">Skipped “%1$s”: it can\'t be played</string>
+    <string name="unplayable_live">Skipped “%1$s”: live streams can\'t be played yet</string>
+    <string name="unplayable_sign_in">Skipped “%1$s”: it\'s age-restricted. Sign in to YouTube Music to play it.</string>
+    <string name="unplayable_no_stream">Skipped “%1$s”: YouTube Music didn\'t send its audio. Try it again in a minute.</string>
+    <!-- The connection is the matter here, not the song. -->
+    <string name="unplayable_not_trusted">YouTube wants proof that you\'re not a bot. Sign in to YouTube Music, or turn off your VPN.</string>
+    <string name="unplayable_this_song">this song</string>
+    <string name="queue_added">Added to queue</string>
+    <!-- A snackbar's action after a song was queued: opens the queue. -->
+    <string name="queue_view">Queue</string>
+    <!-- Recently played's headings. -->
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <string name="queue_moved_up">Moved up in the queue</string>
+
+    <!-- Mini player. The idle line is shown while nothing has been played. The error line replaces the artist when a song can't be
+         played. TalkBack reads the bar as "Now playing: Title by Artist". -->
+    <string name="mini_player_idle">Not playing</string>
+    <string name="mini_player_previous">Previous</string>
+    <string name="mini_player_play">Play</string>
+    <string name="mini_player_pause">Pause</string>
+    <string name="mini_player_next">Next</string>
+    <string name="mini_player_queue">Queue</string>
+    <string name="mini_player_error">Can\'t play this song</string>
+    <string name="mini_player_now_playing">Now playing: %1$s by %2$s</string>
+    <string name="mini_player_loading">Loading</string>
+
+    <!-- Manage tabs -->
+    <string name="manage_tabs_caption">Drag a tab to move it. Tabs you turn off are hidden from the main screen.</string>
+    <string name="manage_tabs_last_one">At least one tab has to stay on.</string>
+    <string name="manage_tabs_drag">Drag to move %1$s</string>
+    <string name="manage_tabs_move_up">Move up</string>
+    <string name="manage_tabs_move_down">Move down</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+
+    <string name="settings_group_playback">Playback</string>
+    <string name="settings_sleep_timer">Sleep timer</string>
+    <string name="settings_play_speed">Play speed</string>
+    <!-- Play speed on the slider, for example "1.5x". -->
+    <string name="settings_play_speed_value">%1$.1fx</string>
+    <string name="settings_crossfade">Crossfade between tracks</string>
+    <string name="settings_crossfade_off">Off</string>
+    <plurals name="settings_crossfade_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <string name="settings_skip_silence">Skip silence between tracks</string>
+    <string name="settings_bluetooth_start">Bluetooth can start the music</string>
+    <string name="settings_bluetooth_start_summary">When off, a car or headset can\'t start music as it connects, or with its play button while OneMusic is closed.</string>
+    <string name="settings_lock_screen">Control music from lock screen</string>
+    <string name="settings_bar_matches_song">Mini player matches the song</string>
+    <string name="settings_bar_matches_song_summary">It takes the colour of the song\'s cover.</string>
+    <string name="settings_search_at_bottom">Search button at the bottom</string>
+    <string name="settings_search_at_bottom_summary">Next to the mini player on the main page, where the queue button is on a narrow screen.</string>
+    <string name="settings_moving_background">Moving background</string>
+    <string name="settings_moving_background_summary">Soft colours from the cover drift slowly behind Now Playing.</string>
+
+    <string name="settings_group_playlists">Queue and playlists</string>
+    <string name="settings_queue">Queue settings</string>
+    <string name="settings_no_duplicates">Don\'t allow duplicate songs</string>
+    <string name="settings_manage_playlists">Manage playlists</string>
+
+    <string name="settings_group_audio">Audio</string>
+    <string name="settings_group_player">Player</string>
+    <string name="settings_group_kept">Downloads and storage</string>
+    <string name="settings_group_look">Display</string>
+    <string name="settings_group_general">General</string>
+    <string name="settings_dark_mode">Dark mode</string>
+    <string name="settings_dark_mode_on">On</string>
+    <string name="settings_dark_mode_off">Off</string>
+    <string name="settings_dark_mode_system">Same as phone</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_same_as_phone">Same as phone</string>
+
+    <!-- About -->
+    <string name="settings_about">About OneMusic</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_licence">Licence</string>
+    <string name="about_licence_name">GNU General Public License v3.0</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_open_source">Open-source licences</string>
+    <!-- The bar's button: Android's own page about the app. -->
+    <string name="about_app_info">App info</string>
+
+    <!-- Licence names, as their authors write them. -->
+    <string name="licence_apache" translatable="false">Apache License 2.0</string>
+    <string name="licence_mit" translatable="false">MIT License</string>
+    <string name="licence_bsd3" translatable="false">BSD 3-Clause License</string>
+    <string name="licence_mpl2" translatable="false">Mozilla Public License 2.0</string>
+    <string name="licence_isc" translatable="false">ISC License</string>
+    <string name="licence_unlicense" translatable="false">The Unlicense</string>
+    <string name="licence_lgpl21" translatable="false">GNU Lesser General Public License v2.1</string>
+    <string name="licence_bsl1" translatable="false">Boost Software License 1.0</string>
+    <string name="licence_gpl3" translatable="false">GNU General Public License v3.0</string>
+    <!-- Now Playing. "Playing from" leads to where the queue came from (a tab, an album), whose name stands after it, in its menu. -->
+    <string name="now_playing_pane">Now playing</string>
+    <string name="now_playing_close">Close player</string>
+    <string name="now_playing_more">More options</string>
+    <!-- The main screen's More options (the three dots beside Search). -->
+    <string name="action_more">More options</string>
+    <string name="now_playing_from">Playing from</string>
+    <!-- Two items of that menu that open a second one: the pages the song leads to, and what can be done with its lyrics. -->
+    <string name="now_playing_menu_go">Go to…</string>
+    <string name="now_playing_menu_lyrics">Lyrics…</string>
+    <!-- The Song / Video switch at the top of Now Playing, for a track with a music video. -->
+    <string name="now_playing_song">Song</string>
+    <string name="now_playing_video">Video</string>
+    <!-- The music video over the whole screen: its button on the picture, the way back, and the word after two taps at a side. -->
+    <string name="video_full_screen">Full screen</string>
+    <string name="video_full_screen_leave">Leave full screen</string>
+    <string name="video_float">Floating window</string>
+    <string name="video_float_refused">Allow picture-in-picture for OneMusic in Android\'s settings first</string>
+    <string name="video_back_ten">\u221210 s</string>
+    <string name="video_on_ten">+10 s</string>
+    <string name="now_playing_song_video">Song or video</string>
+    <!-- The button in Now Playing's bar that opens the sound settings. -->
+    <string name="now_playing_sound">Sound quality and effects</string>
+    <!-- As wide a time as the one over the finger on the seek bar can be; never seen. -->
+    <string name="now_playing_scrub_time_shape" translatable="false">0:00:00</string>
+    <!-- The status line under the seek bar while the music video's picture is on its way (the song plays on). -->
+    <string name="now_playing_video_loading">Loading video…</string>
+    <string name="now_playing_video_failed">Couldn\'t play the video. Playing the song.</string>
+    <string name="now_playing_shuffle">Shuffle</string>
+    <string name="now_playing_shuffle_on">On</string>
+    <string name="now_playing_shuffle_off">Off</string>
+    <string name="now_playing_repeat">Repeat</string>
+    <string name="now_playing_repeat_off">Off</string>
+    <string name="now_playing_repeat_all">All songs</string>
+    <string name="now_playing_repeat_one">This song</string>
+    <string name="now_playing_seek">Song position</string>
+    <!-- What a tap on the small cover over the lyrics or the queue does, as TalkBack says it. -->
+    <string name="now_playing_show_cover">Show the cover</string>
+    <!-- Now Playing's volume bar: its spoken name, and its level as TalkBack reads it (%1$d: the percentage). -->
+    <string name="now_playing_volume">Volume</string>
+    <string name="now_playing_volume_percent">%1$d%%</string>
+    <!-- The time left in the song, under the seek bar's end: "-2:47". -->
+    <string name="now_playing_remaining">-%1$s</string>
+    <!-- The line between the times: why a song can't play, and what a tap on it does. -->
+    <string name="now_playing_failed">%1$s · Tap to try again</string>
+    <!-- The same line while a sleep timer runs. -->
+    <string name="now_playing_sleep_song">Stops after this song</string>
+    <plurals name="now_playing_sleep_songs">
+        <item quantity="one">Stops after %1$d song</item>
+        <item quantity="other">Stops after %1$d songs</item>
+    </plurals>
+    <string name="now_playing_sleep_queue">Stops when the queue ends</string>
+    <string name="now_playing_sleep_minutes">Stops in %1$d min</string>
+    <string name="now_playing_error">Can\'t play this song</string>
+
+    <!-- Now Playing's menu. The sleep timer item says how long is left while one runs: "Sleep timer (12:04)". -->
+    <string name="menu_sleep_timer">Sleep timer</string>
+    <string name="menu_play_speed">Play speed</string>
+    <!-- What a menu row is set to, at its end. -->
+    <string name="menu_value_after_song">After this song</string>
+    <string name="menu_value_after_queue">End of queue</string>
+    <string name="menu_related">Related</string>
+    <string name="menu_value_on">On</string>
+    <string name="menu_value_off">Off</string>
+
+    <!-- Sleep timer page. The row that is on says what will happen. -->
+    <string name="sleep_timer_stops_in">Music stops in %1$s</string>
+    <!-- Custom while it runs: the length chosen, then the line above: "1 h 30 min. Music stops in 1:12:04". -->
+    <string name="sleep_timer_own_stops">%1$s. %2$s</string>
+    <!-- Sharing a selection with songs on the phone and songs of YouTube Music. -->
+    <plurals name="share_left_out">
+        <item quantity="one">%1$d YouTube Music song isn\'t included</item>
+        <item quantity="other">%1$d YouTube Music songs aren\'t included</item>
+    </plurals>
+    <plurals name="sleep_timer_after_songs">
+        <item quantity="one">After %1$d song</item>
+        <item quantity="other">After %1$d songs</item>
+    </plurals>
+    <string name="sleep_timer_after_queue">When the queue ends</string>
+    <!-- More time on a running timer. -->
+    <string name="sleep_timer_extend_label">Add %1$d minutes</string>
+    <!-- The timer's notification: its time runs down beside the title. -->
+    <string name="sleep_timer_running">The music stops when the time is up.</string>
+    <string name="sleep_timer_turn_off">Turn off</string>
+    <string name="sleep_timer_channel_about">The time left until the music stops</string>
+    <string name="sleep_timer_fewer">Fewer songs</string>
+    <string name="sleep_timer_more">More songs</string>
+    <!-- Two taps on the cover. -->
+    <string name="cover_jump_on">+%1$d s</string>
+    <string name="cover_jump_back">−%1$d s</string>
+    <string name="sort_own">Default order</string>
+    <string name="menu_sort">Sort</string>
+    <string name="page_reorder_done">Done</string>
+    <string name="sleep_timer_after_song">After this song</string>
+    <plurals name="sleep_timer_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="sleep_timer_hour">1 hour</string>
+    <string name="sleep_timer_custom">Custom</string>
+    <!-- A custom length on its slider: "1 h 30 min", "45 min". -->
+    <string name="sleep_timer_hours_minutes">%1$d h %2$d min</string>
+    <string name="sleep_timer_hours">%1$d h</string>
+    <string name="sleep_timer_only_minutes">%1$d min</string>
+    <string name="sleep_timer_fade_out">Fade out</string>
+    <string name="sleep_timer_fade_out_summary">The music gets quieter over the last 30 seconds.</string>
+
+    <!-- Play speed dialog: the speed as "1.5x". -->
+    <string name="play_speed_title">Play speed</string>
+    <string name="play_speed_value">%1$sx</string>
+    <string name="play_speed_reset">Reset</string>
+
+    <!-- The queue page. The subtitle: "12 songs · 43 min left". -->
+    <string name="queue_title">Queue</string>
+    <plurals name="queue_song_count">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="queue_time_left_minutes">%1$d min left</string>
+    <string name="queue_time_left_hours">%1$d h %2$d min left</string>
+    <!-- The line over the queue's songs: the order they play in, and which of how many plays now. -->
+    <string name="queue_order">Order</string>
+    <string name="queue_order_own">In order</string>
+    <string name="queue_order_shuffled">Shuffled</string>
+    <string name="queue_count">%1$d/%2$d</string>
+    <string name="queue_count_say">Song %1$d of %2$d</string>
+    <string name="queue_empty">No songs in the queue</string>
+    <string name="queue_add_songs">Add songs</string>
+    <!-- The queue in Now Playing: its heading, and the word that takes out all that is to come. -->
+    <string name="queue_header_up_next">Up next</string>
+    <string name="queue_clear">Clear</string>
+    <string name="queue_nothing_next">Nothing next. Add songs with Play next or Add to queue.</string>
+    <!-- Swipe labels (drawn on the row as it is swiped) and TalkBack's row actions. -->
+    <string name="queue_swipe_remove">Remove</string>
+    <string name="queue_menu_remove">Remove from queue</string>
+    <!-- In place of Add to queue for a song that is in Next in queue already, and what is said once it has moved. -->
+    <string name="queue_menu_move_to_end">Move to end</string>
+    <string name="queue_moved_to_end">Moved to the end</string>
+    <string name="queue_swipe_play_next">Play next</string>
+    <string name="queue_swipe_add_to_queue">Add to queue</string>
+    <string name="queue_move_up">Move up</string>
+    <string name="queue_move_down">Move down</string>
+    <string name="queue_drag">Drag to move %1$s</string>
+    <string name="queue_now_playing_row">Now playing: %1$s</string>
+    <string name="queue_undo">Undo</string>
+    <string name="queue_menu_shuffle">Shuffle</string>
+    <string name="queue_menu_shuffle_off">Turn off shuffle</string>
+    <string name="queue_menu_history">Show played songs</string>
+    <string name="queue_menu_history_hide">Hide played songs</string>
+    <string name="queue_menu_edit">Edit</string>
+    <string name="queue_menu_clear_added">Clear added songs</string>
+    <string name="queue_menu_clear">Clear queue</string>
+    <string name="queue_clear_title">Clear the queue?</string>
+    <string name="queue_clear_message">Every song after the one playing now is removed. The song playing now keeps playing.</string>
+    <string name="queue_clear_confirm">Clear</string>
+    <string name="queue_cancel">Cancel</string>
+    <!-- Library lists (Tracks, Albums, Artists, Folders and the pages they open). Counts under the large title; a group's second line
+         ("6 albums · 48 songs"); the headings between groups. -->
+    <plurals name="albums_count">
+        <item quantity="one">%d album</item>
+        <item quantity="other">%d albums</item>
+    </plurals>
+    <!-- What a folder holds, in a tree of folders: "3 folders · 12 songs". -->
+    <plurals name="folders_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <string name="library_no_date">Date unknown</string>
+    <string name="library_no_album">No album</string>
+    <string name="library_folders_heading">Folders</string>
+    <string name="library_songs_heading">Songs</string>
+
+    <!-- The line above a list: the sort (its menu: the sorts, then a check to turn the order round), Shuffle and Play. TalkBack reads
+         the sort button as "Sort by Name". "View as" is in the bar's More options. -->
+    <string name="sort_name">Name</string>
+    <string name="sort_artist">Artist</string>
+    <string name="sort_album">Album</string>
+    <string name="sort_date_added">Date added</string>
+    <string name="sort_duration">Length</string>
+    <string name="sort_year">Year</string>
+    <string name="sort_album_count">Number of albums</string>
+    <string name="sort_song_count">Number of songs</string>
+    <string name="sort_path">Location</string>
+    <string name="sort_reverse">Reverse order</string>
+    <string name="sort_by">Sort by %1$s</string>
+    <string name="sort_by_reversed">Sort by %1$s, reverse order</string>
+    <string name="view_as_grid">View as grid</string>
+    <string name="view_as_tree">View as folder tree</string>
+    <string name="view_as_list">View as list</string>
+    <string name="action_play_all">Play all</string>
+    <string name="action_shuffle_all">Shuffle all</string>
+    <plurals name="action_shuffle_count">
+        <item quantity="one">Shuffle %d song</item>
+        <item quantity="other">Shuffle all %d songs</item>
+    </plurals>
+
+    <!-- A row's More options menu. -->
+    <string name="row_more">More options for %1$s</string>
+    <string name="row_description">%1$s, %2$s</string>
+    <string name="menu_play">Play</string>
+    <string name="menu_play_next">Play next</string>
+    <string name="menu_add_to_queue">Add to queue</string>
+    <string name="menu_go_to_album">Go to album</string>
+    <string name="menu_go_to_artist">Go to artist</string>
+    <string name="menu_share">Share</string>
+    <string name="menu_details">Details</string>
+    <string name="menu_hide_folder">Hide folder</string>
+    <plurals name="queue_added_count">
+        <item quantity="one">%d song added to the queue</item>
+        <item quantity="other">%d songs added to the queue</item>
+    </plurals>
+    <string name="queue_already_there">Already in the queue</string>
+
+    <!-- Details of a song. -->
+    <string name="details_title">Details</string>
+    <string name="details_album">Album</string>
+    <string name="details_album_artist">Album artist</string>
+    <string name="details_genre">Genre</string>
+    <string name="details_year">Year</string>
+    <string name="details_track">Track number</string>
+    <string name="details_length">Length</string>
+    <string name="details_format">Format</string>
+    <string name="details_size">Size</string>
+    <string name="details_location">Location</string>
+    <string name="details_added">Date added</string>
+
+    <!-- Hiding a folder from the library (it and the folders inside it). -->
+    <string name="hide_folder_title">Hide %1$s?</string>
+    <string name="hide_folder_message">Its songs, and those of the folders inside it, will no longer show in OneMusic. The files stay on your phone.</string>
+    <string name="hide_folder_confirm">Hide</string>
+    <string name="folder_hidden">Folder hidden</string>
+
+    <!-- A page of an album, an artist or a folder that is no longer on the phone. -->
+    <string name="detail_gone_title">Not on this phone any more</string>
+    <string name="detail_gone_text">It may have been moved, renamed or deleted.</string>
+
+    <!-- Detail pages (album, artist, folder, playlist) and the Favourites and Playlists tabs (B2). -->
+    <string name="length_minutes">%1$d\u00A0min</string>
+    <string name="length_hours">%1$d\u00A0h %2$d\u00A0min</string>
+    <string name="page_album">Album</string>
+    <string name="page_playlist">Playlist</string>
+    <string name="page_disc">Disc %1$d</string>
+    <string name="page_more_by">More by %1$s</string>
+    <string name="page_open_artist">Open %1$s</string>
+    <string name="playlists_new">New playlist</string>
+    <string name="smart_recently_added">Recently added</string>
+    <string name="smart_most_played">Most played</string>
+    <string name="smart_recently_played">Recently played</string>
+    <string name="song_not_on_phone">Not on this phone</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="sort_date_modified">Date modified</string>
+    <string name="sort_custom">Custom order</string>
+    <string name="filter_phone_only">Only songs on this phone</string>
+    <string name="filter_youtube_only">Only YouTube Music songs</string>
+    <string name="settings_autoplay">Autoplay</string>
+    <string name="settings_autoplay_summary">Keep playing similar songs when the queue ends.</string>
+    <string name="settings_prefer_songs">Play songs instead of music videos</string>
+    <string name="settings_prefer_songs_summary">A music video plays as its song, when YouTube Music has it.</string>
+    <string name="settings_prefer_songs_signed_out">Needs a YouTube Music account.</string>
+    <string name="selected">Selected</string>
+    <string name="not_selected">Not selected</string>
+    <string name="playlist_empty_title">No songs yet</string>
+    <!-- ⋮ is More options, as the rows show it. -->
+    <string name="playlist_empty_text">To add a song, tap ⋮ next to it, then Add to playlist.</string>
+    <string name="smart_empty_title">Nothing here yet</string>
+    <string name="smart_empty_text">Songs show here as you add and play them.</string>
+
+    <!-- Row menus and page menus. -->
+    <string name="menu_add_to_favourites">Add to favourites</string>
+    <string name="menu_remove_from_favourites">Remove from favourites</string>
+    <string name="menu_add_to_playlist">Add to playlist</string>
+    <string name="menu_remove_from_playlist">Remove from playlist</string>
+    <string name="menu_delete">Delete</string>
+    <string name="menu_select">Select</string>
+    <string name="menu_rename">Rename</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_delete_playlist">Delete playlist</string>
+    <string name="menu_remove_missing">Remove songs not on this phone</string>
+
+    <!-- Selection mode: the floating bar's actions. -->
+    <string name="edit_play">Play</string>
+    <!-- What Add in the bar says in full (TalkBack). -->
+    <string name="edit_add_to_playlist">Add to playlist</string>
+    <string name="edit_add">Add</string>
+    <string name="edit_share">Share</string>
+    <string name="edit_delete">Delete</string>
+    <string name="edit_remove">Remove</string>
+
+    <!-- What a list says after an action. -->
+    <string name="favourite_added">Added to favourites</string>
+    <string name="favourite_removed">Removed from favourites</string>
+    <plurals name="favourites_added_count">
+        <item quantity="one">%d song added to favourites</item>
+        <item quantity="other">%d songs added to favourites</item>
+    </plurals>
+    <string name="favourites_already">Already in your favourites</string>
+    <plurals name="favourites_removed_count">
+        <item quantity="one">%d song removed from favourites</item>
+        <item quantity="other">%d songs removed from favourites</item>
+    </plurals>
+    <plurals name="playlist_removed_count">
+        <item quantity="one">%d song removed from the playlist</item>
+        <item quantity="other">%d songs removed from the playlist</item>
+    </plurals>
+    <plurals name="playlists_deleted_count">
+        <item quantity="one">%d playlist deleted</item>
+        <item quantity="other">%d playlists deleted</item>
+    </plurals>
+    <string name="playlist_added_to">Added to %1$s</string>
+    <plurals name="playlist_added_count">
+        <item quantity="one">Added %1$d song to %2$s</item>
+        <item quantity="other">Added %1$d songs to %2$s</item>
+    </plurals>
+    <plurals name="playlist_added_some">
+        <item quantity="one">Added to %1$s · %2$d was already there</item>
+        <item quantity="other">Added to %1$s · %2$d were already there</item>
+    </plurals>
+    <string name="playlist_all_there">Already in %1$s</string>
+    <string name="not_on_phone_snack">This song is no longer on this phone</string>
+    <string name="not_saved">Couldn\'t save. The file was made by a newer version of OneMusic.</string>
+    <plurals name="songs_deleted_count">
+        <item quantity="one">%d song deleted</item>
+        <item quantity="other">%d songs deleted</item>
+    </plurals>
+    <string name="delete_failed">Couldn\'t delete the song</string>
+
+    <!-- Dialogs. -->
+    <string name="playlist_new_title">New playlist</string>
+    <string name="playlist_rename_title">Rename playlist</string>
+    <!-- Why a playlist can't have the name written. -->
+    <string name="playlist_name_taken">%1$s is already in use. Enter another name.</string>
+    <string name="playlist_name_sign">A name can\'t have %1$s in it.</string>
+    <plurals name="playlist_name_long">
+        <item quantity="one">Up to %1$d letter</item>
+        <item quantity="other">Up to %1$d letters</item>
+    </plurals>
+    <string name="playlist_name_hint">Playlist name</string>
+    <string name="playlist_default_name">Playlist</string>
+    <string name="playlist_create">Create</string>
+    <string name="playlist_rename_confirm">Rename</string>
+    <string name="playlist_delete_title">Delete %1$s?</string>
+    <plurals name="playlists_delete_title">
+        <item quantity="one">Delete %d playlist?</item>
+        <item quantity="other">Delete %d playlists?</item>
+    </plurals>
+    <string name="playlist_delete_message">The songs stay on your phone.</string>
+    <string name="delete_confirm">Delete</string>
+    <!-- Before something is deleted: the question, then what follows from it, as one message. -->
+    <string name="dialog_removes">%1$s %2$s</string>
+    <plurals name="delete_songs_title">
+        <item quantity="one">Delete %d song from this phone?</item>
+        <item quantity="other">Delete %d songs from this phone?</item>
+    </plurals>
+    <string name="delete_songs_message">The files are deleted from this phone. This can\'t be undone.</string>
+    <!-- The page songs are added on: to a playlist, a new one, the queue or the favourites. -->
+    <string name="add_to_title">Add to</string>
+    <string name="add_to_playlist_search">Search playlists</string>
+    <plurals name="add_to_playlist_subtitle">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <string name="now_playing_favourite">Add to favourites</string>
+    <string name="now_playing_unfavourite">Remove from favourites</string>
+
+    <!-- The side menu of large screens. -->
+    <string name="side_menu_open">Open side menu</string>
+    <string name="side_menu_close">Close side menu</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Sound page's equalizer (EqualizerPreference): the ready-made curves as chips, then the curve. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_m">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fadingEdgeLength="@dimen/space_xl"
+        android:requiresFadingEdge="horizontal"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/equalizer_presets"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_xl" />
+    </HorizontalScrollView>
+
+    <com.fahadali.onemusic.ui.sound.EqualizerView
+        android:id="@+id/equalizer"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/equalizer_height"
+        android:layout_marginHorizontal="@dimen/space_l" />
+</LinearLayout>

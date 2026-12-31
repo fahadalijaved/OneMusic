@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- New release alerts (ReleaseAlerts). -->
+<resources>
+    <string name="releases_title">New release alerts</string>
+    <string name="releases_summary">Tells you when an artist you subscribe to, pin or like a lot puts out something new.</string>
+    <!-- %1$s: the artist. The notification's title is the album's or single's. -->
+    <string name="releases_new_from">New from %1$s</string>
+    <string name="releases_blocked">Allow OneMusic\'s notifications to get these alerts</string>
+    <string name="releases_allow">Allow</string>
+    <plurals name="releases_found">
+        <item quantity="one">%1$d new release</item>
+        <item quantity="other">%1$d new releases</item>
+    </plurals>
+</resources>

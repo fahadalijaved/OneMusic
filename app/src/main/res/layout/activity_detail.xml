@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An album's, a playlist's, a folder's, a genre's or a composer's page, upright: Back, and in the open bar the page's header (PageChrome
+     puts view_detail_header there; a folder, a genre and so on have only their name in the bar), then Shuffle and Play and the songs. A
+     spinner while the library is read; the empty state when there is nothing or the page's subject has gone. What floats over its foot is
+     the main screen's (OpenedPages), as on every page opened over the tabs.
+
+     layout-sw360dp-land has the sideways one: the header in a column beside the list. An artist on this phone: activity_artist.xml. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/detail_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="true"
+    app:expanded="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.fahadali.onemusic.ui.common.MusicList
+            android:id="@+id/library_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/list_side_margin"
+            android:scrollbarStyle="outsideOverlay"
+            android:visibility="gone"
+            app:fillHorizontalPadding="true" />
+
+        <com.fahadali.onemusic.ui.common.EmptyStateView
+            android:id="@+id/detail_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:visibility="gone" />
+
+        <com.fahadali.onemusic.ui.common.LoadingView
+            android:id="@+id/library_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

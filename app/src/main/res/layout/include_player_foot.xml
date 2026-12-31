@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The foot of a screen of its own (PlayerFoot: the queue), as the main screen's: a mini player bound to the same playback (a tap or a
+     pull up grows Now Playing out of it over the page), or in selection mode the selection actions in its place. Only one of the two
+     shows. -->
+<com.google.android.material.oneui.floatingactioncontainer.FloatingBottomLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/floating_bottom"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom"
+    android:clipChildren="false"
+    android:clipToPadding="false"
+    android:paddingHorizontal="@dimen/floating_side_padding"
+    android:paddingBottom="@dimen/floating_bottom_padding"
+    app:layout_location="root">
+
+    <FrameLayout
+        android:id="@+id/floating_content"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <com.fahadali.onemusic.ui.player.MiniPlayerView
+            android:id="@+id/mini_player"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/edit_bar"
+            style="@style/Widget.OneMusic.EditBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:clipToPadding="false"
+            android:visibility="gone" />
+    </FrameLayout>
+</com.google.android.material.oneui.floatingactioncontainer.FloatingBottomLayout>

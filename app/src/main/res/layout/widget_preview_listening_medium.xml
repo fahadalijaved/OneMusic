@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The listening widget two cells high, as the picker shows it (2x2). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_brief_morning" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/widget_preview_cover_little"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fallbackLineSpacing="false"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text=""
+                android:textAlignment="viewStart"
+                android:textColor="@color/brief_text"
+                android:textSize="15dp"
+                tools:ignore="SpUsage" />
+
+            <ImageView
+                android:layout_width="56dp"
+                android:layout_height="34dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitEnd"
+                android:src="@drawable/widget_preview_bars"
+                android:tint="@color/brief_text"
+                tools:ignore="UseAppTint" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="bottom"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fallbackLineSpacing="false"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/brief_text"
+                    android:textFontWeight="600"
+                    android:textSize="20dp"
+                    android:text="@string/listening_sample_time"
+                    tools:ignore="SpUsage,UnusedAttribute" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fallbackLineSpacing="false"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/brief_text"
+                    android:textSize="12dp"
+                    android:text="@string/listening_music_week"
+                    tools:ignore="SpUsage,UnusedAttribute" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:fallbackLineSpacing="false"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/brief_text"
+                    android:textSize="12dp"
+                    android:text="@string/listening_sample_most"
+                    tools:ignore="SpUsage,UnusedAttribute" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Playback > Audio quality, and the song cache rows of Settings > Storage and data. -->
+<resources>
+    <!-- The Audio quality row in Settings > Playback; its value names both choices. -->
+    <string name="settings_audio_quality">Audio quality</string>
+    <string name="settings_audio_quality_summary">%1$s on Wi-Fi, %2$s on mobile data</string>
+
+    <!-- Audio quality page. -->
+    <string name="audio_quality_wifi">Streaming on Wi-Fi</string>
+    <string name="audio_quality_mobile">Streaming on mobile data</string>
+    <!-- Under those two headings, over their three choices. -->
+    <string name="audio_quality_wifi_text">The next song you play over Wi-Fi comes in this quality.</string>
+    <string name="audio_quality_mobile_text">The next song you play over mobile data comes in this quality. A lower one uses less of your data.</string>
+    <string name="audio_quality_low">Low</string>
+    <string name="audio_quality_low_description">About 64 kbps, about 30 MB an hour</string>
+    <string name="audio_quality_normal">Normal</string>
+    <string name="audio_quality_normal_description">About 128 kbps, about 60 MB an hour</string>
+    <string name="audio_quality_high">High</string>
+    <string name="audio_quality_high_description">Best available, about 75 MB an hour</string>
+    <string name="audio_quality_high_premium_description">Up to 256 kbps, about 115 MB an hour</string>
+    <!-- A row's value when High is chosen and the account has Premium. -->
+    <string name="audio_quality_prefetch_mobile">Load the next song early on mobile data</string>
+    <string name="audio_quality_prefetch_mobile_summary">The next song starts at once, even where the signal is weak. Uses more data.</string>
+    <string name="audio_quality_footer">Premium members can get higher-quality streams. Turn on My account has Premium in Settings > Accounts > YouTube Music.</string>
+
+    <!-- Song cache group of Storage and data. -->
+    <string name="storage_group_song_cache">Played songs</string>
+    <string name="storage_cache_limit">Space for played songs</string>
+    <string name="storage_cache_used_summary">%1$s used</string>
+    <!-- "1.2 GB of 2 GB used". -->
+    <string name="storage_cache_used_of">%1$s of %2$s used</string>
+    <string name="storage_cache_clear">Clear played songs</string>
+    <string name="storage_cache_clearing">Clearing…</string>
+    <string name="storage_cache_clear_confirm_title">Clear played songs?</string>
+    <string name="storage_cache_clear_confirm">YouTube Music songs you\'ve played will need an internet connection again. Songs on your phone aren\'t affected.</string>
+    <string name="storage_cache_cleared">Played songs cleared</string>
+    <string name="storage_cache_clear_failed">Some songs couldn\'t be cleared. Try again.</string>
+    <string name="storage_cache_caption">YouTube Music songs you play are kept here so they start faster and play without an internet connection: the ones listed as Ready offline. When the space is full, the songs played longest ago go first.</string>
+    <string name="storage_cache_limit_256m">256 MB</string>
+    <string name="storage_cache_limit_512m">512 MB</string>
+    <string name="storage_cache_limit_1g">1 GB</string>
+    <string name="storage_cache_limit_2g">2 GB</string>
+    <string name="storage_cache_limit_5g">5 GB</string>
+    <string name="storage_cache_limit_10g">10 GB</string>
+    <string name="storage_cache_limit_unlimited">No limit</string>
+</resources>

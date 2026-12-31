@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The music pages' one colour (Theme.OneMusic.Flat): One UI's near-white, and its black in dark mode (values-night). -->
+    <color name="page_flat">@color/sesl_background_color_light</color>
+    <!-- One UI 9.5's fill behind the selected one of several (a tab, a row of the side menu). -->
+    <color name="selected_fill">#1A000000</color>
+    <!-- The tab row: the pill round the open tab's word, and the words while the row takes no taps. -->
+    <color name="tab_pill">#E4E4E7</color>
+    <color name="tab_text_disabled">#668C8C91</color>
+    <!-- The side menu, One UI 9.5's: its icons and words, the line of dots over Settings, and the open menu's ground where the phone can't blur. -->
+    <color name="side_menu_ink">#252528</color>
+    <color name="side_menu_dots">#CCCCCE</color>
+    <color name="side_menu_ground">#F2F2F3</color>
+
+    <!-- The search page: the letters found, Clear all over the recent searches, the cross that removes one and its round fill, and the one
+         line there is when there is nothing. -->
+    <color name="search_found">#376FDE</color>
+    <color name="search_clear">#387AFF</color>
+    <color name="search_remove_glyph">#252528</color>
+    <color name="search_remove_fill">#0D17171A</color>
+    <color name="search_line">#4D4D52</color>
+
+    <!-- The queue: the order's glyph and words over it, a row's More and handle, and the page with nothing queued. -->
+    <color name="queue_order_icon">#848487</color>
+    <color name="queue_order_text">#99252525</color>
+    <color name="queue_more">#80252525</color>
+    <color name="queue_handle">#99252525</color>
+    <color name="queue_empty_text">#333333</color>
+    <!-- Under a swiped row, by day and by night. -->
+    <color name="swipe_text">#FAFAFF</color>
+    <color name="swipe_queue">#31A5F3</color>
+    <color name="queue_add_fill">#0F000000</color>
+    <color name="queue_add_text">#252528</color>
+
+    <!-- Over a full-screen video. -->
+    <color name="video_scrim">#73000000</color>
+    <!-- Over the cover in Now Playing while the music video loads: a white spinner is seen on it even over a white cover. -->
+    <color name="video_veil">#99000000</color>
+    <color name="video_secondary">#CCFFFFFF</color>
+    <color name="video_track">#59FFFFFF</color>
+    <color name="round_button">#14000000</color>
+
+    <!-- The grey text on the floating player and on an empty page, dark enough for whatever lies behind the glass. -->
+    <color name="popup_text_secondary">#545458</color>
+    <!-- The music lists, One UI 9.5's: over the cover of the song playing now, behind its white dots; in dark mode a grey, so that the
+         cover does not go under in the black. -->
+    <color name="cover_dim">#80000000</color>
+    <!-- A cover's hairline, and its box while there is no picture: a grey that takes on the page's colour, with a near-white note. -->
+    <color name="cover_outline">#1A17171A</color>
+    <color name="cover_empty">#4FACACAC</color>
+    <color name="cover_note">#FAFAFA</color>
+    <!-- A row's title; its second line and its More button; a drag handle; the press of a small button. -->
+    <color name="list_text">#010102</color>
+    <color name="list_text_second">#848487</color>
+    <color name="list_handle">#8D8D90</color>
+    <color name="list_button_press">#1A000000</color>
+    <!-- The round buttons in the line above a list. -->
+    <color name="list_circle">#E9E9EC</color>
+    <!-- The A-Z index: its ground and its dots, and the large letter on the accent. -->
+    <color name="index_ground">#CCE6E6E6</color>
+    <color name="index_dots">#686868</color>
+    <color name="index_letter">#FAFAFA</color>
+    <!-- The way to a folder: the folders on it, and the open one. -->
+    <color name="path_part">#99252525</color>
+    <color name="path_open">#252525</color>
+    <!-- What a page with nothing in it says. -->
+    <color name="nothing_title">#4D4D52</color>
+    <!-- New playlist's tile: its edge and its plus. -->
+    <color name="new_playlist_edge">#80808080</color>
+    <color name="new_playlist_plus">#A1A1A1</color>
+    <!-- A mini player button pressed (One UI 9.5's recoil shade). -->
+    <color name="mini_player_press">#1A000000</color>
+
+    <!-- The bubble about the seek bar's speed. -->
+    <color name="scrub_hint">#FCFCFC</color>
+    <color name="scrub_hint_text">#252525</color>
+</resources>

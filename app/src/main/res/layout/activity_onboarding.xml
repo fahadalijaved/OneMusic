@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First run: the three pages on top of each other (one shown at a time, OnboardingActivity switches them) and the one main action, a
+     primary button near the bottom (Continue; on the YouTube Music page Sign in, Try again or Start, with a transparent Not now under it
+     and a line above it when it cannot be used). The root is padded for the system bars in code, and the buttons get their width there. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/onboarding_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/onboarding_pages"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <include
+            android:id="@+id/onboarding_welcome"
+            layout="@layout/onboarding_welcome" />
+
+        <include
+            android:id="@+id/onboarding_permissions"
+            layout="@layout/onboarding_permissions"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/onboarding_sign_in"
+            layout="@layout/onboarding_sign_in"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/onboarding_skip"
+            style="@style/OneUI.ButtonStyleTransparent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_marginEnd="@dimen/space_s"
+            android:minHeight="@dimen/touch_min"
+            android:text="@string/onboarding_skip"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/onboarding_actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_xl"
+        android:paddingTop="20dp">
+
+        <TextView
+            android:id="@+id/onboarding_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:paddingBottom="@dimen/space_m"
+            android:textAppearance="@style/TextAppearance.OneMusic.Caption"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/onboarding_continue_box"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content">
+
+            <Button
+                android:id="@+id/onboarding_continue"
+                style="@style/OneUI.ContainedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/onboarding_continue"
+                android:theme="@style/OneUI.ContainedPrimaryColorButtonTheme" />
+
+            <com.fahadali.onemusic.ui.common.BusySpinner
+                android:id="@+id/onboarding_continue_busy"
+                style="?android:attr/progressBarStyle"
+                android:layout_width="@dimen/button_spinner"
+                android:layout_height="@dimen/button_spinner"
+                android:layout_gravity="center"
+                android:elevation="8dp"
+                android:indeterminate="true"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Signing in failed: an inline error under the pill (which then reads Try again), in the functional red. -->
+        <LinearLayout
+            android:id="@+id/onboarding_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingTop="@dimen/space_m"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="@dimen/onboarding_error_icon"
+                android:layout_height="@dimen/onboarding_error_icon"
+                android:layout_marginEnd="@dimen/space_s"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_oui_error"
+                android:tint="@color/oui_des_functional_red_color" />
+
+            <TextView
+                android:id="@+id/onboarding_error_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.OneMusic.Caption"
+                android:textColor="@color/oui_des_functional_red_color" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/onboarding_not_now"
+            style="@style/OneUI.ContainedButton"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/onboarding_not_now"
+            android:theme="@style/OneUI.ContainedTransparentButtonTheme"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

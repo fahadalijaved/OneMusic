@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selection mode on the Playlists tab: the user's playlists (Delete removes the playlists, never the songs). Rename shows for one. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/edit_play" android:icon="@drawable/ic_oui_control_play" android:title="@string/edit_play" app:showAsAction="always" />
+    <item android:id="@+id/edit_add_to_playlist" android:icon="@drawable/ic_oui_list_add" android:title="@string/edit_add" app:contentDescription="@string/edit_add_to_playlist" app:showAsAction="always" />
+    <item android:id="@+id/edit_share" android:icon="@drawable/ic_oui_share_outline" android:title="@string/edit_share" app:showAsAction="always" />
+    <item android:id="@+id/edit_remove" android:icon="@drawable/ic_oui_delete_outline" android:title="@string/edit_delete" app:showAsAction="always" />
+    <item android:id="@+id/edit_rename" android:icon="@drawable/ic_oui_edit_outline" android:title="@string/playlist_rename_confirm" android:visible="false" app:showAsAction="always" />
+</menu>

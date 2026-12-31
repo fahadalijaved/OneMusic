@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The YouTube Music tab (and the other YouTube Music pages). Text only: no logo anywhere. -->
+    <string name="ytm_sign_in_text">See your mixes, likes and playlists.</string>
+    <!-- The tab's More options: opens the account's settings. -->
+    <string name="ytm_account">Your account</string>
+    <string name="ytm_chip_explore">Explore</string>
+    <string name="ytm_chip_charts">Charts</string>
+    <string name="ytm_chip_moods">Moods &amp; genres</string>
+    <string name="ytm_chip_new_releases">New releases</string>
+    <string name="ytm_chip_mixes">Mixes</string>
+    <!-- %1$s: the shelf's title. -->
+    <string name="ytm_show_all_description">Show all: %1$s</string>
+    <string name="ytm_offline_row">Offline · Your downloads</string>
+    <string name="ytm_offline_title">You\'re offline</string>
+    <string name="ytm_offline_action">Go to Downloads</string>
+    <string name="ytm_error_title">Couldn\'t load YouTube Music</string>
+    <string name="ytm_error_text">Check your connection, then try again.</string>
+    <string name="ytm_try_again">Try again</string>
+    <string name="ytm_refresh_failed">Couldn\'t refresh</string>
+    <string name="ytm_empty_title">Nothing here yet</string>
+    <string name="ytm_empty_text">Play a few songs and this fills up.</string>
+    <string name="ytm_not_available_offline">Not available offline</string>
+    <string name="ytm_show_videos">Show music videos</string>
+    <string name="ytm_refresh">Refresh</string>
+    <string name="ytm_loading">Loading</string>
+    <string name="ytm_loading_more">Loading more</string>
+    <string name="ytm_more_failed">Couldn\'t load more</string>
+    <string name="ytm_share_chooser">Share</string>
+    <string name="ytm_details_kind">Type</string>
+    <string name="ytm_play_failed">Couldn\'t play this</string>
+    <string name="ytm_queued_next">Plays next</string>
+    <string name="ytm_queued">Added to queue</string>
+    <string name="ytm_queue_failed">Couldn\'t add to the queue</string>
+
+    <!-- The Explore tab (off unless turned on in Manage tabs). -->
+    <string name="tab_explore">Explore</string>
+    <string name="empty_explore_title">Nothing to show here</string>
+    <string name="empty_explore_text">New releases and moods from YouTube Music show here.</string>
+
+    <!-- Pages opened from the YouTube Music tab: an album, a playlist, an artist; Show all and the chips' pages. -->
+    <string name="online_page_error_title">Couldn\'t open this page</string>
+    <string name="online_page_offline_text">Connect to see this page.</string>
+    <string name="online_page_empty_title">No songs here yet</string>
+    <string name="online_page_empty_text">This page has no songs to play.</string>
+    <string name="browse_empty_title">Nothing to show here</string>
+    <string name="browse_empty_text">YouTube Music sent nothing for this page.</string>
+    <string name="browse_mixes_stations">Stations</string>
+    <string name="browse_mixes_yours">Your mixes</string>
+    <!-- Details of a YouTube Music card: its kind. -->
+    <string name="card_kind_song">Song</string>
+    <string name="card_kind_video">Music video</string>
+    <string name="card_kind_album">Album</string>
+    <string name="card_kind_playlist">Playlist</string>
+    <string name="card_kind_artist">Artist</string>
+    <!-- An online page's actions (album, artist, playlist). -->
+    <string name="page_play">Play</string>
+    <string name="page_shuffle">Shuffle</string>
+    <string name="page_play_radio">Play radio</string>
+    <string name="page_save">Save</string>
+    <string name="page_saved">Saved</string>
+    <string name="page_subscribe">Subscribe</string>
+    <string name="page_subscribed">Subscribed</string>
+    <string name="page_edit">Edit</string>
+    <string name="page_artist">Artist</string>
+    <string name="page_top_songs">Top songs</string>
+    <string name="page_on_this_phone">Songs on this phone</string>
+    <string name="page_filter">Filter</string>
+    <string name="page_filter_hint">Filter songs</string>
+    <string name="page_filter_nothing">No songs match</string>
+    <string name="page_save_failed">Couldn\'t save. Try again.</string>
+    <string name="page_subscribe_failed">Couldn\'t subscribe. Try again.</string>
+    <string name="page_rename">Rename</string>
+    <string name="page_rename_failed">Couldn\'t rename. Try again.</string>
+    <string name="page_delete">Delete playlist</string>
+    <string name="page_delete_title">Delete %1$s?</string>
+    <string name="page_delete_text">The playlist is deleted from your YouTube Music account.</string>
+    <string name="page_delete_failed">Couldn\'t delete. Try again.</string>
+    <string name="page_remove_song">Remove from playlist</string>
+    <string name="page_remove_failed">Couldn\'t remove. Try again.</string>
+    <string name="page_reorder">Change order</string>
+    <string name="page_reorder_failed">Couldn\'t change the order. Try again.</string>
+    <string name="page_playlist_empty_title">No songs in this playlist yet</string>
+    <string name="page_not_cached">Not available offline</string>
+
+    <!-- Explore, Charts, Moods & genres, Mixes. -->
+    <!-- %1$s: the rank; %2$s: the row's title and line. -->
+    <string name="rank_description">%1$s, %2$s</string>
+    <!-- %1$s: the chart's country. -->
+    <string name="charts_country_description">Country: %1$s</string>
+    <string name="charts_country">Country</string>
+    <!-- A chosen mood's chip, for TalkBack. -->
+    <string name="ytm_mood_clear">%1$s, show everything again</string>
+    <string name="charts_country_current">Country: %1$s</string>
+    <string name="charts_global">Global</string>
+
+    <!-- Start radio. -->
+    <string name="menu_start_radio">Start radio</string>
+    <string name="radio_started">Radio started</string>
+    <string name="radio_no_match">No radio for this song</string>
+    <string name="radio_offline">You\'re offline. Radio needs the internet.</string>
+    <string name="radio_failed">Couldn\'t start the radio</string>
+
+    <!-- The account's library in Favourites and Playlists (shown, not copied): the heading over its liked songs, a playlist's source line. -->
+    <string name="favourites_liked_heading">Liked on YouTube Music</string>
+    <string name="youtube_music_source">YouTube Music</string>
+    <string name="favourite_unliked">Removed from your likes on YouTube Music</string>
+    <string name="favourite_library_not_ready">Still updating from YouTube Music. Try again in a moment.</string>
+
+    <!-- Add to playlist's YouTube Music group: the account's playlists, a new one (its name, then who can see it), what happened. -->
+    <string name="playlists_new_online">New YouTube Music playlist</string>
+    <string name="add_online_heading">YouTube Music</string>
+    <string name="add_online_only">Only YouTube Music songs can go in a YouTube Music playlist</string>
+    <string name="playlist_privacy_title">Who can see it</string>
+    <string name="playlist_privacy_private">Private</string>
+    <string name="playlist_privacy_unlisted">Unlisted</string>
+    <string name="playlist_privacy_public">Public</string>
+    <!-- %1$s: the playlist. -->
+    <string name="add_online_failed">Couldn\'t add to %1$s</string>
+    <!-- %1$s: the playlists the songs went to; %2$s: those that refused them. -->
+    <string name="add_online_partly">Added to %1$s. Couldn\'t add to %2$s</string>
+    <string name="add_online_create_failed">Couldn\'t make the playlist. Try again.</string>
+    <!-- Joins playlist names: "Road trip, Evening". -->
+    <string name="add_online_names">%1$s, %2$s</string>
+
+</resources>

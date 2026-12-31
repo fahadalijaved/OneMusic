@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An opened page's header: the cover (on YouTube Music an artist's picture in a circle), the name, the artist under it (it opens their
+     page) and one small grey line. In the bar, over the list, or sideways in a column of its own beside it. DetailHeaderView gives the
+     picture its part of the width and the words theirs. -->
+<com.fahadali.onemusic.ui.library.DetailHeaderView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/page_header_bottom">
+
+    <FrameLayout
+        android:id="@+id/page_art_box"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:id="@+id/page_glyph"
+            android:layout_width="@dimen/tile_glyph"
+            android:layout_height="@dimen/tile_glyph"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="?android:attr/textColorSecondary" />
+
+        <ImageView
+            android:id="@+id/page_art"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/page_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/page_header_gap"
+        android:accessibilityHeading="true"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="2"
+        android:textAppearance="@style/TextAppearance.OneMusic.PageTitle" />
+
+    <TextView
+        android:id="@+id/page_subtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/page_artist_gap"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.OneMusic.PageArtist"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/page_line"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/page_line_gap"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.OneMusic.PageLine"
+        android:visibility="gone" />
+</com.fahadali.onemusic.ui.library.DetailHeaderView>

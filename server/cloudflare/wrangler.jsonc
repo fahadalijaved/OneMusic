@@ -1,0 +1,19 @@
+{
+  // Cloudflare's settings for the session server. ../README.md says how it gets there.
+  "name": "onemusic-sessions",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "SESSIONS", "class_name": "ListeningSession" }] },
+  // The kind of storage that the free plan has.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ListeningSession"] }],
+  // For each address: sessions started, and codes tried or taken up again, in a minute.
+  "ratelimits": [
+    { "name": "STARTS", "namespace_id": "8101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "JOINS", "namespace_id": "8102", "simple": { "limit": 60, "period": 60 } }
+  ],
+  // Nothing about who listens with whom is written down.
+  "observability": { "enabled": false }
+}

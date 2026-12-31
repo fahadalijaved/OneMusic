@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row's end while what it started is running (a channel or account switch): One UI's small circular spinner. -->
+<com.fahadali.onemusic.ui.common.BusySpinner xmlns:android="http://schemas.android.com/apk/res/android"
+    style="?android:attr/progressBarStyleSmall"
+    android:layout_width="@dimen/button_spinner"
+    android:layout_height="@dimen/button_spinner"
+    android:contentDescription="@string/account_switching"
+    android:indeterminate="true" />

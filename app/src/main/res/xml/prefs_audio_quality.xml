@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Playback > Audio quality. AudioQualityFragment binds every row to the settings store. Nothing here needs the network:
+     the choices apply to the next song streamed. Downloads opens Settings > Downloads (its quality, where the files go). -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- The three levels stand in each group as radio rows (AudioQualityFragment puts them in). -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="quality_mobile"
+        android:layout="@layout/pref_heading_explained"
+        android:summary="@string/audio_quality_mobile_text"
+        android:title="@string/audio_quality_mobile" />
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="quality_wifi"
+        android:layout="@layout/pref_heading_explained"
+        android:summary="@string/audio_quality_wifi_text"
+        android:title="@string/audio_quality_wifi" />
+
+    <PreferenceCategory android:key="group_ahead">
+        <SwitchPreferenceCompat
+            android:key="prefetch_mobile"
+            android:summary="@string/audio_quality_prefetch_mobile_summary"
+            android:title="@string/audio_quality_prefetch_mobile" />
+    </PreferenceCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="premium_footer"
+        android:title="@string/audio_quality_footer" />
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_downloads"
+        android:title="@string/settings_downloads">
+        <Preference
+            android:key="downloads"
+            android:title="@string/downloads_settings_quality" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+</PreferenceScreen>

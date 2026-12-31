@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One tab's page. Until the tab has content it is its empty state, 47 % down the part of the page that is on screen, where One UI
+     has it (TabPageFragment sets the content's height: the page itself reaches below the screen by what the large title can collapse). The
+     bottom padding (room above the mini player and the gesture bar) is set by MainActivity. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/page_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:scrollbarStyle="outsideOverlay">
+
+    <LinearLayout
+        android:id="@+id/page_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_xl">
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="47" />
+
+        <com.fahadali.onemusic.ui.common.EmptyStateView
+            android:id="@+id/page_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:paddingVertical="@dimen/space_xxl" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="53" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

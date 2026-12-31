@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line between two choices on the Set as page: from their text on. -->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:layout_marginStart="64dp"
+    android:layout_marginEnd="18dp"
+    android:background="?attr/listDividerColor" />

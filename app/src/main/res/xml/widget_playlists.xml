@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The playlist widget: covers that play at a tap, placed at 4x3 (with the song and its buttons at the foot) and resized from 2x2 up. The app: attributes are One UI Home's, as in
+     widget_music. Drawn by the app as playlists and pins change (updatePeriodMillis 0). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:configure="com.fahadali.onemusic.widget.WidgetSettingsActivity"
+    android:description="@string/playlists_widget_description"
+    android:initialLayout="@layout/widget_playlists"
+    android:minHeight="110dp"
+    android:minResizeHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="250dp"
+    android:previewLayout="@layout/widget_preview_playlists"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="3"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    app:featuredWidget="medium|large"
+    app:previewLayoutExtraLarge="@layout/widget_preview_playlists"
+    app:previewLayoutLarge="@layout/widget_preview_playlists"
+    app:previewLayoutMedium="@layout/widget_preview_playlists_small"
+    app:widgetSize="medium|large|extraLarge"
+    app:widgetStyle="colorful" />

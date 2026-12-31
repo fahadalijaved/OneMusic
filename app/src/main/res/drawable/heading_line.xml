@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dots that run from a heading's name to the end of the page. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="line">
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/heading_line"
+        android:dashWidth="1.5dp"
+        android:dashGap="3dp" />
+</shape>

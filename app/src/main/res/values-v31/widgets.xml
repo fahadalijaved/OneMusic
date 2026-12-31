@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later: the launcher's own widget corner, and an empty cover's box in the widget's own colour (solid: a tint keeps
+     the alpha of what it colours). -->
+<resources>
+    <dimen name="widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+    <color name="widget_cover_fill">#FF808080</color>
+</resources>

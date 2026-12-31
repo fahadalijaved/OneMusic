@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The YouTube Music tab's way to its other pages: Explore, Charts, Moods & genres, New releases, Mixes, as outlined capsules in one
+     row that scrolls sideways when it does not fit (inside a NestedScrollGuard, so it shares gestures with the tabs). The page sets
+     the row's start and end padding to the shelves' start. -->
+<com.fahadali.onemusic.ui.shelf.NestedScrollGuard xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <HorizontalScrollView
+        android:id="@+id/chips_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/space_xs"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/chips_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+</com.fahadali.onemusic.ui.shelf.NestedScrollGuard>

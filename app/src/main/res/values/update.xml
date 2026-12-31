@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's own newer versions (UpdateCenter): Settings > App update, About, what is said once when the app is
+     opened, and the notifications. -->
+<resources>
+    <!-- The soft light on the quiet page; where the window is low there is less room for it. -->
+    <dimen name="update_glow_height">200dp</dimen>
+    <!-- What is new, the points about the update with their dots, and the figures under the bar. -->
+    <color name="update_words">#010102</color>
+    <color name="update_points">#636368</color>
+    <color name="update_dots">#909090</color>
+    <color name="update_rule">#E4E4E7</color>
+    <color name="update_amount">#252528</color>
+
+    <!-- Settings > App update. -->
+    <string name="update_title">App update</string>
+    <string name="update_check">Check for updates</string>
+    <!-- %1$s: a day and a time. -->
+    <string name="update_checked">Last checked %1$s</string>
+    <string name="update_auto">Auto download</string>
+    <string name="update_wifi">Auto download on Wi-Fi</string>
+    <string name="update_wifi_summary">You choose when to install.</string>
+    <string name="update_daily">Check automatically</string>
+    <string name="update_daily_summary">Once a day, when you open OneMusic.</string>
+    <string name="update_last">Last update</string>
+    <!-- %1$s: 1.2.0, %2$s: a day and a time. -->
+    <string name="update_last_text">Version %1$s\n%2$s</string>
+    <!-- The large words over the light. %1$s: 1.2.0 -->
+    <string name="update_name" translatable="false">OneMusic %1$s</string>
+
+    <string name="update_looking">Checking for updates…</string>
+    <string name="update_newest">OneMusic is up to date</string>
+    <string name="update_unknown">Couldn\'t check for updates</string>
+    <string name="update_retry">Try again</string>
+    <!-- %1$s: 1.2.0 -->
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_head_available">Update available</string>
+    <!-- Three dots that come one by one follow these two. -->
+    <string name="update_head_downloading">Downloading update</string>
+    <string name="update_head_installing">Installing update</string>
+    <string name="update_head_ready">Ready to install</string>
+    <string name="update_head_no_download">Couldn\'t download update</string>
+    <string name="update_head_no_install">Couldn\'t install update</string>
+    <string name="update_information">Update information</string>
+    <string name="update_fact_version">Version: %1$s</string>
+    <string name="update_fact_installed">Installed version: %1$s</string>
+    <!-- %1$s: 16.4 MB -->
+    <string name="update_fact_size">Size: %1$s</string>
+    <!-- %1$s: 8.2 MB, %2$s: 16.4 MB -->
+    <string name="update_progress">%1$s of %2$s</string>
+    <!-- %1$d: how many percent are there. -->
+    <string name="update_percent">%1$d%%</string>
+    <string name="update_closes">OneMusic will close and playback will stop during the update. Your library, playlists and settings won\'t change.</string>
+    <string name="update_closing">OneMusic will close in a moment. Open it again once the update is installed.</string>
+    <string name="update_failed_download">Check your connection and try again.</string>
+    <string name="update_failed_install">Android didn\'t accept the update. Try again.</string>
+    <!-- The installed app has another signature. %1$s: 1.2.0 -->
+    <string name="update_failed_key">To get %1$s, you need to uninstall this copy, which deletes its playlists and settings. Back up first in Settings\u00A0>\u00A0Storage and data, then install %1$s from GitHub.</string>
+    <string name="update_open_github">Open GitHub</string>
+    <string name="update_later">Later</string>
+    <string name="update_download">Download</string>
+    <string name="update_install">Install now</string>
+    <string name="update_allow_title">Allow updates</string>
+    <string name="update_allow_text">To update itself, OneMusic needs Android\'s permission to install apps. Turn it on for OneMusic, then come back.</string>
+    <string name="update_allow_open">Settings</string>
+
+    <!-- Once, as the app is opened; Update opens the update's page (from About too). -->
+    <string name="update_dialog_title">Update OneMusic?</string>
+    <string name="update_dialog_available">Version %1$s is available.</string>
+    <string name="update_dialog_ready">Version %1$s is downloaded and ready to install.</string>
+    <string name="update_update">Update</string>
+
+    <!-- Notifications. -->
+    <string name="update_channel">App updates</string>
+    <string name="update_note_ready">OneMusic %1$s is ready to install</string>
+    <string name="update_note_ready_text">Tap to see what\'s new.</string>
+    <string name="update_note_done">OneMusic was updated</string>
+    <string name="update_note_done_text">Version %1$s is installed.</string>
+</resources>

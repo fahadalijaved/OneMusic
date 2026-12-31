@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The queue page's note in the Next group when only the current song is queued: what to do to add more. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/track_row_height"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="@dimen/track_row_padding_start"
+    android:paddingVertical="@dimen/space_l"
+    android:text="@string/queue_nothing_next"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />

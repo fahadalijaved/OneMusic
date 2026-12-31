@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A heading between groups with a word at its end that does something, on the page colour (the search page's "Recent searches" with
+     "Clear all"), or an arrow to the rest of what it heads. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/section_label"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:accessibilityHeading="true"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingStart="@dimen/track_row_padding_start"
+        android:paddingTop="@dimen/list_heading_top"
+        android:paddingEnd="@dimen/space_s"
+        android:paddingBottom="@dimen/list_heading_bottom"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.ListHeading" />
+
+    <TextView
+        android:id="@+id/section_action"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_min"
+        android:layout_marginEnd="@dimen/space_xs"
+        android:gravity="center"
+        android:minWidth="@dimen/touch_min"
+        android:paddingHorizontal="@dimen/heading_word_side"
+        android:textAppearance="@style/TextAppearance.OneMusic.HeadingWord" />
+
+    <ImageButton
+        android:id="@+id/section_more"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_gravity="center_vertical"
+        android:padding="@dimen/heading_arrow_inset"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_oui_keyboard_arrow_right"
+        android:visibility="gone"
+        app:tint="?android:attr/textColorSecondary" />
+</LinearLayout>

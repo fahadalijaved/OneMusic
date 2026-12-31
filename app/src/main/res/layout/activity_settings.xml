@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A settings page (Settings, About, Credits, a licence): back arrow and title over one preference page filling it. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/settings_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="true"
+    app:expanded="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true"
+    app:title="@string/settings_title">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/settings_page"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

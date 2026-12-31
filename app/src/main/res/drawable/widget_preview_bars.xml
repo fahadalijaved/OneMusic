@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A week of bars, for the listening widget in the picker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="28dp"
+    android:viewportWidth="56"
+    android:viewportHeight="28">
+    <path
+        android:pathData="M4,25.7 V17.7 M12,25.7 V7.9 M20,25.7 V21.9 M28,25.7 V2.3 M36,25.7 V13.5 M44,25.7 V10.7 M52,25.7 V16.3"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round" />
+</vector>

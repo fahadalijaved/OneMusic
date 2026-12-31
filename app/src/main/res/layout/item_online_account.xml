@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The YouTube Music tab's first row, signed in: the account's picture, its name and "YouTube Music" under it, on a rounded card.
+     The whole row opens Settings > Accounts > YouTube Music. Signed out by YouTube it says so instead, with Sign in again. Text only,
+     no logo. Its side margins are set by the page (they follow the shelves' start). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/account_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="@dimen/space_s"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/online_account_height"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/online_card_padding"
+    android:paddingVertical="@dimen/space_m">
+
+    <ImageView
+        android:id="@+id/account_avatar"
+        android:layout_width="@dimen/account_avatar"
+        android:layout_height="@dimen/account_avatar"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/online_card_padding"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/account_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceListItem" />
+
+        <TextView
+            android:id="@+id/account_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/track_line_gap"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/account_action"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_min"
+        android:layout_marginStart="@dimen/space_s"
+        android:gravity="center"
+        android:minWidth="@dimen/touch_min"
+        android:paddingHorizontal="@dimen/space_m"
+        android:textAppearance="@style/TextAppearance.OneMusic.HeaderAction"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/account_chevron"
+        android:layout_width="@dimen/row_icon"
+        android:layout_height="@dimen/row_icon"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_oui_arrow_right"
+        app:tint="?android:attr/textColorSecondary" />
+</LinearLayout>

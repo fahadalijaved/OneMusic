@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A library tab (Tracks, Albums, Artists, Folders, Favourites, Playlists): the list (under pull-to-refresh on Favourites and
+     Playlists while a YouTube Music account is signed in: its library is pulled again) (the sort, Shuffle and Play line, then the rows, or a
+     grid of covers) with One UI's A-Z index at its end, and fragment_tab_page's empty state (nothing there, no permission) while there
+     is nothing to list. LibraryPageFragment shows one of the two. The list's bottom padding (room above the mini player and the gesture
+     bar) is set by the page. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include layout="@layout/fragment_tab_page" />
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/library_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:enabled="false"
+        android:visibility="gone">
+
+        <com.fahadali.onemusic.ui.common.MusicList
+            android:id="@+id/library_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/list_side_margin"
+            android:scrollbarStyle="outsideOverlay"
+            app:fillHorizontalPadding="true" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+    <dev.oneuiproject.oneui.widget.AutoHideIndexScrollView
+        android:id="@+id/library_index"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_marginEnd="@dimen/index_side"
+        android:visibility="gone" />
+</FrameLayout>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The listening widget: Your listening at a glance, one or two cells high, placed at 4x2. The app: attributes are One UI Home's, as in
+     widget_music. Drawn by the app as music is heard and as the time of day changes (updatePeriodMillis 0). -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:configure="com.fahadali.onemusic.widget.WidgetSettingsActivity"
+    android:description="@string/listening_widget_description"
+    android:initialLayout="@layout/widget_listening"
+    android:maxResizeHeight="150.9dp"
+    android:minHeight="110dp"
+    android:minResizeHeight="30dp"
+    android:minResizeWidth="100dp"
+    android:minWidth="250dp"
+    android:previewLayout="@layout/widget_preview_listening"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    app:featuredWidget="small|medium|large"
+    app:previewLayoutLarge="@layout/widget_preview_listening"
+    app:previewLayoutMedium="@layout/widget_preview_listening_medium"
+    app:previewLayoutSmall="@layout/widget_preview_listening_small"
+    app:widgetSize="small|medium|large"
+    app:widgetStyle="colorful" />

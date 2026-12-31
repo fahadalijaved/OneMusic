@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One UI's 2x2.
+     A picker preview (res/xml/widget_music): the form itself (widget_music_small) with a sample song in it, in the sizes WidgetMeasures gives it
+     130 dp high. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/widget_preview_card">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/widget_preview_cover" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="6dp"
+            android:layout_marginTop="3dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="13.5dp"
+                android:ellipsize="end"
+                android:fallbackLineSpacing="false"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/widget_preview_title"
+                android:textAlignment="center"
+                android:textColor="@color/widget_preview_on_cover"
+                android:textFontWeight="600"
+                android:textSize="10dp"
+                tools:ignore="SpUsage,UnusedAttribute" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="11.5dp"
+                android:ellipsize="end"
+                android:fallbackLineSpacing="false"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/widget_preview_artist"
+                android:textAlignment="center"
+                android:textColor="@color/widget_preview_on_cover_secondary"
+                android:textFontWeight="400"
+                android:textSize="8.6dp"
+                tools:ignore="SpUsage,UnusedAttribute" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginBottom="5dp"
+            android:layoutDirection="ltr"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:layout_width="23.5dp"
+                    android:layout_height="23.5dp"
+                    android:layout_gravity="left|center_vertical"
+                    android:layout_marginLeft="6dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_control_skip_previous"
+                    android:tint="@color/widget_preview_on_cover" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="38dp"
+                android:layout_height="38dp">
+
+                <ImageView
+                    android:layout_width="27dp"
+                    android:layout_height="27dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/widget_disc"
+                    android:tint="@color/widget_preview_on_cover" />
+
+                <ImageView
+                    android:layout_width="13.5dp"
+                    android:layout_height="13.5dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_oui_control_pause"
+                    android:tint="@color/widget_preview_disc_glyph" />
+            </FrameLayout>
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+
+                <ImageView
+                    android:layout_width="23.5dp"
+                    android:layout_height="23.5dp"
+                    android:layout_gravity="right|center_vertical"
+                    android:layout_marginRight="6dp"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_control_skip_next"
+                    android:tint="@color/widget_preview_on_cover" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

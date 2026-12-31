@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The device's One UI palette for oneui-design, named by the "theming-meta" meta-data in AndroidManifest.xml.
+     TargetPackageName must equal the installed application id. The format is fixed by the library. -->
+<ThemeMetaData FormatVersion="1.3" GuideVersion="1.4">
+  <AppMetaData Name="OneMusic" TargetApi="21" TargetPackageName="com.fahadali.onemusic" VersionCode="1" VersionName="1.0">
+    <Include RefName="SESL" />
+  </AppMetaData>
+</ThemeMetaData>

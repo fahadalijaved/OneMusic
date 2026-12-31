@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line over the queue's songs: the order they play in, which a tap changes, and at the end which of how many plays now. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/touch_min"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/queue_top_side">
+
+    <LinearLayout
+        android:id="@+id/queue_order"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/queue_top_gap">
+
+        <ImageView
+            android:id="@+id/queue_order_icon"
+            android:layout_width="@dimen/row_icon"
+            android:layout_height="@dimen/row_icon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_list_sort"
+            app:tint="@color/queue_order_icon" />
+
+        <TextView
+            android:id="@+id/queue_order_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/queue_top_gap"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.OneMusic.QueueOrder" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/queue_count"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/queue_top_gap"
+        android:layout_weight="1"
+        android:gravity="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.OneMusic.QueueCount" />
+</LinearLayout>

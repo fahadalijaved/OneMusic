@@ -1,0 +1,148 @@
+OneMusic
+Copyright (C) 2026 fahadalijaved
+
+OneMusic is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 3 (GPL-3.0), as published by
+the Free Software Foundation. It is distributed in the hope that it will be
+useful, but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License (the LICENSE file) for more details.
+
+Parts adapted from BitChord
+
+OneMusic is a new codebase, built from parts adapted from BitChord
+(https://github.com/kushagrasinghx/BitChord), by Kushagra Singh and
+contributors, licensed under the GNU General Public License, version 3.
+
+The adapted parts are taken from upstream commit
+06b658585891248bb7dafa117000b22540a96673 and were modified by fahadalijaved
+from 2026-12-14 onwards. Copyright and licence lines in adapted files are kept
+as they are.
+
+Lyrics
+
+OneMusic ships no lyrics: it asks these services for a song's lyrics while
+the song plays, and the lines keep their sources' terms.
+- LRCLIB (https://lrclib.net), community-made lyrics, line by line.
+- lrc.red, lyrics word by word.
+- KuGou's lyrics data, lyrics line by line.
+- Translations and pronunciations, when they are turned on, come from Google
+  Translate.
+- The way the lyrics move (the sweep through the words, the lines falling
+  away and blurring around the one being sung) took am-lyrics as its
+  reference. No code of it is used.
+
+Third-party components
+
+These are the third-party components in OneMusic as it is now. The list grows
+as more parts are added.
+
+In the source tree:
+- Gradle Wrapper (gradlew, gradlew.bat, gradle/wrapper), by Gradle, Inc.
+  Apache License 2.0.
+- NewPipe Extractor's Utils class
+  (engine/src/main/java/org/schabi/newpipe/extractor/utils/Utils.java),
+  by Team NewPipe and contributors, vendored from NewPipe Extractor v0.26.3
+  with two methods changed (see the note at the top of the file).
+  GNU General Public License, version 3 or later.
+- The token page in engine/src/main/java/com/fahadali/onemusic/engine/youtube/
+  potoken/PoTokenPage.kt follows the BotGuard flow of BgUtils
+  (https://github.com/LuanRT/BgUtils), by LuanRT. MIT License; its copyright
+  and permission notice are in app/src/main/assets/legal/licenses/MIT-bgutils.txt
+  and under Open-source licences in the app.
+- The DST decoder (engine/src/main/cpp/dsd/dst), by Peter Ross for FFmpeg,
+  through DSD-Nexus, with changes (see NOTICE.md there). GNU Lesser General
+  Public License, version 2.1 or later. It is a library of its own in the
+  app, libonemusic_dst.so, and can be rebuilt or replaced on its own.
+- Media3's FFmpeg audio decoder
+  (engine/src/main/java/androidx/media3/decoder/ffmpeg and
+  engine/native/ffmpeg/ffmpeg_jni.cc), by The Android Open Source Project,
+  with changes (see the note at the top of each file). Apache License 2.0.
+
+- The exact output to a DAC (engine/src/main/cpp/direct and
+  engine/src/main/java/com/fahadali/onemusic/engine/direct): its USB driver,
+  exclusive stream and format conversion are adapted from Mornye
+  (https://github.com/mornyeapp/Mornye), by zarzet, through BitChord. GNU
+  Lesser General Public License, version 3 (the files say which).
+
+In the app, built from source by the engine's CMake build:
+- Oboe 1.11.0, by The Android Open Source Project. Apache License 2.0.
+- libusb 1.0.27, by its authors (https://libusb.info). GNU Lesser General
+  Public License, version 2.1 or later. It is inside libonemusic_usb.so, which
+  can be rebuilt with another libusb.
+
+In the app, built from source by engine/native/ffmpeg/build.sh:
+- librempeg (https://github.com/librempeg/librempeg, commit
+  8e8b221e207f685119fcfe276ae28c94ff6f5aa0), by Paul B Mahol and the FFmpeg
+  developers: the decoders for Apple Lossless, Dolby and DTS in
+  libffmpegJNI.so. Built without its AGPL parts. GNU General Public License,
+  version 3.
+
+In the app, as libraries (each keeps its own licence; the app lists them under
+Settings > About OneMusic > Open-source licences, with their licence texts):
+- AndroidX (Android Jetpack) libraries, including AndroidX Media (Media3:
+  ExoPlayer, the media session, and Transformer and its effects, which make
+  the lyrics videos), by The Android Open Source Project.
+  Apache License 2.0.
+- SESL builds of AndroidX and Material Components for Android, by tribalfs,
+  based on the libraries of The Android Open Source Project.
+  Apache License 2.0.
+- oneui-design, by Tribalfs, Yanndroid and BlackMesa123. MIT License.
+- One UI icons, by Yanndroid and BlackMesa123 (OneUI Project). MIT License.
+- Kotlin standard library, kotlinx.coroutines, kotlinx.serialization and
+  atomicfu, by JetBrains s.r.o. and Kotlin Programming Language contributors.
+  Apache License 2.0.
+- JetBrains Java Annotations, by JetBrains s.r.o. Apache License 2.0.
+- Lottie for Android, by Airbnb, Inc. Apache License 2.0.
+- Coil, by Coil Contributors. Apache License 2.0.
+- Okio and OkHttp, by Square, Inc. Apache License 2.0. OkHttp contains the
+  Public Suffix List, by the Mozilla Foundation and contributors. Mozilla
+  Public License 2.0.
+- Ktor, by JetBrains s.r.o. and contributors. Apache License 2.0.
+- kotlinx-io, by JetBrains s.r.o. and contributors. Apache License 2.0.
+- innertubex, by MetrolistGroup and contributors. GNU General Public
+  License, version 3. It contains scripts made by EJS
+  (https://github.com/yt-dlp/ejs), by yt-dlp and contributors (The Unlicense),
+  with meriyah, by KFlash and others (ISC License), and astring, by David
+  Bonnet (MIT License), in them.
+- NewPipe Extractor v0.26.3, by Team NewPipe and contributors, without its
+  Utils class (carried in source, above). GNU General Public License,
+  version 3 or later.
+- nanojson, by Matt Mastracci and contributors. Apache License 2.0 or MIT
+  License, at your choice.
+- jsoup, by Jonathan Hedley. MIT License.
+- Rhino, by the Mozilla Foundation and contributors. Mozilla Public License
+  2.0.
+- quickjs-kt, by dokar3. Apache License 2.0. It contains QuickJS, by Fabrice
+  Bellard and Charlie Gordon. MIT License.
+- SLF4J API, by QOS.ch Sarl. MIT License.
+- TagLib for Android, by Kyant. Apache License 2.0. It contains TagLib, by
+  Scott Wheeler, Urs Fleisch and contributors (GNU Lesser General Public
+  License, version 2.1), which contains UTF8-CPP, by Nemanja Trifunovic
+  (Boost Software License 1.0).
+- ZXing core, by ZXing authors. Apache License 2.0.
+- Guava, Dagger, Error Prone annotations, J2ObjC annotations and AutoValue
+  annotations, by Google LLC. Apache License 2.0.
+- JSR 305 annotations (FindBugs). Apache License 2.0.
+- JSpecify annotations, by the JSpecify Authors. Apache License 2.0.
+- javax.inject, by the JSR-330 Expert Group. Apache License 2.0.
+- Jakarta Dependency Injection, by the Eclipse Foundation. Apache License 2.0.
+- HiddenApiRefinePlugin runtime, by Kr328 and RikkaW. MIT License.
+- Checker Framework qualifiers, by the Checker Framework developers.
+  MIT License.
+- Protocol Buffers (protobuf-javalite, and inside AndroidX DataStore), by
+  Google Inc. BSD 3-Clause License.
+- libyuv (inside AndroidX CameraX), by The LibYuv Project Authors.
+  BSD 3-Clause License.
+
+In the app, as fonts (in place of two fonts that libraries bring and that may
+not be redistributed: the SESL index scroller's group mark and the font of
+oneui-design's splash screen):
+- Roboto Bold 2.138, by Christian Robertson for Google. Apache License 2.0.
+  Cut down to Latin characters by fahadalijaved, 2026
+  (res/font/roboto_bold_latin.ttf).
+- The group mark of the index scroller is a one-glyph font made by
+  fahadalijaved, 2026, from the group icon of the One UI icons above.
+  MIT License (assets/sesl_indexscroll_group_font.ttf).
+
+The fonts are built by tools/fonts/build_fonts.py in the source tree.

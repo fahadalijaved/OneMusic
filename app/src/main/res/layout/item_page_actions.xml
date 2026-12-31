@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line over a YouTube Music page's rows, as over a library list's: round grey buttons at its end. Save or Subscribe, Radio and
+     Download, then Shuffle and Play. The page's other actions are in the bar's More options. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/library_header_height"
+    android:gravity="center_vertical|end"
+    android:orientation="horizontal"
+    android:paddingEnd="@dimen/library_header_padding_end">
+
+    <LinearLayout
+        android:id="@+id/actions_row"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal" />
+
+    <ImageButton
+        android:id="@+id/actions_second"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:padding="@dimen/library_header_glyph_inset"
+        android:scaleType="fitCenter" />
+
+    <ImageButton
+        android:id="@+id/actions_main"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:padding="@dimen/library_header_glyph_inset"
+        android:scaleType="fitCenter" />
+</LinearLayout>

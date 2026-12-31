@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where a picture comes from (PictureSheet): up to three ways side by side, each a quarter of the width. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="132dp"
+    android:gravity="center_horizontal"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/space_m"
+    android:paddingBottom="@dimen/space_s"
+    android:weightSum="4">
+
+    <include android:id="@+id/picture_gallery" layout="@layout/item_picture_way" />
+
+    <include android:id="@+id/picture_camera" layout="@layout/item_picture_way" />
+
+    <include android:id="@+id/picture_remove" layout="@layout/item_picture_way" />
+</LinearLayout>

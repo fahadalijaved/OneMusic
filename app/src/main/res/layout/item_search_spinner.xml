@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YouTube Music is being asked (the search page's results, or their next page): One UI's small circular spinner in a row of its
+     own inside the rounded group, the height of a See all row, so the group does not jump when the results come. No shimmer. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/search_line_height">
+
+    <com.fahadali.onemusic.ui.common.BusySpinner
+        android:id="@+id/spinner"
+        android:layout_width="@dimen/button_spinner"
+        android:layout_height="@dimen/button_spinner"
+        android:layout_gravity="center"
+        android:contentDescription="@string/ytm_loading"
+        android:indeterminate="true" />
+</FrameLayout>

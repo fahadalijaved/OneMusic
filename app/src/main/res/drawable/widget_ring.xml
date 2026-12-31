@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Turns on a playlist's button until it plays: three quarters of a circle. -->
+<animated-rotate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/widget_ring_arc"
+    android:pivotX="50%"
+    android:pivotY="50%" />

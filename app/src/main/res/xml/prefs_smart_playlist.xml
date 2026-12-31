@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page of a playlist that fills itself (SmartPlaylistFragment): its name, what it takes and in which order. A new one is made by its
+     last row; one that is there changes as the rows do. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory android:key="group_smart_name">
+        <Preference
+            android:key="smart_name"
+            android:title="@string/smart_name" />
+    </PreferenceCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_smart_rules"
+        android:title="@string/smart_group_rules">
+        <Preference
+            android:key="smart_added"
+            android:title="@string/smart_added" />
+        <Preference
+            android:key="smart_plays"
+            android:title="@string/smart_plays" />
+        <Preference
+            android:key="smart_rested"
+            android:title="@string/smart_rested" />
+        <Preference
+            android:key="smart_released"
+            android:title="@string/smart_released" />
+        <Preference
+            android:key="smart_artist"
+            android:title="@string/smart_artist" />
+        <Preference
+            android:key="smart_genre"
+            android:title="@string/smart_genre" />
+        <SwitchPreferenceCompat
+            android:key="smart_favourites"
+            android:title="@string/smart_favourites" />
+        <SwitchPreferenceCompat
+            android:key="smart_on_phone"
+            android:title="@string/smart_on_phone" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_smart_list"
+        android:title="@string/smart_group_list">
+        <Preference
+            android:key="smart_order"
+            android:title="@string/smart_order" />
+        <Preference
+            android:key="smart_limit"
+            android:title="@string/smart_limit" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="smart_caption"
+        android:title="@string/smart_caption" />
+</PreferenceScreen>

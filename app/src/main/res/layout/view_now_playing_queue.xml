@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The queue in Now Playing (NowPlayingQueue): the songs, running under the page's bar, and over the first of them a line with their
+     order at the start and where the playing one is among them at the end, which scrolls away with them. The colours are the page's. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/np_queue_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="ifContentScrolls"
+        android:paddingHorizontal="@dimen/player_queue_list_side" />
+
+    <LinearLayout
+        android:id="@+id/np_queue_head"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/player_queue_head"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/now_playing_side">
+
+        <LinearLayout
+            android:id="@+id/np_queue_order"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="@dimen/space_s">
+
+            <ImageView
+                android:id="@+id/np_queue_order_glyph"
+                android:layout_width="@dimen/row_icon"
+                android:layout_height="@dimen/row_icon"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_oui_list_sort" />
+
+            <TextView
+                android:id="@+id/np_queue_order_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.OneMusic.PlayerQueueHead" />
+        </LinearLayout>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/np_queue_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.OneMusic.PlayerQueueCount" />
+    </LinearLayout>
+</FrameLayout>

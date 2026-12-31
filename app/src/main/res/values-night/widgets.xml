@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Night: the music widgets' card and text before their first update. -->
+<resources>
+    <color name="widget_surface">#FF17171A</color>
+    <color name="widget_text">#FFFFFFFF</color>
+    <color name="widget_text_secondary">#B3FFFFFF</color>
+    <color name="widget_track">#33FFFFFF</color>
+</resources>

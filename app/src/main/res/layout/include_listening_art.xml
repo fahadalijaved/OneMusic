@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small cover with the note while there is none. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/listening_art_box"
+    android:layout_width="@dimen/track_art"
+    android:layout_height="@dimen/track_art"
+    android:importantForAccessibility="no">
+
+    <ImageView
+        android:layout_width="@dimen/row_icon"
+        android:layout_height="@dimen/row_icon"
+        android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_oui_audio_outline"
+        app:tint="?android:attr/textColorSecondary" />
+
+    <ImageView
+        android:id="@+id/listening_art"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+</FrameLayout>

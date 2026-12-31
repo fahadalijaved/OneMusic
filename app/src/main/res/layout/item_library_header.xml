@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The line above a library list, on the page colour, as One UI 9.5's music has it: at the start the sort (its glyph and the sort's name
+     in grey, a button that opens the sort menu; a page that cannot be sorted has nothing there), at the end Shuffle and Play, two quiet
+     grey circles, with Download before them where a page has it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/library_header_height"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/library_header_padding_start"
+    android:paddingEnd="@dimen/library_header_padding_end">
+
+    <LinearLayout
+        android:id="@+id/header_sort"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_min"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/library_header_sort_space">
+
+        <ImageView
+            android:id="@+id/header_sort_icon"
+            android:layout_width="@dimen/row_icon"
+            android:layout_height="@dimen/row_icon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_list_sort"
+            app:tint="@color/list_text_second" />
+
+        <TextView
+            android:id="@+id/header_sort_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/library_header_sort_space"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.OneMusic.HeaderSort" />
+    </LinearLayout>
+
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Favourites and the user's own playlists: Download, its ring while the songs come in, filled once they are all here. -->
+    <ImageButton
+        android:id="@+id/header_download"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:contentDescription="@string/download"
+        android:padding="@dimen/library_header_glyph_inset"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_oui_download"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/header_shuffle"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:contentDescription="@string/action_shuffle_all"
+        android:padding="@dimen/library_header_glyph_inset"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_oui_shuffle" />
+
+    <ImageButton
+        android:id="@+id/header_play"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:contentDescription="@string/action_play_all"
+        android:padding="@dimen/library_header_glyph_inset"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_oui_control_play" />
+</LinearLayout>

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Now Playing's menu (NowPlayingMenu), a popup at the bar's More button. What has a button on the page is not here again; items that do
+     not apply to the song are left out. "Go to" and "Lyrics" open a second popup with what stands under them here (NowPlayingMenu.Group). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/np_menu_radio"
+        android:title="@string/menu_start_radio" />
+    <item
+        android:id="@+id/np_menu_go"
+        android:title="@string/now_playing_menu_go" />
+    <item
+        android:id="@+id/np_menu_album"
+        android:title="@string/menu_go_to_album" />
+    <item
+        android:id="@+id/np_menu_artist"
+        android:title="@string/menu_go_to_artist" />
+    <!-- Shown when what is playing has a page. -->
+    <item
+        android:id="@+id/np_menu_source"
+        android:title="@string/now_playing_from" />
+    <item
+        android:id="@+id/np_menu_related"
+        android:title="@string/menu_related" />
+    <item
+        android:id="@+id/np_menu_download"
+        android:title="@string/download" />
+    <item
+        android:id="@+id/np_menu_sleep_timer"
+        android:title="@string/menu_sleep_timer" />
+    <item
+        android:id="@+id/np_menu_play_speed"
+        android:title="@string/menu_play_speed" />
+    <item
+        android:id="@+id/np_menu_together"
+        android:title="@string/listen_together_title" />
+    <item
+        android:id="@+id/np_menu_lyrics"
+        android:title="@string/now_playing_menu_lyrics" />
+    <!-- Shown only while the lyrics show (NowPlayingLyrics). -->
+    <group android:id="@+id/np_menu_group_lyrics">
+        <item
+            android:id="@+id/np_menu_lyrics_timing"
+            android:title="@string/menu_lyrics_timing" />
+        <item
+            android:id="@+id/np_menu_lyrics_source"
+            android:title="@string/menu_lyrics_source" />
+        <item
+            android:id="@+id/np_menu_lyrics_translate"
+            android:title="@string/menu_lyrics_translate" />
+        <!-- Shown when there are lines to pick. -->
+        <item
+            android:id="@+id/np_menu_lyrics_share"
+            android:title="@string/menu_lyrics_share" />
+    </group>
+    <!-- Shown only while the queue shows (NowPlayingQueue). -->
+    <group android:id="@+id/np_menu_group_queue">
+        <item
+            android:id="@+id/np_menu_queue_open"
+            android:title="@string/now_playing_queue_page" />
+        <item
+            android:id="@+id/np_menu_queue_clear"
+            android:title="@string/queue_menu_clear" />
+    </group>
+    <item
+        android:id="@+id/np_menu_delete"
+        android:title="@string/menu_delete" />
+    <item
+        android:id="@+id/np_menu_share"
+        android:title="@string/menu_share" />
+    <item
+        android:id="@+id/np_menu_details"
+        android:title="@string/menu_details" />
+    <item
+        android:id="@+id/np_menu_set_as"
+        android:title="@string/menu_set_as" />
+    <item
+        android:id="@+id/np_menu_edit"
+        android:title="@string/menu_edit_song" />
+    <item
+        android:id="@+id/np_menu_settings"
+        android:title="@string/settings_title" />
+</menu>

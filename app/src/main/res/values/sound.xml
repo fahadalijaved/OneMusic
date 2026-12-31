@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound: where the music plays (the output sheet), and the Sound page. -->
+<resources>
+    <string name="output_title">Audio output</string>
+    <string name="output_phone">This phone</string>
+    <string name="output_wired">Wired headphones</string>
+    <string name="output_tv">TV</string>
+    <string name="output_other">Connected speaker</string>
+    <string name="output_playing_here">Playing here</string>
+    <!-- The Bluetooth device playing: how the sound gets there. -->
+    <string name="output_show_codec">Playing here. Tap for codec details</string>
+    <!-- Allowed, but the phone only says it as a device connects. -->
+    <string name="output_codec_later">The codec shows the next time it connects</string>
+    <string name="output_bits">%1$d-bit</string>
+    <string name="output_ldac_adaptive">Adaptive bitrate</string>
+    <string name="output_connect">Connect a Bluetooth device</string>
+    <string name="output_more">Media output</string>
+    <string name="output_speaker">Speaker</string>
+    <!-- For TalkBack, where the name alone does not say what it is: "Bedroom, TV". -->
+    <string name="output_named">%1$s, %2$s</string>
+    <!-- How a device is reached, when another has the same name. -->
+    <string name="output_over_bluetooth">Bluetooth</string>
+    <string name="output_over_wifi">Wi-Fi</string>
+    <!-- What a tap on the player's line does, for TalkBack. -->
+    <string name="output_choose">Choose where it plays</string>
+    <!-- The player's button, for TalkBack: "Audio output, Galaxy Buds4 Pro". -->
+    <string name="output_button">Audio output, %1$s</string>
+
+    <!-- A TV or speaker on the same Wi-Fi: its row in the output sheet, the player's line, and what is said in passing. %1$s is its name. -->
+    <string name="cast_connecting">Connecting…</string>
+    <string name="cast_connecting_to">Connecting to %1$s…</string>
+    <!-- Also while it is paused there. -->
+    <string name="cast_on">On %1$s</string>
+    <!-- It fetches the song, or is looked for after the Wi-Fi dropped out. -->
+    <string name="cast_waiting">Waiting…</string>
+    <string name="cast_waiting_for">Waiting for %1$s…</string>
+    <string name="cast_searching">Looking for TVs and speakers…</string>
+    <string name="cast_none_found">No TVs found. They need Google Cast and the same Wi-Fi.</string>
+    <string name="cast_not_together">TVs can\'t be used while you listen together</string>
+    <string name="cast_volume">Volume, %1$s</string>
+    <string name="cast_not_reached">Couldn\'t connect to %1$s</string>
+    <string name="cast_lost">Music paused: lost the connection to %1$s</string>
+    <string name="cast_taken">Music paused: OneMusic was closed on %1$s</string>
+    <string name="cast_cannot_play">Skipped “%2$s”: %1$s can\'t play it</string>
+    <string name="cast_plays_none">Music paused: %1$s can\'t play these songs</string>
+
+    <!-- The Sound page. -->
+    <string name="sound_title">Sound</string>
+    <string name="sound_off">Off</string>
+    <string name="sound_group_equalizer">Equaliser</string>
+    <string name="sound_equalizer">Use equaliser</string>
+    <string name="sound_preset_flat">Normal</string>
+    <string name="sound_preset_bass">Bass</string>
+    <string name="sound_preset_vocals">Vocals</string>
+    <string name="sound_preset_bright">Bright</string>
+    <string name="sound_preset_pop">Pop</string>
+    <string name="sound_preset_rock">Rock</string>
+    <string name="sound_preset_hiphop">Hip-hop</string>
+    <string name="sound_preset_electronic">Electronic</string>
+    <string name="sound_preset_acoustic">Acoustic</string>
+    <string name="sound_preset_classical">Classical</string>
+    <string name="sound_preset_jazz">Jazz</string>
+    <string name="sound_preset_spoken">Podcast</string>
+    <string name="sound_preset_custom">Custom</string>
+    <string name="sound_bass">Bass boost</string>
+    <string name="sound_treble">Treble boost</string>
+    <string name="sound_width">Wide stereo</string>
+    <string name="sound_even">Even volume</string>
+    <string name="sound_even_short">Even volume</string>
+    <!-- %1$s: the TV or speaker the music plays on. -->
+    <string name="sound_away">The music is playing on %1$s now. These settings only change the sound of this phone.</string>
+    <string name="sound_even_summary">Loud and quiet songs play at about the same volume.</string>
+    <string name="sound_sing_along">Sing along</string>
+    <string name="sound_quiet_voice">Lower the vocals</string>
+    <string name="sound_key">Key</string>
+    <string name="sound_key_original">Original</string>
+    <string name="sound_sing_caption">Lower the vocals works best when the singer is in the middle of the mix. It turns off when OneMusic closes.</string>
+    <string name="sound_phone">Phone sound settings</string>
+    <string name="sound_phone_summary">Dolby Atmos, Adapt sound and more</string>
+    <string name="sound_reset">Reset sound</string>
+    <!-- A band for TalkBack: "125 hertz, +2.5 decibels". -->
+    <string name="equalizer_band">%1$s, %2$s decibels</string>
+    <string name="equalizer_hz">%1$d hertz</string>
+    <string name="equalizer_khz">%1$d kilohertz</string>
+    <dimen name="equalizer_height">220dp</dimen>
+    <dimen name="equalizer_label">11sp</dimen>
+    <dimen name="equalizer_figure">13sp</dimen>
+</resources>

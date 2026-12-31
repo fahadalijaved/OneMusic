@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One UI's curve for the player's buttons (Ease.SOFT). -->
+<pathInterpolator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:controlX1="0.33"
+    android:controlX2="0.4"
+    android:controlY1="0"
+    android:controlY2="1" />

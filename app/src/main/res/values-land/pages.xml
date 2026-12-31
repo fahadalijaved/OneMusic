@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sideways the picture is in a column of its own beside the list: half of that column. -->
+    <item name="page_art_part" type="dimen" format="float">0.5</item>
+    <dimen name="shelf_circle">88dp</dimen>
+</resources>

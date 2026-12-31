@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A page of YouTube Music cards (Show all, and the YouTube Music tab's chips' pages): back arrow and the page's name in a bar that
+     stays collapsed (Charts: its sections' sub-tabs under it), then the cards (a grid, or shelves that scroll sideways) running to the pane's edges. A spinner while it loads;
+     the empty state when it is offline, failed or has nothing. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/browse_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:expanded="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+    <!-- Charts: one sub-tab per section the chart returns. -->
+    <dev.oneuiproject.oneui.widget.MarginsTabLayout
+        android:id="@+id/browse_tabs"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/tab_strip_gap"
+        android:visibility="gone"
+        app:seslTabStyle="Sub"
+        app:tabGravity="center"
+        app:tabMode="scrollable" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/browse_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:scrollbarStyle="outsideOverlay"
+            android:visibility="gone" />
+
+        <com.fahadali.onemusic.ui.common.EmptyStateView
+            android:id="@+id/browse_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:visibility="gone" />
+
+        <com.fahadali.onemusic.ui.common.LoadingView
+            android:id="@+id/browse_loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="gone" />
+    </FrameLayout>
+    </LinearLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

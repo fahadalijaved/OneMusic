@@ -1,0 +1,68 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Tests and a debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # GitHub Packages (the One UI libraries), read by settings.gradle.kts.
+      GPR_USER: ${{ github.actor }}
+      GPR_KEY: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # The Gradle daemon asks for JDK 24 (gradle/gradle-daemon-jvm.properties); with this one nothing is downloaded.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '24'
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      # The engine's own native code (engine/src/main/cpp) is built with these.
+      - name: Install the NDK and CMake
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
+
+      - name: Unit tests
+        run: ./gradlew :engine:testDebugUnitTest :app:testDebugUnitTest
+
+      # Signed with a throwaway key: to try a change, not to install over a release.
+      - name: Build a debug APK
+        run: ./gradlew :app:assembleDebug
+
+      # Libraries can bring fonts whose licence forbids redistribution: every font in the APK must name an open licence.
+      - name: Font licences
+        run: python3 tools/font-licence-check.py "$(ls app/build/outputs/apk/debug/*.apk)"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: onemusic-debug-arm64
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/
+            engine/build/reports/tests/
+          retention-days: 7

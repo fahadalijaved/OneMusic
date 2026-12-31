@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Edit song info: a song's More options > Edit song info. -->
+<resources>
+    <string name="menu_edit_song">Edit song info</string>
+    <string name="edit_song_title">Title</string>
+    <string name="edit_song_artist">Artist</string>
+    <string name="edit_song_album">Album</string>
+    <string name="edit_song_album_artist">Album artist</string>
+    <string name="edit_song_genre">Genre</string>
+    <string name="edit_song_year">Year</string>
+    <string name="edit_song_track">Track number</string>
+    <!-- TalkBack: a field's button, with the field's name. -->
+    <string name="edit_song_field_add">Add %1$s</string>
+    <string name="edit_song_field_clear">Clear %1$s</string>
+    <string name="edit_song_add_picture">Add picture</string>
+    <string name="edit_song_change_picture">Change picture</string>
+    <string name="edit_song_gallery">Gallery</string>
+    <string name="edit_song_camera">Camera</string>
+    <string name="edit_song_remove">Remove</string>
+    <string name="edit_song_save">Save</string>
+    <string name="edit_song_discard">Discard</string>
+    <string name="edit_song_leave">Save your changes or discard them?</string>
+    <string name="edit_song_saving">Saving…</string>
+    <string name="edit_song_saved">Song info saved</string>
+    <string name="edit_song_failed">Couldn\'t save. The song wasn\'t changed.</string>
+    <string name="edit_song_needs_storage">OneMusic needs access to storage to save</string>
+    <!-- A save that was cut short: just now, and the last time (the app was closed in the middle of it). -->
+    <string name="edit_song_unfinished_title">Finish saving</string>
+    <string name="edit_song_unfinished_now">The song was only partly saved, so it may not play properly. OneMusic has a complete copy and can finish saving it.</string>
+    <string name="edit_song_unfinished_before">Your last changes to this song were only partly saved, so it may not play properly. OneMusic has a complete copy and can finish saving it.</string>
+    <string name="edit_song_finish">Finish</string>
+    <string name="edit_song_later">Later</string>
+    <string name="edit_song_no_room">Not enough storage space to save</string>
+    <string name="edit_song_unreadable">This song\'s info can\'t be edited</string>
+    <string name="edit_song_picture_failed">Couldn\'t open this picture</string>
+
+    <!-- The name over a field, One UI's music app's own blue (values-night). -->
+    <color name="edit_label_on">#376FDE</color>
+
+    <dimen name="edit_art">168dp</dimen>
+    <dimen name="edit_art_radius">12dp</dimen>
+</resources>

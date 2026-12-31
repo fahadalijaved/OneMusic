@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row under the finger, or with the keyboard's focus, before Android 10 (drawable-v29 has One UI's own). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/press_shade">
+    <item
+        android:id="@android:id/mask"
+        android:drawable="@android:color/white" />
+</ripple>

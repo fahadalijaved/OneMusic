@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening: a picture of it in bars. -->
+<com.fahadali.onemusic.ui.listening.BarsView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/listening_bars" />

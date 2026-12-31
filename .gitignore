@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+
+# Kotlin
+.kotlin/
+
+# Local configuration (SDK path, keys)
+local.properties
+keystore.properties
+
+# Signing keys
+*.keystore
+*.jks
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+.navigation/
+captures/
+
+# Native builds
+.cxx/
+.externalNativeBuild/
+
+# Built packages
+*.apk
+*.aab
+
+# JVM crash and heap dumps, logs, OS files
+hs_err_pid*.log
+*.hprof
+*.log
+.DS_Store
+Thumbs.db
+.wrangler/

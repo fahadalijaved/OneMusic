@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The library's snackbar is as wide as One UI has it on a large screen, but the frame round it kept Material's own limits there and cut
+     its ends off: none, as on a phone. -->
+<resources>
+    <dimen name="design_snackbar_max_width">-1px</dimen>
+    <dimen name="design_snackbar_min_width">-1px</dimen>
+    <dimen name="design_snackbar_extra_spacing_horizontal">0dp</dimen>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The update page's menu (UpdateFragment): what the app does about newer versions by itself, and when it last had one. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/update_menu_auto"
+        android:title="@string/update_auto"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/update_menu_last"
+        android:title="@string/update_last"
+        app:showAsAction="never" />
+</menu>

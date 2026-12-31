@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening (ListeningFragment): the bar with Share, then the page as one list, or the empty state before anything was played. -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/listening_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true"
+    app:title="@string/listening_title">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/listening_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/listening_side"
+            android:scrollbarStyle="outsideOverlay" />
+
+        <com.fahadali.onemusic.ui.common.EmptyStateView
+            android:id="@+id/listening_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingHorizontal="@dimen/space_xl"
+            android:visibility="gone" />
+    </FrameLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

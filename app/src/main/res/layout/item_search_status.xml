@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Why the YouTube Music section has no songs ("You're offline"), in the secondary text colour where the rows' pictures start, with
+     Retry in the accent at the end when asking again can help. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/search_line_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/track_row_padding_start"
+    android:paddingEnd="@dimen/space_xs">
+
+    <TextView
+        android:id="@+id/status_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingTop="@dimen/space_s"
+        android:paddingBottom="@dimen/space_s"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />
+
+    <TextView
+        android:id="@+id/status_action"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/touch_min"
+        android:background="?android:attr/selectableItemBackground"
+        android:gravity="center"
+        android:paddingHorizontal="@dimen/heading_word_side"
+        android:textAppearance="@style/TextAppearance.OneMusic.HeadingWord" />
+</LinearLayout>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search page (the main screen's Search): its field, its filter tabs, the headings over each kind of result, recent searches. -->
+<resources>
+    <string name="search_hint">Songs, albums, artists</string>
+    <!-- The search field's buttons. -->
+    <string name="search_leave">Close search</string>
+    <string name="search_clear">Clear the words</string>
+    <string name="search_voice">Voice search</string>
+
+    <!-- Filter tabs under the field, and the headings over each kind of result. -->
+    <string name="search_filter_all">All</string>
+    <string name="search_on_phone">On this phone</string>
+    <string name="search_songs">Songs</string>
+    <string name="search_videos">Videos</string>
+    <string name="search_albums">Albums</string>
+    <string name="search_artists">Artists</string>
+    <string name="search_folders">Folders</string>
+    <string name="search_playlists">Playlists</string>
+    <string name="search_library">Your library</string>
+
+    <!-- Headings: the search's top result, what YouTube Music suggests while typing, and the empty page's pages to look round. -->
+    <string name="search_top_result">Top result</string>
+    <string name="search_suggestions">Suggestions</string>
+    <string name="search_browse">Browse</string>
+    <!-- A suggestion's arrow, which puts its words in the field without searching. %1$s: the words. -->
+    <string name="search_fill">Edit %1$s in the search field</string>
+    <!-- The top result's Play. %1$s: the song. -->
+    <string name="search_play">Play %1$s</string>
+
+    <!-- What the arrow over the first few results of a kind says (TalkBack). -->
+    <plurals name="search_see_all_songs">
+        <item quantity="one">See all %d song</item>
+        <item quantity="other">See all %d songs</item>
+    </plurals>
+    <plurals name="search_see_all_albums">
+        <item quantity="one">See all %d album</item>
+        <item quantity="other">See all %d albums</item>
+    </plurals>
+    <plurals name="search_see_all_artists">
+        <item quantity="one">See all %d artist</item>
+        <item quantity="other">See all %d artists</item>
+    </plurals>
+    <plurals name="search_see_all_folders">
+        <item quantity="one">See all %d folder</item>
+        <item quantity="other">See all %d folders</item>
+    </plurals>
+    <plurals name="search_see_all_playlists">
+        <item quantity="one">See all %d playlist</item>
+        <item quantity="other">See all %d playlists</item>
+    </plurals>
+
+    <!-- Recent searches, shown while nothing is typed. %1$s: what was searched for. -->
+    <string name="search_recent">Recent searches</string>
+    <string name="search_clear_all">Clear all</string>
+    <string name="search_remove_recent">Remove %1$s from recent searches</string>
+    <string name="search_recents_empty">No recent searches</string>
+    <string name="search_recents_off">Recent searches are turned off. You can turn them on in Settings, under Storage and data.</string>
+
+    <!-- A recent result's kind, on its second line. -->
+    <string name="search_kind_song">Song</string>
+    <string name="search_kind_album">Album</string>
+    <string name="search_kind_artist">Artist</string>
+    <string name="search_kind_folder">Folder</string>
+    <string name="search_kind_playlist">Playlist</string>
+    <!-- A YouTube Music page that is no album, artist or playlist (a podcast show). -->
+    <string name="search_kind_online">YouTube Music</string>
+    <string name="search_kind_video">Video</string>
+
+    <!-- Nothing found; and the line under it while the phone's music may not be read. -->
+    <string name="search_no_results">No results</string>
+    <string name="search_no_access">To search the music on this phone, allow OneMusic to read it.</string>
+
+    <!-- YouTube Music's part of the results: offline (over the phone's results), failed, its next page failed. -->
+    <string name="search_online_failed">Couldn\'t search YouTube Music</string>
+    <string name="search_more_failed">Couldn\'t load more results</string>
+</resources>

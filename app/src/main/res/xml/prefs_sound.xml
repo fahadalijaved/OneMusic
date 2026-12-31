@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Playback > Sound (SoundFragment binds every row). -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <!-- While the music plays on a TV or speaker of the Wi-Fi: this page is not for its sound. -->
+    <androidx.preference.SeslPreferenceCaption
+        android:key="sound_away"
+        app:isPreferenceVisible="false" />
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_equalizer"
+        android:title="@string/sound_group_equalizer">
+        <SwitchPreferenceCompat
+            android:key="sound_on"
+            android:title="@string/sound_equalizer" />
+        <com.fahadali.onemusic.ui.sound.EqualizerPreference
+            android:key="equalizer" />
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="sound_bass"
+            android:max="10"
+            android:title="@string/sound_bass"
+            app:min="0"
+            app:updatesContinuously="true" />
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="sound_treble"
+            android:max="10"
+            android:title="@string/sound_treble"
+            app:min="0"
+            app:updatesContinuously="true" />
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="sound_width"
+            android:max="10"
+            android:title="@string/sound_width"
+            app:min="0"
+            app:updatesContinuously="true" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <PreferenceCategory android:key="group_even">
+        <SwitchPreferenceCompat
+            android:key="even_volume"
+            android:summary="@string/sound_even_summary"
+            android:title="@string/sound_even" />
+    </PreferenceCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_sing"
+        android:title="@string/sound_sing_along">
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="quiet_voice"
+            android:max="10"
+            android:title="@string/sound_quiet_voice"
+            app:min="0"
+            app:updatesContinuously="true" />
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="pitch"
+            android:max="12"
+            android:title="@string/sound_key"
+            app:centerBasedSeekBar="true"
+            app:min="0"
+            app:updatesContinuously="true" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="sing_caption"
+        android:title="@string/sound_sing_caption" />
+
+    <PreferenceCategory android:key="group_sound_more">
+        <!-- Lossless songs straight to a DAC; its summary the way chosen. -->
+        <Preference
+            android:key="sound_dac"
+            android:title="@string/dac_title" />
+        <Preference
+            android:key="sound_phone"
+            android:summary="@string/sound_phone_summary"
+            android:title="@string/sound_phone" />
+        <Preference
+            android:key="sound_reset"
+            android:title="@string/sound_reset" />
+    </PreferenceCategory>
+</PreferenceScreen>

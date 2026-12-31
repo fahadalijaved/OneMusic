@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One UI 9.5's values of the library's own parts, where the public library still has the older ones: its names, with what the version in
+     9.5 gives them. Nothing here is a taste of ours; a part of our own belongs in dimens.xml or colors.xml. -->
+<resources>
+    <dimen name="sesl_appbar_suggest_button_top_margin">12dp</dimen>
+    <dimen name="sesl_appbar_viewpager_height">164dp</dimen>
+    <dimen name="sesl_appbar_viewpager_margin_horizontal">10dp</dimen>
+    <dimen name="sesl_design_snackbar_layout_padding_bottom">79dp</dimen>
+    <dimen name="sesl_design_snackbar_suggest_action_padding_horizontal">20dp</dimen>
+    <dimen name="sesl_design_snackbar_suggest_out_transition_height">16dp</dimen>
+    <dimen name="sesl_fast_scroll_additional_touch_area">11dp</dimen>
+    <dimen name="sesl_fast_scroll_thumb_margin_end">8dp</dimen>
+    <dimen name="sesl_fast_scroll_thumb_width">15dp</dimen>
+    <item name="sesl_figma_non_blur_bg_alpha_lg" format="float" type="dimen">0.98</item>
+    <item name="sesl_figma_non_blur_bg_alpha_md" format="float" type="dimen">0.96</item>
+    <item name="sesl_figma_non_blur_bg_alpha_sm" format="float" type="dimen">0.96</item>
+    <dimen name="sesl_preference_item_icon_size">34dp</dimen>
+    <dimen name="sesl_preference_item_padding_vertical">12dp</dimen>
+    <item name="sesl_spot_shadow_alpha_light" format="float" type="dimen">0.14</item>
+    <color name="design_snackbar_background_color">#4D4D52</color>
+    <color name="oui_des_btn_contained_primary_text">#FAFAFF</color>
+    <color name="sesl_appbar_suggest_sub_title_dark">#A3A3A7</color>
+    <color name="sesl_circular_seekbar_color">#1A17171A</color>
+    <color name="sesl_design_snackbar_suggest_action_background_color">#FCFCFF</color>
+    <color name="sesl_design_snackbar_suggest_background_color">#4D4D52</color>
+    <color name="sesl_dotted_line_color">#FCFCFF</color>
+    <color name="sesl_edit_text_tint_color_dark">#E9E9EC</color>
+    <color name="sesl_edit_text_tint_color_light">#010102</color>
+    <color name="sesl_extended_appbar_subtitle_dark">#B7B7BB</color>
+    <color name="sesl_floating_pane_background_color">#FCFCFF</color>
+    <color name="sesl_floating_pane_drag_handler_color">#804D4D52</color>
+    <color name="sesl_floating_pane_menu_icon_dark">#CCCCCE</color>
+    <color name="sesl_floating_pane_resize_background_color">#1A010102</color>
+    <color name="sesl_floating_toolbar_background_color_dark">#3A3A3D</color>
+    <color name="sesl_floating_toolbar_background_color_light">#FCFCFF</color>
+    <color name="sesl_functional_orange_text_dark">#FA9564</color>
+    <color name="sesl_grid_medium_size_color">#848487</color>
+    <color name="sesl_grid_small_size_color">#848487</color>
+    <color name="sesl_list_go_to_top_arrow_bottom_dark">#FCFCFF</color>
+    <color name="sesl_list_go_to_top_arrow_bottom_light">#797979</color>
+    <color name="sesl_list_go_to_top_arrow_top_light">#A9A9A9</color>
+    <color name="sesl_menu_popup_background_stroke_color">#3A3A3D</color>
+    <color name="sesl_menu_popup_background_stroke_color_dark">#FCFCFF</color>
+    <color name="sesl_popup_menu_divider_color_dark">#636368</color>
+    <color name="sesl_popup_menu_divider_color_light">#CCCCCE</color>
+    <color name="sesl_search_view_icon_color_dark">#FCFCFF</color>
+    <color name="sesl_snackbar_action_ripple_color">#29FFFFFF</color>
+
+    <!-- A slider's ring is drawn inside its size: 20 and 13dp across. The library puts half its line outside. -->
+    <dimen name="sesl_seekbar_mode_expand_thumb_radius">9dp</dimen>
+    <dimen name="sesl_seekbar_thumb_radius">5.5dp</dimen>
+
+    <!-- As the library has them on the smallest screens; values-sw320dp and values-w251dp have One UI 9.5's. -->
+    <dimen name="oui_des_widget_item_vertical_padding">8dp</dimen>
+    <dimen name="sesl_list_image_end_padding">9dp</dimen>
+</resources>

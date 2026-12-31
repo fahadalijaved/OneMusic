@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound > USB DAC. -->
+<resources>
+    <string name="dac_title">USB DAC</string>
+    <string name="dac_group_way">Exact output</string>
+    <string name="dac_mode">Lossless songs</string>
+    <string name="dac_mode_off">Through Android, as usual</string>
+    <string name="dac_mode_android">Exact, through Android</string>
+    <string name="dac_mode_direct">Exact, straight to the USB DAC</string>
+    <string name="dac_mode_exclusive">Exact, to the headphone socket</string>
+    <string name="dac_mode_off_about">Works with everything</string>
+    <string name="dac_mode_android_about">Android 14\'s own exact mode. Try this first: Android keeps control of the DAC</string>
+    <string name="dac_mode_direct_about">OneMusic drives the DAC by itself, for DACs Android has no exact mode for. Other apps can\'t play on it meanwhile</string>
+    <string name="dac_mode_exclusive_about">For music players with a DAC of their own</string>
+    <string name="dac_status">Status</string>
+    <string name="dac_status_none">No USB DAC connected</string>
+    <string name="dac_status_waiting">Ready. Play a lossless song.</string>
+    <!-- %1$s: the DAC's name, %2$s: "96 kHz", %3$d: bits. -->
+    <string name="dac_status_exact">%1$s · %2$s, %3$d-bit, exact</string>
+    <string name="dac_status_converted">%1$s · %2$s, %3$d-bit, converted</string>
+    <string name="dac_status_asked">%1$s · %2$s, %3$d-bit. Android doesn\'t say whether it is exact.</string>
+    <string name="dac_status_refused">The last song went through Android: %1$s</string>
+    <string name="dac_refused_format">the DAC doesn\'t take its format</string>
+    <string name="dac_refused_volume">the DAC\'s volume can\'t be set from the phone</string>
+    <string name="dac_refused_permission">OneMusic may not use the DAC</string>
+    <string name="dac_refused_busy">another app is using the DAC</string>
+    <string name="dac_refused_other">the DAC didn\'t open</string>
+    <string name="dac_volume">DAC volume</string>
+    <string name="dac_group_more">When the DAC has limits</string>
+    <string name="dac_convert">Convert songs it can\'t play</string>
+    <string name="dac_convert_summary">To the closest format the DAC supports.</string>
+    <string name="dac_fixed">Allow a fixed volume</string>
+    <string name="dac_fixed_summary">Also use a DAC whose volume the phone can\'t change.</string>
+    <string name="dac_fixed_warning">The DAC will play at full level</string>
+    <string name="dac_fixed_warning_text">The phone can\'t turn it down. Turn your amplifier or headphones all the way down before you play.</string>
+    <string name="dac_fixed_allow">Allow</string>
+    <string name="dac_caption">Exact means every sample reaches the DAC as it is in the file. The equaliser, even volume, crossfade and play speed don\'t apply then, and the volume keys change the DAC\'s own volume.\n\nThis is new: it has not been tried on a real DAC yet. Start with the volume low.</string>
+</resources>

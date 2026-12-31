@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen music widgets (com.fahadali.onemusic.widget) and their settings page. -->
+<resources>
+    <string name="widget_label">Music</string>
+    <string name="widget_description">What\'s playing, its progress, the controls, Favourite and the queue.</string>
+
+    <string name="widget_idle_title">Play music</string>
+    <string name="widget_idle_subtitle">Pick up where you left off</string>
+    <string name="widget_up_next">Up next</string>
+    <string name="widget_open_app">Open OneMusic</string>
+    <!-- The bar's Shuffle and Repeat, as TalkBack says them. -->
+    <string name="widget_shuffle_on">Shuffle, on</string>
+    <string name="widget_shuffle_off">Shuffle, off</string>
+    <string name="widget_repeat_off">Repeat, off</string>
+    <string name="widget_repeat_all">Repeat, all songs</string>
+    <string name="widget_repeat_one">Repeat, this song</string>
+    <!-- The bar's one line: the song and who it is by. -->
+    <string name="widget_song_line">%1$s - %2$s</string>
+    <string name="widget_cover">Cover of %1$s. Opens Now Playing</string>
+
+    <!-- The playlist widget. -->
+    <string name="playlists_widget_label">Playlists</string>
+    <string name="playlists_widget_description">Your pins, Favourites and playlists, to play from the home screen.</string>
+    <string name="playlists_widget_empty">Pin a playlist in OneMusic to see it here</string>
+    <!-- %1$s: the playlist's name. -->
+    <string name="playlists_widget_play">Play %1$s</string>
+    <string name="playlists_widget_pause">Pause %1$s</string>
+    <string name="playlists_widget_open">Open %1$s</string>
+    <!-- The last place in the widget: turns to the next playlists, and from the last ones back to the first. -->
+    <string name="playlists_widget_more">More</string>
+    <string name="playlists_widget_first">Back to first</string>
+    <string name="playlists_widget_failed">Couldn\'t play %1$s</string>
+
+    <string name="widget_settings_title">Widget settings</string>
+    <string name="widget_settings_done">Done</string>
+    <!-- The widget's card: whether there is one, and how solid it is over the wallpaper. -->
+    <string name="widget_settings_background">Background</string>
+    <string name="widget_settings_opacity">Opacity</string>
+    <string name="widget_settings_opacity_value">%1$d percent</string>
+    <!-- The listening widget's: a plain card, or one in the colours of the time of day. -->
+    <string name="widget_settings_type">Background type</string>
+    <string name="widget_settings_type_basic">Basic</string>
+    <string name="widget_settings_type_dynamic">Dynamic colour</string>
+    <string name="widget_settings_theme">Colours</string>
+    <string name="widget_settings_theme_system">Same as phone</string>
+    <string name="widget_settings_theme_light">Light</string>
+    <string name="widget_settings_theme_dark">Dark</string>
+    <string name="widget_settings_colourful">Colourful</string>
+    <string name="widget_settings_colourful_summary">Tint the widget with the colour of the song\'s cover.</string>
+    <string name="widget_settings_colourful_lists_summary">Tint the widget with the colour of a cover.</string>
+    <string name="widget_settings_colour_from">Colour from</string>
+    <string name="widget_settings_colour_from_song">The song in the player</string>
+    <string name="widget_settings_colour_from_list">The playlist</string>
+    <string name="widget_settings_lists">Playlists</string>
+    <string name="widget_settings_lists_auto">Automatic</string>
+    <plurals name="widget_settings_lists_picked">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="widget_settings_lists_auto_summary">Automatic: your pins, Favourites, then your playlists</string>
+    <!-- A playlist of the YouTube Music account among those on the phone. -->
+    <string name="widget_settings_lists_online">%1$s · YouTube Music</string>
+    <!-- The outline of a 2x2 widget: the usual corners, or a leaf with one or two sharp ones. -->
+    <string name="widget_settings_shape">Background shape</string>
+    <string name="widget_shape_default">Rounded</string>
+    <string name="widget_shape_leaf">Leaf %1$d</string>
+    <string name="widget_settings_group_content">Content</string>
+    <string name="widget_settings_cover">Show cover</string>
+    <string name="widget_settings_caption">On One UI the home screen blurs the wallpaper behind the widget. Other launchers show the card without the blur.</string>
+
+    <!-- One UI's card tone: the card before the first update, and the widget's card with Colourful off (WidgetColours). -->
+    <color name="widget_surface">#FFFCFCFF</color>
+    <color name="widget_text">#FF111111</color>
+    <color name="widget_text_secondary">#B3111111</color>
+    <!-- An empty cover's box; from Android 12 on the widget gives it its colour (values-v31). -->
+    <color name="widget_cover_fill">#1F808080</color>
+    <color name="widget_track">#33111111</color>
+
+    <dimen name="widget_radius">24dp</dimen>
+
+    <!-- The settings page: the widget at the top, the least room round it, the page between it and the options; the shapes. -->
+    <dimen name="widget_preview_height">242dp</dimen>
+    <dimen name="widget_preview_air">16dp</dimen>
+    <dimen name="widget_options_gap">20dp</dimen>
+    <dimen name="widget_shapes_height">160dp</dimen>
+    <dimen name="widget_shapes_side">30dp</dimen>
+    <dimen name="widget_shape_width">58dp</dimen>
+    <dimen name="widget_shape_height">68dp</dimen>
+    <dimen name="widget_shape_gap">12dp</dimen>
+    <!-- A cover's corners, on every form but the bar (WidgetMeasures.COVER_CORNER). -->
+    <dimen name="widget_cover_radius">12dp</dimen>
+
+    <!-- The picker previews (widget_preview_*): sample content, never the idle text. -->
+    <string name="widget_preview_title">Song title</string>
+    <string name="widget_preview_song_line">Song title - Artist</string>
+    <string name="widget_preview_list_1">Road trip</string>
+    <string name="widget_preview_list_2">Chill</string>
+    <string name="widget_preview_list_3">Workout</string>
+    <string name="widget_preview_artist">Artist</string>
+    <!-- The previews' card: the sample cover's own colour, as a song's is taken, with the wallpaper through it. -->
+    <color name="widget_preview_card">#A6A45068</color>
+    <color name="widget_preview_disc_glyph">#FFA45068</color>
+    <color name="widget_preview_on_cover">#FFFCFCFF</color>
+    <color name="widget_preview_on_cover_secondary">#CCFCFCFF</color>
+    <color name="widget_preview_on_cover_track">#40FCFCFF</color>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The full player's sizes, One UI 9.5's: on a phone (here), on a small large screen (values-sw500dp) and on an unfolded phone or a tablet
+     (values-sw600dp). The times and the artist do not grow with the font size: they have their place. -->
+<resources>
+    <!-- The title and the artist: their text, the least height of their lines, and what is between them. -->
+    <dimen name="now_playing_title">20sp</dimen>
+    <dimen name="now_playing_title_line">24dp</dimen>
+    <dimen name="now_playing_artist">13dp</dimen>
+    <dimen name="now_playing_artist_line">15dp</dimen>
+    <dimen name="now_playing_artist_gap">5dp</dimen>
+    <!-- What of the room under the artist takes a touch for it. -->
+    <dimen name="now_playing_artist_touch">12dp</dimen>
+    <dimen name="now_playing_time">11dp</dimen>
+
+    <!-- The boxes the buttons' glyphs are drawn in. As drawn: the heart 19 x 16dp, the plus 19, next and previous 18 x 13, shuffle and
+         repeat about 18 wide, the play triangle 18 x 22. -->
+    <dimen name="now_playing_glyph">24dp</dimen>
+    <dimen name="now_playing_add_glyph">25dp</dimen>
+    <dimen name="now_playing_skip_glyph">25.5dp</dimen>
+    <dimen name="now_playing_mode_glyph">24dp</dimen>
+    <dimen name="now_playing_play_glyph">34dp</dimen>
+    <dimen name="now_playing_play_spinner">32dp</dimen>
+    <!-- The round shade of a pressed one. -->
+    <dimen name="now_playing_ripple">45dp</dimen>
+
+    <!-- The volume bar: not on a phone held sideways, where the controls already fill the height. -->
+    <bool name="now_playing_volume">true</bool>
+
+    <!-- What the seek bar says while it is held: the time over the finger, and a bubble about the speed. -->
+    <dimen name="scrub_time">18dp</dimen>
+    <dimen name="scrub_hint_text">16dp</dimen>
+    <dimen name="scrub_hint_height">44dp</dimen>
+    <dimen name="scrub_hint_side">18dp</dimen>
+    <dimen name="scrub_hint_above">10dp</dimen>
+    <dimen name="scrub_hint_elevation">4dp</dimen>
+</resources>

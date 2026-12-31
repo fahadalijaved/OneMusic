@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A licence's text, straight on the page; it can be selected and copied. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="vertical">
+
+    <TextView
+        android:id="@+id/licence_text"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/licence_side"
+        android:layout_marginVertical="@dimen/space_m"
+        android:breakStrategy="simple"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+        android:lineSpacingExtra="@dimen/reading_line_gap"
+        android:textDirection="locale"
+        android:textIsSelectable="true" />
+</androidx.core.widget.NestedScrollView>

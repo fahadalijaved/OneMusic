@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- A page with nothing in it: the title, and the line under it. -->
+    <style name="TextAppearance.OneMusic.NothingTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/nothing_title</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.NothingLine" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <!-- "Loading" under the large spinner. -->
+    <style name="TextAppearance.OneMusic.Loading" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <!-- The sign-in page's message and the settings pages' headers: a title in the text colour, the line under it in the theme's grey. -->
+    <style name="TextAppearance.OneMusic.EmptyTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">19sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.EmptyText" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/popup_text_secondary</item>
+    </style>
+
+    <!-- The app's name in the main screen's header. -->
+    <style name="TextAppearance.OneMusic.HeaderTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">20sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- While rows are picked: "3 selected" in the bar, and the number alone in the pill. Figures of one width, so that nothing beside them moves. -->
+    <style name="TextAppearance.OneMusic.SelectionTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">21sp</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.SelectionPill" parent="TextAppearance.OneMusic.SelectionTitle">
+        <item name="android:textSize">19sp</item>
+    </style>
+
+    <!-- Mini player: the song's title and the artist under it, in the title's colour. The artist does not grow with the font size: the
+         bar is one height. -->
+    <style name="TextAppearance.OneMusic.MiniTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.MiniSubtitle" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">11dp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- The search's top result: its title, a size up from a row's. -->
+    <style name="TextAppearance.OneMusic.TopResultTitle" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- The grey second line of a list row (a song's artist). -->
+    <style name="TextAppearance.OneMusic.RowSubtitle" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <!-- A text action at the end of a list heading (Clear), in the accent colour. -->
+    <style name="TextAppearance.OneMusic.HeaderAction" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?attr/colorPrimaryDark</item>
+    </style>
+
+    <!-- The search page: a recent search, the word at the end of a heading (Clear all), and the one line there is when there is nothing. -->
+    <style name="TextAppearance.OneMusic.RecentSearch" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.HeadingWord" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textColor">@color/search_clear</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.SearchLine" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/search_line</item>
+    </style>
+
+    <!-- The line over the queue's songs (the order; the count, in figures of one width), and the queue page with nothing on it. -->
+    <style name="TextAppearance.OneMusic.QueueOrder" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/queue_order_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.QueueCount" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.QueueEmpty" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/queue_empty_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.QueueAdd" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textColor">@color/queue_add_text</item>
+    </style>
+
+    <!-- A caption under a group, on the page colour. -->
+    <style name="TextAppearance.OneMusic.Caption" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <!-- About: the app's name. -->
+    <style name="TextAppearance.OneMusic.AboutName" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">34sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- The account's name at the top of its page. -->
+    <style name="TextAppearance.OneMusic.AccountName" parent="TextAppearance.OneMusic.AboutName">
+        <item name="android:textSize">24sp</item>
+    </style>
+
+    <!-- A figure or a number that stands out: the size is the layout's. -->
+    <style name="TextAppearance.OneMusic.Strong" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold" />
+
+    <!-- A song's Details: its name, and each thing's value. -->
+    <style name="TextAppearance.OneMusic.DetailValue" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- Reading text: Credits, a licence. -->
+    <style name="TextAppearance.OneMusic.Reading" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text_reading</item>
+    </style>
+
+    <!-- First run: the app's name, and the title of the pages after it. -->
+    <style name="TextAppearance.OneMusic.OnboardingTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">30sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.OnboardingPageTitle" parent="TextAppearance.OneMusic.OnboardingTitle">
+        <item name="android:textSize">26sp</item>
+    </style>
+
+    <!-- First run: a heading or a closing line of the permissions, and the line about the licence. -->
+    <style name="TextAppearance.OneMusic.FirstRunWords" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_first_run</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.FirstRunNotice" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_soft</item>
+    </style>
+
+    <!-- First run, welcome page: what the app is for, and the grey line under it. -->
+    <style name="TextAppearance.OneMusic.FeatureTitle" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">21sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.FeatureText" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/text_sub</item>
+    </style>
+    <!-- The words in the search field at the bottom. -->
+    <style name="TextAppearance.OneMusic.SearchField" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- Now Playing: the song's title and the artist under it, both as heavy and in one colour; it is set from the page. -->
+    <style name="TextAppearance.OneMusic.PlayerTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">@dimen/now_playing_title</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.PlayerArtist" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">@dimen/now_playing_artist</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- A button of the full player: a glyph with a round shade, giving way under the finger. -->
+    <style name="Widget.OneMusic.PlayerButton" parent="">
+        <item name="android:background">@drawable/player_button</item>
+        <item name="android:stateListAnimator">@animator/player_button_press</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- While the seek bar is held: the time over the finger, and the bubble about the speed. -->
+    <style name="TextAppearance.OneMusic.PlayerScrubTime" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">@dimen/scrub_time</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.ScrubHint" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">@dimen/scrub_hint_text</item>
+        <item name="android:textColor">@color/scrub_hint_text</item>
+    </style>
+
+    <!-- Over the lyrics in Now Playing: the song's artist, and its title. -->
+    <style name="TextAppearance.OneMusic.PlayerSourceLabel" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.PlayerSource" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- The times under the seek bar, in figures of one width so they do not jitter. -->
+    <style name="TextAppearance.OneMusic.PlayerTime" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">@dimen/now_playing_time</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- The value over a slider: a small line in the accent colour. -->
+    <style name="TextAppearance.OneMusic.SliderValue" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?attr/colorPrimaryDark</item>
+    </style>
+
+    <!-- A sheet's title, as a dialog's. -->
+    <style name="TextAppearance.OneMusic.SheetTitle" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <!-- A heading between the rows of a list. -->
+    <style name="TextAppearance.OneMusic.ListHeading" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <!-- Library lists: the sort's name in the line above a list, and a grid tile's title. -->
+    <style name="TextAppearance.OneMusic.HeaderSort" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.TileTitle" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14dp</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <!-- A smart playlist's name under its card's cover. -->
+    <style name="TextAppearance.OneMusic.SmartCard" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13dp</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <!-- A folder on the way to the open one. -->
+    <style name="TextAppearance.OneMusic.PathPart" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13dp</item>
+        <item name="android:textColor">@color/path_part</item>
+    </style>
+
+    <!-- The line under a tile's name. -->
+    <style name="TextAppearance.OneMusic.TileLine" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12dp</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <!-- The sign-in card's title on the YouTube Music tab. -->
+    <style name="TextAppearance.OneMusic.BannerTitle" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <!-- A chip's label (the YouTube Music tab's way to its pages). -->
+    <style name="TextAppearance.OneMusic.Chip" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/chip_text</item>
+    </style>
+
+    <!-- A mood or genre tile's name, white on the tile's scrim. -->
+    <style name="TextAppearance.OneMusic.MoodTileTitle" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:shadowColor">#66000000</item>
+        <item name="android:shadowRadius">4</item>
+    </style>
+
+    <!-- A song on its album's page: its number, its name, and its length at the row's end. The number and the length keep their size
+         whatever the phone's text size, as their columns do. -->
+    <style name="TextAppearance.OneMusic.RowNumber" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17dp</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.AlbumSong" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">@color/list_text</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.RowLength" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13dp</item>
+        <item name="android:textColor">@color/list_text_second</item>
+    </style>
+
+    <!-- A grey line on the page colour (a page's caption, an album's closing line). -->
+    <style name="TextAppearance.OneMusic.PageCaption" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <!-- The selection actions in the floating bar (the library's floating icon + label bar; values-night: dark twin). -->
+    <style name="Widget.OneMusic.EditBar" parent="Widget.Design.Light.BottomNavigationView.Floating.IconText" />
+
+    <!-- The buttons over a full-screen video: white, with a white ripple. -->
+    <style name="Widget.OneMusic.VideoButton" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?android:attr/actionBarItemBackground</item>
+        <item name="android:colorControlHighlight">@color/video_track</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:tint">@android:color/white</item>
+    </style>
+
+    <style name="Widget.OneMusic.VideoButton.Large">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">56dp</item>
+    </style>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widgets' card (widget_surface): One UI's card colour at the system's widget corner (24dp before Android 12). The update tints
+     it (the song's colour, or One UI's card tone) and sets how much of it shows. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/widget_surface" />
+    <corners android:radius="@dimen/widget_radius" />
+</shape>

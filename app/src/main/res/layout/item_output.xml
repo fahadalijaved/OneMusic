@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One place the music can play (OutputSheet), a radio button on the one playing; or one of the ways to more, without the button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.OneMusic.RadioRow.OnSheet"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/sheet_row_min_height"
+    android:paddingVertical="@dimen/space_s">
+
+    <FrameLayout
+        android:layout_width="@dimen/radio_size"
+        android:layout_height="@dimen/radio_size"
+        android:layout_marginEnd="@dimen/radio_text_gap">
+
+        <RadioButton
+            android:id="@+id/output_check"
+            style="@style/Widget.OneMusic.RadioRow.Button"
+            android:layout_marginEnd="0dp" />
+
+        <!-- In the button's place while it connects, or the network is asked. -->
+        <com.fahadali.onemusic.ui.common.BusySpinner
+            android:id="@+id/output_busy"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="@dimen/button_spinner"
+            android:layout_height="@dimen/button_spinner"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:indeterminate="true"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <ImageView
+        android:id="@+id/output_icon"
+        android:layout_width="@dimen/row_icon"
+        android:layout_height="@dimen/row_icon"
+        android:layout_marginEnd="@dimen/space_l"
+        android:importantForAccessibility="no"
+        app:tint="?android:attr/textColorPrimary" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/output_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioTitle" />
+
+        <TextView
+            android:id="@+id/output_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/output_playing_here"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioText" />
+    </LinearLayout>
+</LinearLayout>

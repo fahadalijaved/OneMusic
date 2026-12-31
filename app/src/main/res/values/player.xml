@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The queue in Now Playing: the line over its first song, its sizes and its text. -->
+<resources>
+    <!-- How the songs follow each other, at the line's start; a tap offers both. -->
+    <string name="player_queue_in_order">In order</string>
+    <string name="player_queue_shuffled">Shuffled</string>
+    <!-- The same for TalkBack ("Order: Shuffled"). -->
+    <string name="player_queue_order">Order: %1$s</string>
+    <!-- Which of how many songs is playing, at the line's end ("3/120"), and for TalkBack. -->
+    <string name="player_queue_count" translatable="false">%1$d/%2$d</string>
+    <string name="player_queue_count_spoken">Song %1$d of %2$d</string>
+
+    <!-- The line's height and the room over and under it (more on a large screen), and the list's own room beside its rows. -->
+    <dimen name="player_queue_head">28dp</dimen>
+    <dimen name="player_queue_head_above">0dp</dimen>
+    <dimen name="player_queue_head_below">0dp</dimen>
+    <dimen name="player_queue_list_side">4dp</dimen>
+
+    <style name="TextAppearance.OneMusic.PlayerQueueHead" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14dp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.PlayerQueueCount" parent="TextAppearance.AppCompat.Small" xmlns:tools="http://schemas.android.com/tools">
+        <item name="android:textSize">14dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The queue page with nothing queued: that, and the way to the songs. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/queue_empty"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_gravity="center"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_xl"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:gravity="center"
+        android:text="@string/queue_empty"
+        android:textAppearance="@style/TextAppearance.OneMusic.QueueEmpty" />
+
+    <TextView
+        android:id="@+id/queue_add_songs"
+        android:layout_width="@dimen/queue_add_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/queue_add_gap"
+        android:gravity="center"
+        android:minHeight="@dimen/queue_add_height"
+        android:text="@string/queue_add_songs"
+        android:textAppearance="@style/TextAppearance.OneMusic.QueueAdd" />
+</LinearLayout>

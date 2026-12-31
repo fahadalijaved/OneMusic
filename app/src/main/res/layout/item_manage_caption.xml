@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The caption under the Manage tabs group, on the page colour. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+    android:paddingTop="@dimen/space_m"
+    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+    android:paddingBottom="@dimen/space_l"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/TextAppearance.OneMusic.Caption"
+    android:text="@string/manage_tabs_caption" />

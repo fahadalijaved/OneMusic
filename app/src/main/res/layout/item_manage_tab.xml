@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row of Manage tabs, as One UI 9.5's music has it: the library check box (on = the tab shows), the tab's name, and the reorder
+     handle at the end, whose glyph ends 16dp from the row's. The whole row toggles the check box; the handle starts a drag. TalkBack
+     reads the row as one check box, with Move up and Move down as actions. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/manage_row"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_min"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/manage_check_start"
+    android:paddingEnd="@dimen/space_xs">
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/manage_check"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/manage_check_end"
+        android:background="@null"
+        android:clickable="false"
+        android:focusable="false"
+        android:importantForAccessibility="no"
+        android:minWidth="0dp" />
+
+    <TextView
+        android:id="@+id/manage_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:paddingVertical="@dimen/manage_name_space"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceListItem"
+        android:textColor="@color/list_text" />
+
+    <ImageView
+        android:id="@+id/manage_handle"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_reorder"
+        app:tint="@color/list_handle" />
+</LinearLayout>

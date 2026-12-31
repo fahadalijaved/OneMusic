@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The live stream status: Now Playing's status line, the mini player's second line while a song loads, and Stream details. Every
+     figure in them is measured; a part that is not known is left out, never guessed. -->
+<resources>
+
+    <!-- Parts of a status line are joined with this. -->
+    <string name="stream_separator" translatable="false">" · "</string>
+
+    <!-- Finding the stream, with how long it has taken so far ("1.2 s"). -->
+    <string name="stream_finding">Finding the stream… %1$s</string>
+    <string name="stream_finding_asking">Asking YouTube Music… %1$s</string>
+    <string name="stream_finding_checking">Checking the stream… %1$s</string>
+    <string name="stream_finding_extracting">Reading the song page… %1$s</string>
+    <string name="stream_finding_short">Finding the stream…</string>
+    <string name="stream_connecting">Connecting…</string>
+    <string name="stream_buffering">Buffering</string>
+    <string name="stream_buffering_short">Buffering…</string>
+    <!-- How soon playback can start at this speed ("2 s"). -->
+    <string name="stream_starts_in">starts in ~%1$s</string>
+    <!-- Enough is loaded and playback is about to start; %1$s is how much is loaded ("59 s"). -->
+    <string name="stream_starting">Starting · %1$s loaded</string>
+    <string name="stream_streaming">Streaming</string>
+    <!-- Audio loaded ahead of the playhead ("58 s ahead"). -->
+    <string name="stream_ahead">%1$s ahead</string>
+    <string name="stream_all_loaded">All loaded</string>
+    <string name="stream_from_cache">From this phone</string>
+    <!-- How much of the song is in the song cache. -->
+    <string name="stream_saved_percent">%1$d%% saved</string>
+    <string name="stream_saved">Ready offline</string>
+    <string name="stream_downloaded">Downloaded</string>
+    <string name="stream_waiting">Waiting for network…</string>
+    <string name="stream_retrying">Retrying (%1$d)…</string>
+    <string name="stream_failed">Couldn\'t play · %1$s</string>
+
+    <!-- Why a read is retried, or why playback stopped (after "Retrying (2) · " or "Couldn't play · "). -->
+    <string name="stream_problem_connection">connection lost</string>
+    <string name="stream_problem_timeout">the server was too slow</string>
+    <string name="stream_problem_refused">the stream was refused</string>
+    <string name="stream_problem_offline">no connection</string>
+    <string name="stream_problem_unplayable">not available</string>
+    <string name="stream_problem_format">format not supported</string>
+    <string name="stream_problem_other">playback error</string>
+
+    <!-- Figures. -->
+    <string name="stream_seconds">%1$d s</string>
+    <string name="stream_seconds_tenths">%1$s s</string>
+    <string name="stream_minutes">%1$d min</string>
+    <string name="stream_speed_b">%1$d B/s</string>
+    <string name="stream_speed_kb">%1$d KB/s</string>
+    <string name="stream_speed_mb">%1$s MB/s</string>
+    <string name="stream_size_kb">%1$d KB</string>
+    <string name="stream_size_mb">%1$s MB</string>
+    <string name="stream_size_gb">%1$s GB</string>
+    <string name="stream_kbps">%1$d kbps</string>
+    <!-- A bitrate worked out from the file's size and length, not stated by the source. -->
+    <string name="stream_kbps_about">about %1$d kbps</string>
+    <string name="stream_khz">%1$s kHz</string>
+    <string name="stream_mhz">%1$s MHz</string>
+    <string name="stream_codec_kbps">%1$s %2$s</string>
+    <string name="stream_mono">Mono</string>
+    <string name="stream_stereo">Stereo</string>
+    <string name="stream_channels">%1$d channels</string>
+
+    <!-- TalkBack: the status line names only the phase, so its numbers are not read out four times a second. -->
+    <string name="stream_a11y_finding">Finding the stream</string>
+    <string name="stream_a11y_connecting">Connecting</string>
+    <string name="stream_a11y_buffering">Buffering</string>
+    <string name="stream_a11y_streaming">Streaming</string>
+    <string name="stream_a11y_from_cache">Playing the part kept on this phone</string>
+    <string name="stream_a11y_saved">Playing from this phone, ready offline</string>
+    <string name="stream_a11y_just_saved">Ready offline</string>
+    <string name="stream_a11y_downloaded">Playing the downloaded song</string>
+    <string name="stream_a11y_waiting">Waiting for network</string>
+    <string name="stream_a11y_retrying">Retrying</string>
+    <string name="stream_a11y_failed">Couldn\'t play this song</string>
+    <string name="stream_a11y_local">Playing a file on this phone</string>
+    <string name="stream_a11y_open_details">Show stream details</string>
+
+    <!-- Stream details: a sheet over Now Playing, opened from the status line. At its top, a big status and a short line under it. -->
+    <string name="stream_details_title">Stream details</string>
+    <string name="stream_hero_local">On this phone</string>
+    <string name="stream_hero_no_data">Plays without using data</string>
+    <string name="stream_hero_finding">Finding the stream</string>
+    <string name="stream_hero_connecting">Connecting</string>
+    <string name="stream_hero_connecting_line">Waiting for the first bytes</string>
+    <string name="stream_hero_loading">Loading</string>
+    <string name="stream_hero_rest_streams">The rest streams as it plays</string>
+    <string name="stream_hero_waiting">Waiting for network</string>
+    <string name="stream_hero_waiting_line">Playback goes on when you\'re back online</string>
+    <string name="stream_hero_retrying">Trying again</string>
+    <!-- Which attempt this is ("Attempt 2"). -->
+    <string name="stream_hero_attempt">Attempt %1$d</string>
+    <string name="stream_hero_failed">Couldn\'t play</string>
+    <!-- A tile's name for the audio loaded ahead of the playhead (the tile is narrow). -->
+    <string name="stream_tile_ahead">Ahead</string>
+    <!-- A tile's figure: the whole song is loaded ahead. -->
+    <string name="stream_tile_all">All</string>
+    <!-- A tile's bitrate worked out from the size and length ("~140 kbps"). -->
+    <string name="stream_tile_kbps_about">~%1$d kbps</string>
+    <string name="stream_details_graph_title">Download speed</string>
+    <string name="stream_details_graph_window">Last minute</string>
+    <string name="stream_details_graph">Download speed over the last minute</string>
+    <string name="stream_details_speed">Speed</string>
+    <!-- The speed the song came with, once all of it is there. -->
+    <string name="stream_details_last_speed">Last speed</string>
+    <!-- In a figure's place while it is not measured yet. -->
+    <string name="stream_details_blank" translatable="false">–</string>
+    <string name="stream_details_ahead">Loaded ahead</string>
+    <string name="stream_details_source">Source</string>
+    <string name="stream_details_source_youtube">YouTube Music</string>
+    <string name="stream_details_source_file">File on this phone</string>
+    <string name="stream_details_source_download">Downloaded file</string>
+    <string name="stream_details_source_client">YouTube Music · %1$s</string>
+    <string name="stream_details_format">Format</string>
+    <!-- A codec in a container ("Opus in WebM"). -->
+    <string name="stream_details_codec_in">%1$s in %2$s</string>
+    <string name="stream_details_bitrate">Bitrate</string>
+    <string name="stream_details_sample_rate">Sample rate</string>
+    <string name="stream_details_size">Size</string>
+    <string name="stream_details_on_phone">Kept on this phone</string>
+    <string name="stream_details_on_phone_value">%1$d%% · %2$s</string>
+    <string name="stream_details_whole">Whole song</string>
+    <string name="stream_details_data">Data used for this song</string>
+    <string name="stream_details_finding">Finding the stream</string>
+    <!-- How long finding took, then its parts ("1.4 s · asking 0.9 s, checking 0.3 s"). -->
+    <string name="stream_details_finding_value">%1$s · %2$s</string>
+    <string name="stream_details_finding_asking">asking %1$s</string>
+    <string name="stream_details_finding_checking">checking %1$s</string>
+    <string name="stream_details_finding_extracting">reading the page %1$s</string>
+    <string name="stream_details_remembered">Remembered from earlier</string>
+    <string name="stream_details_stream_id">Stream</string>
+    <string name="stream_details_itag">itag %1$d</string>
+    <string name="stream_details_network">Network</string>
+    <string name="stream_details_wifi">Wi-Fi</string>
+    <string name="stream_details_mobile">Mobile data</string>
+    <string name="stream_details_offline">Offline</string>
+
+    <dimen name="stream_ring_stroke">2.5dp</dimen>
+    <dimen name="stream_graph_height">88dp</dimen>
+    <dimen name="now_playing_thumb">14dp</dimen>
+
+    <!-- Stream details: the sides, the gap between its groups, the corners of its tiles and groups. -->
+    <dimen name="stream_sheet_side">20dp</dimen>
+    <dimen name="stream_card_gap">10dp</dimen>
+    <dimen name="stream_card_radius">22dp</dimen>
+    <dimen name="stream_tile_radius">18dp</dimen>
+    <dimen name="stream_tile_gap">8dp</dimen>
+
+    <!-- Stream details: the big status, and the line under it. -->
+    <style name="TextAppearance.OneMusic.StreamHero" parent="TextAppearance.AppCompat.Large">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.StreamSubline" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <!-- A tile: its figure, large (the unit after it is drawn smaller), and its name under it. -->
+    <style name="TextAppearance.OneMusic.StreamTileValue" parent="Base.TextAppearance.AppCompat.SeslFontSemiBold">
+        <item name="android:textSize">22sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.StreamTileLabel" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <!-- A detail row: its name, and its value at the end. -->
+    <style name="TextAppearance.OneMusic.StreamRowLabel" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+
+    <style name="TextAppearance.OneMusic.StreamRowValue" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+
+    <!-- The status line under Now Playing's times: small, figures of one width so the numbers do not jitter. -->
+    <style name="TextAppearance.OneMusic.StreamStatus" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+</resources>

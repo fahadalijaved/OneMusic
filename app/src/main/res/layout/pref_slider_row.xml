@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A slider in a settings row (SliderRowPreference): the title, the value in the middle, the thick slider. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="?attr/listPreferredItemHeightSmall"
+    android:orientation="vertical"
+    android:paddingVertical="@dimen/slider_row_space">
+
+    <TextView
+        android:id="@android:id/title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/slider_row_title_gap"
+        android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+        android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceListItem" />
+
+    <TextView
+        android:id="@+id/slider_value"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:singleLine="true"
+        android:textAppearance="@style/TextAppearance.OneMusic.SliderValue" />
+
+    <com.fahadali.onemusic.ui.oneui95.Slider
+        android:id="@+id/slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/slider_row_side"
+        android:layout_marginTop="3dp"
+        app:seslSeekBarMode="expand"
+        app:seslThumbRadius="10dp"
+        app:seslTrackMaxWidth="30dp"
+        app:seslTrackMinWidth="14dp" />
+</LinearLayout>

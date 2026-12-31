@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The bubble about the seek bar's speed: One UI's tooltip. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/scrub_hint" />
+    <corners android:radius="22dp" />
+</shape>

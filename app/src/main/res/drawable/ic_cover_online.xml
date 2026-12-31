@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in the corner of the cover of a playlist that is YouTube Music's: play in a ring. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:pathData="M8,1.7A6.3,6.3 0,1 1,8 14.3A6.3,6.3 0,1 1,8 1.7Z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@color/cover_note" />
+    <path
+        android:fillColor="@color/cover_note"
+        android:pathData="M6.6,5.7C6.6,5.4 6.9,5.2 7.2,5.4L10.8,7.6C11.1,7.8 11.1,8.2 10.8,8.4L7.2,10.6C6.9,10.8 6.6,10.6 6.6,10.3Z" />
+</vector>

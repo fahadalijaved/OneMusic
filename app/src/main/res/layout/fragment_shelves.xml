@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tab of shelves (YouTube Music, Explore): the list of rows (the account row, the chips, headings and carousels) under
+     pull-to-refresh, and fragment_tab_page's empty state for a page with nothing to list (offline, failed, empty). The list runs to
+     the pane's edges: its rows set their own side margins, and carousels scroll to the edges. Its bottom padding (room above the mini
+     player and the gesture bar) is set by the page. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <include layout="@layout/fragment_tab_page" />
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/shelves_refresh"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/shelves_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:scrollbarStyle="outsideOverlay" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</FrameLayout>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One playlist: its cover, a picture already of the right size with its corners cut, with Play (or Pause) on it, and its name, which opens
+     it. The text is in dp, as in the music widget: the widget's height does not grow with the text size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/playlist_tile"
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/playlist_play"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/selectableItemBackgroundBorderless">
+
+        <ImageView
+            android:id="@+id/playlist_cover"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no" />
+
+        <!-- The arrow of the last place ("More"). -->
+        <ImageView
+            android:id="@+id/playlist_more"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/playlist_button"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="end|bottom"
+            android:layout_margin="4dp"
+            android:importantForAccessibility="noHideDescendants">
+
+            <ImageView
+                android:id="@+id/playlist_disc"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:src="@drawable/widget_disc_play" />
+
+            <ImageView
+                android:id="@+id/playlist_glyph"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_oui_control_play" />
+
+            <ProgressBar
+                android:id="@+id/playlist_starting"
+                style="?android:attr/progressBarStyleSmall"
+                android:indeterminateDrawable="@drawable/widget_ring"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/playlist_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="2dp"
+        android:background="?android:attr/selectableItemBackground"
+        android:ellipsize="end"
+        android:fallbackLineSpacing="false"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:paddingTop="4dp"
+        android:textAlignment="center"
+        android:textColor="@color/widget_text"
+        android:textFontWeight="500"
+        android:textSize="12dp"
+        tools:ignore="SpUsage,UnusedAttribute" />
+</LinearLayout>

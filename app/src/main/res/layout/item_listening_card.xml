@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening: an artist (their picture a circle) or an album, and how long it was heard. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="@dimen/listening_card"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/space_xs">
+
+    <com.fahadali.onemusic.ui.common.SquareFrameLayout
+        android:id="@+id/listening_art_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:layout_width="@dimen/tile_glyph"
+            android:layout_height="@dimen/tile_glyph"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_audio_outline"
+            app:tint="?android:attr/textColorSecondary" />
+
+        <ImageView
+            android:id="@+id/listening_art"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </com.fahadali.onemusic.ui.common.SquareFrameLayout>
+
+    <TextView
+        android:id="@+id/listening_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_s"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.OneMusic.TileTitle" />
+
+    <TextView
+        android:id="@+id/listening_line"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+        android:textSize="15sp" />
+</LinearLayout>

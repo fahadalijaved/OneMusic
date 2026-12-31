@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A row of the empty search page's Browse group (Charts, Moods & genres, New releases), inside the rounded group: its glyph where
+     other rows have their picture, its name, and a small chevron at the end (it opens a page). A fixed height. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/search_link_height"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/track_row_padding_start"
+    android:paddingEnd="@dimen/space_l">
+
+    <ImageView
+        android:id="@+id/link_glyph"
+        android:layout_width="@dimen/track_art"
+        android:layout_height="@dimen/row_icon"
+        android:layout_marginEnd="@dimen/track_art_gap"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        app:tint="?android:attr/textColorSecondary" />
+
+    <TextView
+        android:id="@+id/link_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textAlignment="viewStart"
+        android:textAppearance="?attr/textAppearanceListItem" />
+
+    <ImageView
+        android:id="@+id/link_chevron"
+        android:layout_width="@dimen/link_chevron"
+        android:layout_height="@dimen/link_chevron"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_oui_keyboard_arrow_right"
+        app:tint="?android:attr/textColorSecondary" />
+</LinearLayout>

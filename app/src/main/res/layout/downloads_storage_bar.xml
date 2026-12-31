@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Downloads page's storage card, inside its rounded group: One UI's determinate bar of the volume downloads go to (the downloads
+     in the accent, everything else used in grey, free space as the track), its key under it ("● Downloads 1.4 GB  ● Other 98 GB",
+     then "22.3 GB free"), an error row while the phone is too full to download (it opens Android's storage page), then the Download
+     settings row. Binding changes only the bar's values and the texts: the card keeps its size unless the error row comes or goes. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/track_row_padding_start"
+        android:paddingTop="@dimen/space_l"
+        android:paddingBottom="@dimen/space_m">
+
+        <androidx.appcompat.widget.SeslProgressBar
+            android:id="@+id/storage_bar"
+            style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:indeterminate="false"
+            android:max="1000" />
+
+        <TextView
+            android:id="@+id/storage_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:fontFeatureSettings="tnum"
+            android:importantForAccessibility="no"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/storage_full"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/touch_min"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/track_row_padding_start"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/storage_full_icon"
+            android:layout_width="@dimen/row_icon"
+            android:layout_height="@dimen/row_icon"
+            android:layout_marginEnd="@dimen/space_m"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_error" />
+
+        <TextView
+            android:id="@+id/storage_full_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+            android:textColor="@color/oui_des_functional_red_color" />
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginHorizontal="@dimen/track_row_padding_start"
+        android:background="?android:attr/listDivider"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:id="@+id/storage_settings"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/search_link_height"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/track_row_padding_start">
+
+        <TextView
+            android:id="@+id/storage_settings_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="?attr/textAppearanceListItem" />
+
+        <ImageView
+            android:layout_width="@dimen/link_chevron"
+            android:layout_height="@dimen/link_chevron"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_oui_keyboard_arrow_right"
+            app:tint="?android:attr/textColorSecondary" />
+    </LinearLayout>
+</LinearLayout>

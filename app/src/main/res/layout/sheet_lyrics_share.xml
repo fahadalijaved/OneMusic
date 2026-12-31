@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Share lyrics: the card as it will be sent (rendered off the main thread; a spinner until it is), its look (Cover, Story, Clear) and
+     the OneMusic name, then Share picture, Share video (timed lyrics only; progress and Cancel while it is made) and Save to Pictures.
+     LyricsShareSheet fills it. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_xl"
+        android:paddingBottom="@dimen/space_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:layout_marginBottom="@dimen/space_l"
+            android:accessibilityHeading="true"
+            android:text="@string/lyrics_share_title"
+            android:textAppearance="@style/TextAppearance.OneMusic.SheetTitle" />
+
+        <FrameLayout
+            android:id="@+id/share_preview_box"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/share_preview_height">
+
+            <ImageView
+                android:id="@+id/share_preview"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_gravity="center"
+                android:adjustViewBounds="true"
+                android:contentDescription="@string/lyrics_share_preview"
+                android:scaleType="fitCenter" />
+
+            <androidx.appcompat.widget.SeslProgressBar
+                android:id="@+id/share_preview_busy"
+                style="@style/Widget.AppCompat.ProgressBar"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="center"
+                android:indeterminate="true" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/share_styles"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_s"
+            android:layout_marginBottom="@dimen/chip_reach_back"
+            android:orientation="horizontal" />
+
+        <LinearLayout
+            android:id="@+id/share_logo_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/touch_min"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/lyrics_share_logo"
+                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textColor="?android:attr/textColorPrimary" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/share_logo"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clickable="false"
+                android:focusable="false" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/share_progress_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/share_progress_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFeatureSettings="tnum"
+                    android:textAppearance="@style/TextAppearance.OneMusic.Caption" />
+
+                <androidx.appcompat.widget.SeslProgressBar
+                    android:id="@+id/share_progress"
+                    style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:indeterminate="false"
+                    android:max="100" />
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/share_progress_cancel"
+                style="@style/OneUI.ButtonStyleTransparent"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_m"
+                android:text="@string/lyrics_pick_cancel" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/share_note"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:textAppearance="@style/TextAppearance.OneMusic.Caption"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/share_picture"
+            style="@style/OneUI.ContainedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_l"
+            android:text="@string/lyrics_share_picture"
+            android:theme="@style/OneUI.ContainedButtonTheme" />
+
+        <Button
+            android:id="@+id/share_video"
+            style="@style/OneUI.ButtonStyleTransparent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_s"
+            android:text="@string/lyrics_share_video"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/share_save"
+            style="@style/OneUI.ButtonStyleTransparent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/lyrics_share_save" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

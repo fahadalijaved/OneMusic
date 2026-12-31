@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings > Lyrics. LyricsSettingsFragment binds every row to the settings store (nothing here is stored by the preference
+     framework). Sources opens its own page. The blur switch shows only where lines can be blurred (Android 12 and later). Default
+     timing runs from -5 s to +5 s in tenths (0 to 100, 50 is none). Add lyrics to downloaded songs is an action: its line shows how it
+     is going. Translate into opens a list of languages (the first follows the phone). -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:key="group_lyrics_sources">
+        <Preference
+            android:key="lyrics_sources"
+            android:title="@string/lyrics_settings_sources" />
+    </PreferenceCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_lyrics_display"
+        android:title="@string/lyrics_settings_group_display">
+        <com.fahadali.onemusic.ui.settings.ChoicePreference
+            android:key="lyrics_live"
+            android:title="@string/lyrics_settings_live" />
+        <SwitchPreferenceCompat
+            android:key="lyrics_blur"
+            android:summary="@string/lyrics_settings_blur_summary"
+            android:title="@string/lyrics_settings_blur" />
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="lyrics_offset"
+            android:max="100"
+            android:title="@string/lyrics_settings_timing"
+            app:centerBasedSeekBar="true"
+            app:min="0"
+            app:seamlessSeekBar="true"
+            app:updatesContinuously="true" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <!-- Off by default: the lines go to Google Translate's public endpoint, which the captions say. -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_lyrics_translation"
+        android:title="@string/lyrics_settings_group_translation">
+        <SwitchPreferenceCompat
+            android:key="lyrics_translate"
+            android:summary="@string/lyrics_settings_translate_summary"
+            android:title="@string/lyrics_settings_translate" />
+        <Preference
+            android:key="lyrics_translation_language"
+            android:title="@string/lyrics_settings_translate_into" />
+        <!-- The letters, not the words: Hindi and Punjabi lyrics as they are, in Urdu's letters or in Latin ones. -->
+        <com.fahadali.onemusic.ui.settings.ChoicePreference
+            android:key="lyrics_hindi"
+            android:title="@string/lyrics_settings_hindi" />
+        <SwitchPreferenceCompat
+            android:key="lyrics_romanize"
+            android:summary="@string/lyrics_settings_romanize_summary"
+            android:title="@string/lyrics_settings_romanize" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_lyrics_downloads"
+        android:title="@string/lyrics_settings_group_downloads">
+        <SwitchPreferenceCompat
+            android:key="lyrics_in_downloads"
+            android:summary="@string/lyrics_settings_downloads_summary"
+            android:title="@string/lyrics_settings_downloads" />
+        <Preference
+            android:key="lyrics_retag"
+            android:title="@string/lyrics_settings_retag" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+</PreferenceScreen>

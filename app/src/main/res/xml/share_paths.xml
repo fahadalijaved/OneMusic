@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the share FileProvider (${applicationId}.share) may hand to other apps: the newest lyrics card and video, and the
+     file the camera puts a song's new picture in, nothing else. -->
+<paths>
+    <cache-path
+        name="share"
+        path="share/" />
+</paths>

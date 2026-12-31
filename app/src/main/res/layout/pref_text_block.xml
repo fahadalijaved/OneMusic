@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A block of reading text inside a rounded group (Credits): the row's padding at the sides, less above and below. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:breakStrategy="high_quality"
+    android:hyphenationFrequency="normal"
+    android:lineSpacingExtra="@dimen/reading_line_gap"
+    android:paddingStart="?android:attr/listPreferredItemPaddingStart"
+    android:paddingTop="@dimen/space_s"
+    android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
+    android:paddingBottom="@dimen/space_s"
+    android:textAppearance="@style/TextAppearance.OneMusic.Reading" />

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening by night. -->
+<resources>
+    <color name="brief_card">#80262626</color>
+    <color name="brief_card_rim">#12FFFFFF</color>
+    <color name="brief_home_card">#12FFFFFF</color>
+    <color name="brief_text">#FCFCFF</color>
+    <color name="brief_fine">#A3A3A7</color>
+    <color name="widget_brief_morning_top">@color/widget_brief_morning_top_dark</color>
+    <color name="widget_brief_morning_foot">@color/widget_brief_morning_foot_dark</color>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What a field is, over it: in the accent colour, grey while it can't be used. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/text_sub" android:state_enabled="false" />
+    <item android:color="@color/edit_label_on" />
+</selector>

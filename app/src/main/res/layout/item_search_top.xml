@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The search's top result, a group of its own: the picture at 64dp, the title and a grey line
+     under it (its kind first), and at the end Play (a contained circle) for a song or a small chevron for a page. A fixed height;
+     the row is the tap target and TalkBack reads it as one item. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/search_top_height"
+    android:foreground="?android:attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/track_row_padding_start"
+    android:paddingEnd="@dimen/space_l">
+
+    <FrameLayout
+        android:id="@+id/top_art_box"
+        android:layout_width="@dimen/search_top_art"
+        android:layout_height="@dimen/search_top_art"
+        android:layout_marginEnd="@dimen/track_art_gap"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:id="@+id/top_art"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:importantForAccessibility="no"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/top_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.TopResultTitle" />
+
+        <TextView
+            android:id="@+id/top_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/track_line_gap"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/top_play"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_marginStart="@dimen/space_s"
+        android:scaleType="center"
+        android:src="@drawable/ic_oui_control_play" />
+
+    <ImageView
+        android:id="@+id/top_chevron"
+        android:layout_width="@dimen/link_chevron"
+        android:layout_height="@dimen/link_chevron"
+        android:layout_marginStart="@dimen/space_s"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_oui_keyboard_arrow_right"
+        app:tint="?android:attr/textColorSecondary" />
+</LinearLayout>

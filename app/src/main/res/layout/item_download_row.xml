@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A download in progress on the Downloads page, inside its rounded group: the cover in its 48dp box, the title, the progress line
+     ("45% · 3.2 of 7.1 MB", "Waiting for Wi-Fi", "Paused", "Couldn't download · Tap to retry") and at the end the ring, a 24dp
+     DownloadRingDrawable in a 48dp button (a tap pauses or resumes, a long press offers Cancel and Retry).
+
+     The row is as high as a track's. The progress line has a fixed height (in sp: it grows with the phone's text) and a width set by its
+     parent, and its digits are tabular, so the twice-a-second text changes redraw it without measuring anything again; the ring only redraws. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:foreground="?android:attr/selectableItemBackground">
+
+    <LinearLayout
+        android:id="@+id/transfer_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/track_row_height"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/track_row_padding_start"
+        android:paddingEnd="@dimen/row_more_end">
+
+        <FrameLayout
+            android:id="@+id/transfer_art_box"
+            android:layout_width="@dimen/track_art"
+            android:layout_height="@dimen/track_art"
+            android:layout_marginEnd="@dimen/track_art_gap"
+            android:importantForAccessibility="no">
+
+            <ImageView
+                android:id="@+id/transfer_glyph"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="center"
+                android:src="@drawable/ic_cover_note" />
+
+            <ImageView
+                android:id="@+id/transfer_art"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/transfer_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="?attr/textAppearanceListItem"
+                android:textColor="@color/list_text" />
+
+            <TextView
+                android:id="@+id/transfer_line"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/download_line_height"
+                android:layout_marginTop="@dimen/track_line_gap"
+                android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
+                android:gravity="center_vertical|start"
+                android:importantForAccessibility="no"
+                android:maxLines="1"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.OneMusic.RowSubtitle"
+                android:textColor="@color/list_text_second" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/transfer_ring"
+            android:layout_width="@dimen/touch_min"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="@dimen/space_s"
+            android:scaleType="center" />
+    </LinearLayout>
+</FrameLayout>

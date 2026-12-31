@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An opened page sideways: its header (the picture, the name, the lines under it) in a column of its own, 45 % of the width, and the list
+     in the rest. The bar has no name: it stands beside the list. The same ids as the upright layout, plus detail_pane (PageChrome puts the
+     header there; a page without one takes the column away). -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/detail_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/detail_pane"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="45" />
+
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="55">
+
+            <com.fahadali.onemusic.ui.common.MusicList
+                android:id="@+id/library_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="@dimen/list_side_margin"
+                android:scrollbarStyle="outsideOverlay"
+                android:visibility="gone"
+                app:fillHorizontalPadding="true" />
+
+            <com.fahadali.onemusic.ui.common.EmptyStateView
+                android:id="@+id/detail_empty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingHorizontal="@dimen/space_xl"
+                android:visibility="gone" />
+
+            <com.fahadali.onemusic.ui.common.LoadingView
+                android:id="@+id/library_loading"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:visibility="gone" />
+        </FrameLayout>
+    </LinearLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

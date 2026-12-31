@@ -1,0 +1,133 @@
+[versions]
+agp = "9.3.1"
+kotlin = "2.3.20"
+activity = "1.13.0"
+lifecycle = "2.11.0"
+coroutines = "1.11.0"
+media3 = "1.11.0"
+serialization = "1.11.0"
+coil = "3.0.4"
+junit = "4.13.2"
+robolectric = "4.17"
+ktor = "3.5.2"
+rhino = "1.8.1"
+# NewPipeExtractor: held at v0.26.3, whose signature and n-parameter solving works on the current player script.
+# The strip task in engine/build.gradle.kts names the jar after this version. Bump innertubex, NewPipe and Ktor together,
+# and only with a full playback check.
+newpipe = "v0.26.3"
+roborazzi = "1.77.0"
+
+[libraries]
+# One UI (SESL) builds of androidx and material. Declare exactly these; several resolve to a newer rev through
+# oneui-design (viewpager2 rev1, drawerlayout rev1).
+sesl-core = { module = "sesl.androidx.core:core", version = "1.19.0+1.0.29-sesl9+rev6" }
+# No sesl9 build of core-ktx exists.
+sesl-core-ktx = { module = "sesl.androidx.core:core-ktx", version = "1.19.0+1.0.0-sesl8+rev1" }
+sesl-appcompat = { module = "sesl.androidx.appcompat:appcompat", version = "1.8.0+1.0.38-sesl9+rev7" }
+# Also forced in the root build: material rev13 asks for fragment rev2, which was never published.
+sesl-fragment = { module = "sesl.androidx.fragment:fragment", version = "1.9.0+1.0.6-sesl9+rev1" }
+sesl-recyclerview = { module = "sesl.androidx.recyclerview:recyclerview", version = "1.4.0+1.0.25-sesl9+rev6" }
+sesl-coordinatorlayout = { module = "sesl.androidx.coordinatorlayout:coordinatorlayout", version = "1.3.0+1.0.6-sesl9+rev0" }
+sesl-viewpager2 = { module = "sesl.androidx.viewpager2:viewpager2", version = "1.1.0+1.0.5-sesl9+rev0" }
+sesl-preference = { module = "sesl.androidx.preference:preference", version = "1.2.1+1.0.5-sesl9+rev0" }
+sesl-swiperefreshlayout = { module = "sesl.androidx.swiperefreshlayout:swiperefreshlayout", version = "1.2.0-alpha01+1.0.2-sesl9+rev1" }
+sesl-customview = { module = "sesl.androidx.customview:customview", version = "1.2.0-rc01+1.0.1-sesl9+rev0" }
+sesl-drawerlayout = { module = "sesl.androidx.drawerlayout:drawerlayout", version = "1.2.0+1.0.5-sesl9+rev0" }
+sesl-material = { module = "sesl.com.google.android.material:material", version = "1.14.0+1.0.47-sesl9+rev13" }
+oneui-design = { module = "io.github.tribalfs:oneui-design", version = "0.9.20+oneui8" }
+# Reads QR codes; oneui-design, which draws them, brings the same version but keeps it to itself.
+zxing = { module = "com.google.zxing:core", version = "3.5.4" }
+oneui-icons = { module = "io.github.oneuiproject:icons", version = "1.1.0" }
+
+androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity" }
+androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
+androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+kotlinx-coroutines-guava = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-guava", version.ref = "coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+
+# Playback: ExoPlayer and the media session (notification, lock screen, Now Bar, headset buttons, other apps' controllers).
+media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
+media3-session = { module = "androidx.media3:media3-session", version.ref = "media3" }
+media3-datasource-okhttp = { module = "androidx.media3:media3-datasource-okhttp", version.ref = "media3" }
+media3-transformer = { module = "androidx.media3:media3-transformer", version.ref = "media3" }
+# Reads and writes the tags in song files (Edit song info): TagLib, built for Android.
+taglib = { module = "io.github.kyant0:taglib", version = "1.0.6" }
+media3-effect = { module = "androidx.media3:media3-effect", version.ref = "media3" }
+
+# Artwork in views (ImageView.load), and its OkHttp fetcher for covers on the network.
+coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
+
+# Network. Ktor, serialization and coroutines are held at the versions innertubex is built against.
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+
+# YouTube: the innertubex client (JitPack) and NewPipe's extractor (JitPack), consumed as a stripped jar, so the
+# dependencies its module would bring are listed here by hand (its runtime variant, v0.26.3).
+innertubex-android = { module = "com.github.MetrolistGroup.innertubex:innertubex-android", version = "v0.7.0" }
+newpipe-extractor = { module = "com.github.TeamNewPipe:NewPipeExtractor", version.ref = "newpipe" }
+newpipe-nanojson = { module = "com.github.TeamNewPipe:nanojson", version = "e9d656ddb49a412a5a0a5d5ef20ca7ef09549996" }
+jsoup = { module = "org.jsoup:jsoup", version = "1.22.2" }
+jsr305 = { module = "com.google.code.findbugs:jsr305", version = "3.0.2" }
+protobuf-javalite = { module = "com.google.protobuf:protobuf-javalite", version = "4.35.0" }
+rhino = { module = "org.mozilla:rhino", version.ref = "rhino" }
+rhino-engine = { module = "org.mozilla:rhino-engine", version.ref = "rhino" }
+
+junit = { module = "junit:junit", version.ref = "junit" }
+# kotlin.test assertions on JUnit 4, for tests that use assertFailsWith and the like.
+kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
+# Screen renders and Activity tests on the JVM (app/src/test): Robolectric with native graphics, pictures saved by Roborazzi.
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+# The Android 16 (SDK 36) runtime Robolectric 4.17 runs the tests on; fetched by Gradle, see app/build.gradle.kts.
+robolectric-android-all = { module = "org.robolectric:android-all-instrumented", version = "16-robolectric-13921718-i7" }
+# Media3's own test players: real ExoPlayers on a clock the test moves.
+media3-test-utils = { module = "androidx.media3:media3-test-utils", version.ref = "media3" }
+# A local HTTP server for engine tests that serve recorded answers (the OkHttp version Ktor brings).
+okhttp-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version = "5.3.2" }
+androidx-test-core-ktx = { module = "androidx.test:core-ktx", version = "1.6.1" }
+androidx-test-ext-junit-ktx = { module = "androidx.test.ext:junit-ktx", version = "1.2.1" }
+
+[bundles]
+sesl = [
+    "sesl-core",
+    "sesl-core-ktx",
+    "sesl-appcompat",
+    "sesl-fragment",
+    "sesl-recyclerview",
+    "sesl-coordinatorlayout",
+    "sesl-viewpager2",
+    "sesl-preference",
+    "sesl-swiperefreshlayout",
+    "sesl-customview",
+    "sesl-drawerlayout",
+    "sesl-material",
+    "oneui-design",
+    "oneui-icons",
+]
+
+ktor = [
+    "ktor-client-core",
+    "ktor-client-okhttp",
+    "ktor-client-content-negotiation",
+    "ktor-serialization-kotlinx-json",
+]
+newpipe-runtime = [
+    "newpipe-nanojson",
+    "jsoup",
+    "jsr305",
+    "protobuf-javalite",
+    "rhino",
+    "rhino-engine",
+]
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

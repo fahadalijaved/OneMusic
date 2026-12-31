@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Your listening: the page of the listener's own figures, and the picture shared from it. -->
+<resources>
+    <string name="listening_title">Your listening</string>
+    <string name="listening_week">Week</string>
+    <string name="listening_month">Month</string>
+    <string name="listening_year">Year</string>
+    <string name="listening_all">All time</string>
+    <!-- The page as a brief: a headline, then a sentence over each card. %1$s of the first four: 12 h 40 min. -->
+    <string name="listening_says_week">You listened for %1$s this week.</string>
+    <string name="listening_says_month">You listened for %1$s this month.</string>
+    <string name="listening_says_year">You listened for %1$s this year.</string>
+    <string name="listening_says_all">You\'ve listened for %1$s so far.</string>
+    <!-- %1$s: Tue 22 Dec, or November 2026; %2$s: 1 h 12 min. -->
+    <string name="listening_says_best_day">Your biggest day was %1$s, with %2$s.</string>
+    <string name="listening_says_best_month">Your biggest month was %1$s, with %2$s.</string>
+    <string name="listening_says_song">Your most played song was %1$s.</string>
+    <string name="listening_says_song_by">Your most played song was %1$s by %2$s.</string>
+    <string name="listening_says_artist">Your top artist was %1$s, with %2$s.</string>
+    <string name="listening_says_album">Your top album was %1$s, with %2$s.</string>
+    <!-- %1$s: 21:00 -->
+    <string name="listening_says_hour">You listen most around %1$s.</string>
+    <!-- %1$s: a length of time, "2 h 10 min". -->
+    <string name="listening_more_week">%1$s more than this time last week</string>
+    <string name="listening_less_week">%1$s less than this time last week</string>
+    <string name="listening_more_month">%1$s more than this time last month</string>
+    <string name="listening_less_month">%1$s less than this time last month</string>
+    <string name="listening_more_year">%1$s more than this time last year</string>
+    <string name="listening_less_year">%1$s less than this time last year</string>
+    <string name="listening_hours">%1$d\u00A0h</string>
+    <string name="listening_songs">Songs</string>
+    <string name="listening_artists">Artists</string>
+    <string name="listening_streak">Day streak</string>
+    <plurals name="listening_plays">
+        <item quantity="one">%1$d play</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
+    <string name="listening_top_songs">Top songs</string>
+    <string name="listening_top_artists">Top artists</string>
+    <string name="listening_top_albums">Top albums</string>
+    <string name="listening_by_hour">Through the day</string>
+    <string name="listening_show_all">Show all</string>
+    <string name="listening_show_less">Show less</string>
+    <string name="listening_nothing_yet">No music in this time yet.</string>
+    <string name="listening_note">Counted on this phone and kept on it. You can pause or clear it in Settings, Storage and data.</string>
+    <string name="listening_empty_title">Nothing to show yet</string>
+    <string name="listening_empty_text">Play some music to see what you listen to most.</string>
+    <string name="listening_empty_short">Play some music to get started.</string>
+    <string name="listening_share_failed">Couldn\'t make the picture</string>
+    <!-- Over a bar: "Tue 22 Dec · 1 h 5 min". -->
+    <string name="listening_bar">%1$s · %2$s</string>
+    <string name="listening_bars_spoken">Listening over time. Most: %1$s, %2$s</string>
+    <string name="listening_song_spoken">Number %1$d: %2$s by %3$s, %4$s</string>
+    <string name="listening_scale_hours">%1$d\u00A0h</string>
+    <string name="listening_scale_minutes">%1$d\u00A0min</string>
+    <!-- On the shared picture: "My December". -->
+    <string name="listening_card_title">My music · %1$s</string>
+    <string name="listening_card_top">Most played</string>
+    <!-- The brief's own measures: the page's sides, inside a card, between two cards, what lies on the page itself, how far the cards rise. -->
+    <dimen name="listening_side">24dp</dimen>
+    <dimen name="listening_side_wide">14dp</dimen>
+    <!-- From this width on there are two columns, this far apart. -->
+    <dimen name="brief_two_columns">608dp</dimen>
+    <dimen name="brief_columns_gap">16dp</dimen>
+    <dimen name="brief_card_inner">16dp</dimen>
+    <dimen name="brief_card_gap">8dp</dimen>
+    <dimen name="brief_loose">8dp</dimen>
+    <dimen name="listening_card_bars">84dp</dimen>
+    <dimen name="brief_rise">40dp</dimen>
+    <!-- A shelf runs to the card's edges, its first picture in line with the rest. -->
+    <dimen name="listening_bleed">-16dp</dimen>
+    <dimen name="listening_shelf_inset">12dp</dimen>
+    <color name="brief_card">#61FFFFFF</color>
+    <color name="brief_card_rim">#4DFFFFFF</color>
+    <!-- Over the lights of the YouTube Music tab's card: by night the cards' own fill, for it to stand off the black page. -->
+    <color name="brief_home_card">#00FFFFFF</color>
+    <color name="brief_text">#010102</color>
+    <!-- Small words on the light: a chart's figures, the empty page. -->
+    <color name="brief_fine">#4D4D52</color>
+    <!-- The band of light that goes through the headline as it comes. -->
+    <color name="brief_band_1">#FFE653</color>
+    <color name="brief_band_2">#FEC088</color>
+    <color name="brief_band_3">#BDFAA5</color>
+    <color name="brief_band_4">#88E6E3</color>
+    <color name="brief_band_5">#3E85FB</color>
+    <!-- The listening widget: its ground from top to foot, by the time of day. -->
+    <color name="widget_brief_morning_top">@color/widget_brief_morning_top_light</color>
+    <color name="widget_brief_morning_foot">@color/widget_brief_morning_foot_light</color>
+    <color name="widget_brief_morning_top_light">#C4E1F1</color>
+    <color name="widget_brief_morning_top_dark">#001A27</color>
+    <color name="widget_brief_morning_foot_light">#DDDAE5</color>
+    <color name="widget_brief_morning_foot_dark">#050827</color>
+    <color name="widget_brief_weekend_top_light">#DEEDF3</color>
+    <color name="widget_brief_weekend_top_dark">#001A27</color>
+    <color name="widget_brief_weekend_foot_light">#EDDBDD</color>
+    <color name="widget_brief_weekend_foot_dark">#050827</color>
+    <color name="widget_brief_afternoon_top_light">#DBE9D2</color>
+    <color name="widget_brief_afternoon_top_dark">#131B06</color>
+    <color name="widget_brief_afternoon_foot_light">#B6E8DD</color>
+    <color name="widget_brief_afternoon_foot_dark">#011D17</color>
+    <color name="widget_brief_evening_top_light">#E7D7D9</color>
+    <color name="widget_brief_evening_top_dark">#18011E</color>
+    <color name="widget_brief_evening_foot_light">#D7CDE6</color>
+    <color name="widget_brief_evening_foot_dark">#110529</color>
+    <string name="listening_widget_description">How long you\'ve listened, and what you played most.</string>
+    <string name="listening_music_week">Music this week</string>
+    <string name="listening_music_month">Music this month</string>
+    <string name="listening_music_year">Music this year</string>
+    <string name="listening_music_all">Music so far</string>
+    <string name="listening_in_week">This week</string>
+    <string name="listening_in_month">This month</string>
+    <string name="listening_in_year">This year</string>
+    <string name="listening_in_all">So far</string>
+    <string name="listening_most">Most played: %1$s</string>
+    <string name="listening_most_by">Most played: %1$s by %2$s</string>
+    <!-- The picker's sample. -->
+    <string name="listening_sample_time" translatable="false">3\u00A0h 20\u00A0min</string>
+    <string name="listening_sample_line" translatable="false">You listened for 3\u00A0h\u00A020\u00A0min\u00A0this\u00A0week.</string>
+    <string name="listening_sample_most_line" translatable="false">Most played: Morning Light</string>
+    <string name="listening_sample_most" translatable="false">Most played:\nMorning Light</string>
+    <dimen name="listening_bars">168dp</dimen>
+    <dimen name="listening_card">124dp</dimen>
+    <dimen name="listening_tick">11sp</dimen>
+    <dimen name="listening_tip">12sp</dimen>
+</resources>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The music widget: one widget in every size, placed at 4x2 (cover, title and artist, progress, Favourite, the transport and Queue).
+     The layout follows the size the launcher gives it (WidgetForm.pick): one row is the bar, two cells wide the cover tile, 4x2 the
+     wide form, taller the large form with Up next; on the cover screen and the inner screen alike. Its settings page opens when it
+     is added (it can be skipped) and from the launcher's long-press Settings. Updated by the playback service only
+     (updatePeriodMillis 0).
+     The app: attributes are One UI Home's (res/values/attrs.xml). Listing widgetSize makes Home frost the widget and round it with
+     the system's corner, offers each size listed in the picker (with its own preview layout, widget_preview_*) and limits resizing to
+     those sizes (minResizeWidth / minResizeHeight then only count on other launchers). In One UI's cells "small" is 2x1 and
+     "wideSmall" 4x1 (the bar), "medium" 2x2 (the cover tile), "large" 4x2 (the wide form), "extraLarge" 4x4 and
+     "extraLargeLong" taller still (the large form). featuredWidget: the sizes the picker puts forward. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:configure="com.fahadali.onemusic.widget.WidgetSettingsActivity"
+    android:description="@string/widget_description"
+    android:initialLayout="@layout/widget_music_wide"
+    android:minHeight="110dp"
+    android:minResizeHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minWidth="250dp"
+    android:previewImage="@drawable/widget_preview"
+    android:previewLayout="@layout/widget_preview_4x2"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    app:featuredWidget="wideSmall|medium|large|extraLarge"
+    app:previewLayoutExtraLarge="@layout/widget_preview_4x4"
+    app:previewLayoutExtraLargeLong="@layout/widget_preview_4x4"
+    app:previewLayoutLarge="@layout/widget_preview_4x2"
+    app:previewLayoutMedium="@layout/widget_preview_2x2"
+    app:previewLayoutSmall="@layout/widget_preview_2x1"
+    app:previewLayoutWideSmall="@layout/widget_preview_4x1"
+    app:widgetSize="small|wideSmall|medium|large|extraLarge|extraLargeLong"
+    app:widgetStyle="colorful" />

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add to playlist: back arrow and the page's name with how many songs under it in the bar, then New playlist, the queue, the favourites
+     and the playlists, one line each (AddToPlaylistActivity). -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/add_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:expanded="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true"
+    app:title="@string/add_to_title">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.fahadali.onemusic.ui.common.MusicList
+            android:id="@+id/add_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/list_side_margin"
+            android:scrollbarStyle="outsideOverlay"
+            app:fillHorizontalPadding="true" />
+    </FrameLayout>
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

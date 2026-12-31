@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One of an online page's smaller actions (Save, Subscribe, Radio, Download): a circle as Shuffle's beside it, its name spoken. -->
+<ImageButton xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/touch_min"
+    android:layout_height="@dimen/touch_min"
+    android:padding="@dimen/library_header_glyph_inset"
+    android:scaleType="fitCenter" />

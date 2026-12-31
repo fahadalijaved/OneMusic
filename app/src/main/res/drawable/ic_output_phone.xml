@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The phone's own speaker: a phone, seen from the front. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M8.8,3h6.4a2.3,2.3 0,0 1,2.3 2.3v13.4a2.3,2.3 0,0 1,-2.3 2.3h-6.4a2.3,2.3 0,0 1,-2.3 -2.3v-13.4a2.3,2.3 0,0 1,2.3 -2.3zM10.8,18.2h2.4"
+        android:strokeWidth="1.6"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

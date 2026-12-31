@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The go-to-top button's ground (without glass, light), with the light One UI 9.5 puts along its edge. In place of the library's. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/sesl_list_go_to_top_inner_round_light" />
+        </shape>
+    </item>
+    <item>
+        <drawable class="com.fahadali.onemusic.ui.common.EdgeLight" />
+    </item>
+</layer-list>

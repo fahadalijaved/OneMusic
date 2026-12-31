@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark in the corner of a folder's cover, a song's inside it: a folder. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+    <path
+        android:pathData="M4.2,3H6.1C6.7,3 7.2,3.2 7.6,3.6L8.2,4.2C8.5,4.5 8.9,4.6 9.3,4.6H11.8C13.2,4.6 14.2,5.6 14.2,7V10.8C14.2,12.2 13.2,13.2 11.8,13.2H4.2C2.8,13.2 1.8,12.2 1.8,10.8V5.4C1.8,4 2.8,3 4.2,3Z"
+        android:strokeWidth="1.4"
+        android:strokeColor="@color/cover_note"
+        android:strokeLineJoin="round" />
+</vector>

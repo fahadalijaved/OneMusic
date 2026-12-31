@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A smart playlist's card over the playlists, as One UI 9.5's music has its built-in ones: the cover, square with 12dp corners and a
+     hairline (a white note on grey while there is none), and in 55dp under it its name and how many songs it has. Its width is set by
+     the row (SmartCardsHolder), its height comes from that. The words keep their size whatever the phone's text size. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/space_m"
+    android:orientation="vertical">
+
+    <com.fahadali.onemusic.ui.common.SquareFrameLayout
+        android:id="@+id/card_art_box"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_cover_note" />
+
+        <ImageView
+            android:id="@+id/card_art"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </com.fahadali.onemusic.ui.common.SquareFrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/smart_card_words"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_s"
+        android:paddingTop="@dimen/space_s">
+
+        <TextView
+            android:id="@+id/card_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.SmartCard" />
+
+        <TextView
+            android:id="@+id/card_count"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.TileLine" />
+    </LinearLayout>
+</LinearLayout>

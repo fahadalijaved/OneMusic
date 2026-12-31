@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon in one colour (themed icons): the 1 whose foot loops into the head of a note, open where the ribbon goes behind
+     itself in the full icon (ic_launcher_ribbon). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.93"
+        android:scaleY="0.93"
+        android:translateX="6.756"
+        android:translateY="4.152">
+        <path
+            android:pathData="M47.2,39.2Q57,36.4 62,28L62,65A11.6,11.6 0,0 1,38.8 65"
+            android:strokeWidth="8.8"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M50.4,76.6A11.6,11.6 0,1 1,55.49 54.57"
+            android:strokeWidth="8.8"
+            android:strokeColor="#FFFFFFFF" />
+    </group>
+</vector>

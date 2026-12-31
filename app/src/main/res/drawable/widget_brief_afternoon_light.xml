@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The listening widget's ground in the afternoon, on a light card. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerX="0.28"
+        android:centerColor="@color/widget_brief_afternoon_top_light"
+        android:endColor="@color/widget_brief_afternoon_foot_light"
+        android:startColor="@color/widget_brief_afternoon_top_light"
+        android:type="linear" />
+    <corners android:radius="@dimen/widget_radius" />
+</shape>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Downloads page: back arrow, "Downloads" with "86 songs · 1.4 GB" under it in the bar, then the page itself
+     (DownloadsFragment: the storage card, what is coming in, what is here). -->
+<com.fahadali.onemusic.ui.common.PageFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/downloads_frame"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:expandable="false"
+    app:expanded="false"
+    app:mainRoundedCorners="top"
+    app:showNavButtonAsBack="true">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/downloads_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+</com.fahadali.onemusic.ui.common.PageFrameLayout>

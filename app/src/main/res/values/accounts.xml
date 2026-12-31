@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YouTube Music sign-in: the sign-in page, the first run's third page and Settings > Accounts > YouTube Music. -->
+<resources>
+    <!-- The sign-in page (SignInActivity). Its subtitle is the address the page is on. -->
+    <string name="sign_in_title">Sign in to YouTube Music</string>
+    <string name="sign_in_use_account">Use this account</string>
+    <string name="sign_in_busy">Signing in</string>
+    <string name="sign_in_failed">Couldn\'t sign in. Try again.</string>
+    <string name="sign_in_page">Sign-in page</string>
+    <string name="sign_in_pick_title">Use an account on this phone</string>
+    <string name="sign_in_pick_text">Choose one of the Google accounts on this phone. Google then asks you to confirm it\'s you.</string>
+    <string name="sign_in_pick_choose">Choose an account</string>
+    <string name="sign_in_pick_other">Use another account</string>
+    <string name="sign_in_unavailable">This phone can\'t show the sign-in page. Update Android System WebView, then try again.</string>
+
+    <!-- First run, page 3. -->
+    <string name="onboarding_sign_in_title">Connect YouTube Music</string>
+    <string name="onboarding_sign_in_play">Play anything from YouTube Music</string>
+    <string name="onboarding_sign_in_likes">Your likes and history follow you</string>
+    <string name="onboarding_sign_in_channels">Use any of your channels or brand accounts</string>
+    <string name="onboarding_sign_in_note">You can sign in later in Settings. Music plays without an account too.</string>
+    <string name="onboarding_sign_in">Sign in</string>
+    <string name="onboarding_not_now">Not now</string>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_try_again">Try again</string>
+    <string name="onboarding_start">Start</string>
+    <string name="onboarding_offline">Connect to the internet to sign in.</string>
+    <string name="onboarding_sign_in_failed">Couldn\'t sign in to YouTube Music.</string>
+    <string name="onboarding_signed_in">Signed in to YouTube Music</string>
+
+    <!-- Settings > Accounts. -->
+    <string name="settings_group_accounts">Accounts</string>
+    <string name="account_not_signed_in">Not signed in</string>
+    <string name="account_sign_in_again">Sign in again</string>
+    <string name="account_sign_in">Sign in</string>
+    <string name="account_sign_in_summary">Use your likes, playlists, history and channels.</string>
+    <string name="account_signed_out_footer">Music from YouTube Music plays without an account too.</string>
+    <string name="account_expired">Signed out by YouTube. Sign in again.</string>
+    <string name="account_group_account">Account</string>
+    <string name="account_channel">Channel</string>
+    <string name="account_add">Add another account</string>
+    <string name="account_switch">Switch account</string>
+    <string name="account_group_playback">Listening</string>
+    <string name="account_premium">My account has Premium</string>
+    <string name="account_premium_summary">Ask for the higher-quality streams YouTube Music gives Premium members.</string>
+    <string name="account_send_plays">Add plays to YouTube Music history</string>
+    <string name="account_send_plays_summary">Songs you play here show up in your history on YouTube Music.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_out_title">Sign out of YouTube Music?</string>
+    <string name="account_sign_out_last">OneMusic forgets this account on this phone. Music still plays without one.</string>
+    <!-- %1$s: the account's name. -->
+    <string name="account_sign_out_one">OneMusic forgets %1$s on this phone. Your other accounts stay signed in.</string>
+    <string name="account_needs_network">Needs an internet connection</string>
+    <string name="account_loading">Loading…</string>
+    <string name="account_switching">Switching</string>
+    <string name="account_brand">Brand account</string>
+    <string name="account_manage_channels">Manage channels on YouTube Music</string>
+    <string name="account_avatar">Account picture</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The picker previews' sample cover, as large as an icon. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient android:angle="315" android:centerColor="#FFB0506A" android:endColor="#FF6F2C91" android:startColor="#FFE07A3A" />
+            <corners android:radius="7dp" />
+        </shape>
+    </item>
+    <item android:width="9dp" android:height="9dp" android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFDFA0" />
+        </shape>
+    </item>
+</layer-list>

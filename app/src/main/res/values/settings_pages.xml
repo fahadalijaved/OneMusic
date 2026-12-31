@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings rows made live in B2, the Queue settings page and the Storage and data page. -->
+<resources>
+    <!-- Playback. The sleep timer's value: Off, or how long is left. -->
+    <string name="settings_sleep_timer_off">Off</string>
+    <string name="settings_sleep_timer_in">Stops in %1$s</string>
+    <string name="settings_sleep_timer_after_song">Stops after this song</string>
+    <string name="settings_sleep_timer_after_queue">Stops when the queue ends</string>
+    <string name="settings_lock_screen_summary">Show the playback controls while your phone is locked.</string>
+
+    <!-- Playlists. -->
+    <string name="settings_no_duplicates_summary">A song that\'s already in the queue moves up instead of being added again.</string>
+    <string name="settings_manage_playlists_summary">Rename, reorder or delete your playlists.</string>
+
+    <!-- Queue settings page. -->
+    <string name="queue_settings_group_tap">Queue</string>
+    <string name="queue_settings_on_tap">When you tap a song</string>
+    <string name="queue_settings_on_tap_text">Choose what happens to the queue when you tap a song in a list.</string>
+    <string name="queue_on_tap_play_all">Play all songs in the list</string>
+    <string name="queue_on_tap_play_one">Play only that song</string>
+    <string name="queue_on_tap_add">Add it to the queue</string>
+    <string name="queue_settings_swipe_next">Swiped songs play next</string>
+    <string name="queue_settings_swipe_next_summary">A song you swipe in the queue goes to the front of your queue instead of the end.</string>
+    <string name="queue_settings_history">Show played songs</string>
+    <string name="queue_settings_history_summary">The queue lists the songs already played above the one playing.</string>
+    <string name="queue_settings_group_playlists">Playlists</string>
+    <string name="queue_settings_playlist_duplicates">Don\'t add a song to a playlist twice</string>
+
+    <!-- Storage and data page (Settings > General). -->
+    <string name="settings_storage">Storage and data</string>
+    <string name="storage_summary">Played songs, backup, history and hidden folders</string>
+    <string name="storage_group_backup">Backup</string>
+    <string name="storage_backup">Back up now</string>
+    <string name="storage_backup_summary">Save your playlists, favourites, settings and history to a file.</string>
+    <string name="storage_restore">Restore from a file</string>
+    <string name="storage_restore_summary">Replace them with the ones in a backup you saved.</string>
+    <string name="storage_restore_confirm_title">Restore from this file?</string>
+    <string name="storage_restore_confirm">Your playlists, favourites, settings and history will be replaced with the ones in this file.</string>
+    <string name="storage_restore_action">Restore</string>
+    <string name="storage_working">Working…</string>
+    <string name="storage_backed_up">Backed up</string>
+    <string name="storage_backup_failed_title">Couldn\'t back up</string>
+    <string name="storage_backup_failed">The file couldn\'t be written. Try another place to save it.</string>
+    <string name="storage_restored_title">Restored</string>
+    <!-- %1$s: playlists, %2$s: favourites ("3 playlists", "12 favourites"). -->
+    <string name="storage_restored">%1$s, %2$s, your settings and your history were restored.</string>
+    <plurals name="storage_playlists">
+        <item quantity="one">%d playlist</item>
+        <item quantity="other">%d playlists</item>
+    </plurals>
+    <plurals name="storage_favourites">
+        <item quantity="one">%d favourite</item>
+        <item quantity="other">%d favourites</item>
+    </plurals>
+    <string name="storage_restore_failed_title">Couldn\'t restore</string>
+    <string name="storage_restore_not_ours">This file isn\'t a OneMusic backup. Nothing was changed.</string>
+    <string name="storage_restore_newer">This backup was made by a newer version of OneMusic. Update the app, then try again. Nothing was changed.</string>
+    <string name="storage_restore_corrupt">This file can\'t be read. It may be damaged. Nothing was changed.</string>
+    <string name="storage_restore_write_failed">The backup couldn\'t be saved on this phone. Some of it may have been restored.</string>
+
+    <string name="storage_group_history">History</string>
+    <string name="storage_pause_history">Pause listening history</string>
+    <string name="storage_pause_history_summary">Songs you play aren\'t added to Most played and Recently played.</string>
+    <string name="storage_clear_listening">Clear listening history</string>
+    <string name="storage_clear_listening_confirm_title">Clear listening history?</string>
+    <string name="storage_clear_listening_confirm">Most played and Recently played start again from nothing.</string>
+    <string name="storage_listening_cleared">Listening history cleared</string>
+    <string name="storage_search_history">Keep recent searches</string>
+    <string name="storage_clear_search">Clear recent searches</string>
+    <string name="storage_search_cleared">Recent searches cleared</string>
+    <string name="storage_clear">Clear</string>
+
+    <string name="storage_group_library">Library</string>
+    <string name="storage_hide_short">Hide short audio</string>
+    <string name="storage_hide_short_summary">Leave out clips under 30 seconds, sounds and voice recordings.</string>
+    <string name="storage_hidden_folders">Hidden folders</string>
+    <string name="storage_hidden_none">None</string>
+    <plurals name="storage_hidden_count">
+        <item quantity="one">%d folder</item>
+        <item quantity="other">%d folders</item>
+    </plurals>
+    <string name="storage_hidden_hint">Untick a folder to show its songs again.</string>
+    <string name="storage_hidden_empty">You can hide a folder from its page or its More options in Folders.</string>
+    <string name="storage_done">Done</string>
+</resources>

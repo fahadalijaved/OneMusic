@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Skip to the previous song: ic_control_skip_next mirrored. Tinted by the view. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:pivotX="12"
+        android:scaleX="-1">
+        <group
+            android:name="back"
+            android:pivotX="12.53"
+            android:pivotY="12"
+            android:scaleX="0.7"
+            android:scaleY="0.7"
+            android:translateX="-5.9">
+            <path
+                android:fillColor="@android:color/black"
+                android:pathData="M8.762,19.519L18.011,13.476C19.148,12.82 19.148,11.18 18.011,10.524L8.762,4.481C7.626,3.825 6.205,4.645 6.205,5.957L6.205,18.042C6.205,19.355 7.626,20.175 8.762,19.519" />
+        </group>
+        <group
+            android:name="front"
+            android:pivotX="12.53"
+            android:pivotY="12"
+            android:scaleX="0.7"
+            android:scaleY="0.7"
+            android:translateX="1.8">
+            <path
+                android:fillColor="@android:color/black"
+                android:pathData="M8.762,19.519L18.011,13.476C19.148,12.82 19.148,11.18 18.011,10.524L8.762,4.481C7.626,3.825 6.205,4.645 6.205,5.957L6.205,18.042C6.205,19.355 7.626,20.175 8.762,19.519" />
+        </group>
+        <path
+            android:fillColor="@android:color/black"
+            android:pathData="M20.6,6.3C21.097,6.3 21.5,6.703 21.5,7.2L21.5,16.8C21.5,17.297 21.097,17.7 20.6,17.7C20.103,17.7 19.7,17.297 19.7,16.8L19.7,7.2C19.7,6.703 20.103,6.3 20.6,6.3Z" />
+    </group>
+</vector>

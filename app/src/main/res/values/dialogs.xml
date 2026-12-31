@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Over and under a field in a dialog, One UI 9.5's: less on a phone's side, more on a tablet. -->
+    <dimen name="dialog_field_top">18dp</dimen>
+    <dimen name="dialog_field_bottom">24dp</dimen>
+</resources>

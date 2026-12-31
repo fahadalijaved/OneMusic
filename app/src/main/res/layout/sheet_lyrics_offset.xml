@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lyrics timing: the title, the line being sung now (it moves as the timing changes), the value (small, in the accent colour), −0.1 s / slider / +0.1 s, which
+     songs the timing is for (This song, All songs), and Reset. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/list_side_margin"
+        android:paddingBottom="@dimen/space_l">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_l"
+            android:accessibilityHeading="true"
+            android:text="@string/lyrics_timing_title"
+            android:textAppearance="@style/TextAppearance.OneMusic.SheetTitle" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_xs"
+            android:text="@string/lyrics_timing_caption"
+            android:textAppearance="@style/TextAppearance.OneMusic.Caption" />
+
+        <!-- The line being sung with the timing applied: a preview, not a control. -->
+        <TextView
+            android:id="@+id/lyrics_offset_line"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_l"
+            android:accessibilityLiveRegion="polite"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="2"
+            android:minLines="2"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/lyrics_offset_value"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_m"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.OneMusic.SliderValue" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_s"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/lyrics_offset_minus"
+                android:layout_width="@dimen/touch_min"
+                android:layout_height="@dimen/touch_min"
+                android:background="@drawable/round_button"
+                android:contentDescription="@string/lyrics_timing_earlier"
+                android:scaleType="center"
+                android:src="@drawable/ic_oui_minus"
+                app:tint="?android:attr/textColorPrimary" />
+
+            <com.fahadali.onemusic.ui.oneui95.Slider
+                android:id="@+id/lyrics_offset_seek"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:contentDescription="@string/lyrics_timing_title"
+                app:seslSeekBarMode="expand" />
+
+            <ImageButton
+                android:id="@+id/lyrics_offset_plus"
+                android:layout_width="@dimen/touch_min"
+                android:layout_height="@dimen/touch_min"
+                android:background="@drawable/round_button"
+                android:contentDescription="@string/lyrics_timing_later"
+                android:scaleType="center"
+                android:src="@drawable/ic_oui_add"
+                app:tint="?android:attr/textColorPrimary" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/lyrics_offset_scope"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/sheet_text_side"
+            android:layout_marginTop="@dimen/space_s"
+            android:layout_marginBottom="@dimen/chip_reach_back"
+            android:orientation="horizontal" />
+
+        <Button
+            android:id="@+id/lyrics_offset_reset"
+            style="@style/OneUI.ButtonStyleTransparent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_m"
+            android:minHeight="@dimen/touch_min"
+            android:text="@string/lyrics_timing_reset" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

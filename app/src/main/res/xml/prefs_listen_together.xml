@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Listen together (ListenTogetherFragment): in a session its code, who is in it and who chooses; in none, the ways into one. The page
+     shows the groups that apply. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- While this phone stands aside. -->
+    <PreferenceCategory android:key="group_back">
+        <Preference
+            android:key="back"
+            android:summary="@string/listen_together_back_line"
+            android:title="@string/listen_together_back" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="group_code">
+        <com.fahadali.onemusic.ui.settings.SessionCodePreference android:key="code" />
+    </PreferenceCategory>
+
+    <!-- One row for each, added by the page. -->
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_who"
+        android:title="@string/listen_together_who" />
+
+    <!-- Who chooses the music, for everyone but the host, whose switch says it. -->
+    <androidx.preference.SeslPreferenceCaption android:key="rule" />
+
+    <PreferenceCategory android:key="group_host">
+        <!-- The host's. -->
+        <SwitchPreferenceCompat
+            android:key="lock"
+            android:summaryOff="@string/listen_together_everyone_chooses"
+            android:summaryOn="@string/listen_together_lock_line"
+            android:title="@string/listen_together_lock" />
+        <Preference
+            android:key="leave"
+            android:title="@string/listen_together_leave" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="group_enter">
+        <Preference
+            android:key="start"
+            android:title="@string/listen_together_start" />
+        <Preference
+            android:key="scan"
+            android:summary="@string/listen_together_scan_line"
+            android:title="@string/listen_together_scan" />
+        <Preference
+            android:key="join"
+            android:title="@string/listen_together_join" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:key="group_you">
+        <Preference
+            android:key="name"
+            android:title="@string/listen_together_name" />
+        <Preference
+            android:key="server"
+            android:title="@string/listen_together_server" />
+    </PreferenceCategory>
+
+    <androidx.preference.SeslPreferenceCaption android:key="caption" />
+</PreferenceScreen>

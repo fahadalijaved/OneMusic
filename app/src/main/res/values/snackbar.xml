@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The library's own limits for its snackbar on a phone, none: said here since values-sw600dp-v13 says the same for a large screen. -->
+<resources>
+    <dimen name="design_snackbar_max_width">-1px</dimen>
+    <dimen name="design_snackbar_min_width">-1px</dimen>
+    <dimen name="design_snackbar_extra_spacing_horizontal">0dp</dimen>
+</resources>

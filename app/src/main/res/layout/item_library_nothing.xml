@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One line in the middle of what a list leaves free under its rows (NothingView): there is nothing of the page's own yet. -->
+<com.fahadali.onemusic.ui.library.list.NothingView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/nothing_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/nothing_side"
+        android:breakStrategy="balanced"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.OneMusic.NothingTitle" />
+</com.fahadali.onemusic.ui.library.list.NothingView>

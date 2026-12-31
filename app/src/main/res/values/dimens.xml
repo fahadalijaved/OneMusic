@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Spacing steps. -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+
+    <!-- Grouped lists: side margin of the rounded groups. -->
+    <dimen name="list_side_margin">10dp</dimen>
+    <!-- How far from the screen's edge a library list's dividers stop. -->
+    <dimen name="list_divider_side">22dp</dimen>
+
+    <!-- Floating bottom container (mini player): side padding, the gap above the gesture bar (its bottom padding, so the pill's shadow
+         is drawn inside the container), the extra gap given by the window inset, the room under a page's content above it, and its
+         height before the first layout. -->
+    <!-- The search field at the bottom, and the gap between it and the mini player over it. -->
+    <dimen name="search_dock_height">52dp</dimen>
+    <dimen name="search_dock_gap">8dp</dimen>
+    <dimen name="floating_side_padding">16dp</dimen>
+    <dimen name="floating_bottom_padding">8dp</dimen>
+    <!-- What the bar's container has over the pill. -->
+    <dimen name="floating_top_padding">4dp</dimen>
+    <dimen name="floating_bar_gap">8dp</dimen>
+    <dimen name="page_bottom_room">12dp</dimen>
+    <dimen name="floating_height_guess">76dp</dimen>
+
+    <!-- Mini player (One UI 9.5's sizes): a 58dp pill as wide as the page leaves it, and from [mini_player_wide_from] of room on
+         always the same width, centred. The round cover, the gaps around the title, and buttons 42dp wide and as high as the bar. -->
+    <dimen name="mini_player_height">58dp</dimen>
+    <dimen name="mini_player_wide_from">416dp</dimen>
+    <dimen name="mini_player_wide">370dp</dimen>
+    <dimen name="mini_player_start">11dp</dimen>
+    <dimen name="mini_player_end">12dp</dimen>
+    <dimen name="mini_player_cover">38dp</dimen>
+    <dimen name="mini_player_cover_radius">19dp</dimen>
+    <dimen name="mini_player_words_start">5dp</dimen>
+    <dimen name="mini_player_words_end">3dp</dimen>
+    <dimen name="mini_player_button">42dp</dimen>
+    <!-- Either side of play and before the queue: none on a phone, more on large screens (sw500dp) and in landscape. -->
+    <dimen name="mini_player_button_gap">0dp</dimen>
+    <!-- The pressed disc is as high as the button is wide. -->
+    <dimen name="mini_player_press_inset">8dp</dimen>
+    <!-- What stands around the glyphs' boxes: play is drawn 10 x 12dp, the queue 15 x 13, next and previous 17 x 12. -->
+    <dimen name="mini_player_play_padding">11.5dp</dimen>
+    <dimen name="mini_player_queue_padding">11dp</dimen>
+    <dimen name="mini_player_skip_padding">9dp</dimen>
+    <!-- The spinner over the cover and the progress ring around play / pause. -->
+    <dimen name="mini_player_spinner">24dp</dimen>
+    <dimen name="mini_player_ring">40dp</dimen>
+    <!-- The title is never shorter than this: in a narrower window buttons give way, previous first. -->
+    <dimen name="mini_player_words_min">50dp</dimen>
+
+    <!-- Song rows, One UI 9.5's: 70dp high, or as high as larger text makes them (14dp above and under it), the cover in a 48dp box with
+         8dp corners and a hairline round it, 24dp from the screen's edge (14 inside the list's own 10) and 16dp before the text; the line
+         under the title hangs right under it; a 16dp mark in a cover's corner. -->
+    <dimen name="track_row_height">70dp</dimen>
+    <dimen name="track_row_space">14dp</dimen>
+    <dimen name="track_row_padding_start">14dp</dimen>
+    <dimen name="track_art">48dp</dimen>
+    <dimen name="track_art_radius">8dp</dimen>
+    <dimen name="track_art_gap">16dp</dimen>
+    <dimen name="track_line_gap">0dp</dimen>
+    <dimen name="art_outline">1px</dimen>
+    <dimen name="cover_tag">16dp</dimen>
+
+    <!-- A playlist's row. In the rows with words at their end (a playlist's songs, a song's length on its album): 20dp from the name to
+         them, and 8dp from them to More options' glyph, which stands 12dp inside its 48dp touch area. -->
+    <dimen name="playlist_row_height">56dp</dimen>
+    <dimen name="row_name_end">20dp</dimen>
+    <!-- Add to playlist's rows keep in 18dp from the screen's edges (8 inside the list's own 10). -->
+    <dimen name="picker_row_side">8dp</dimen>
+    <dimen name="row_end_text_gap">-4dp</dimen>
+    <!-- While selecting, More options is gone and those words take most of its place: this much less than the row moves over. -->
+    <dimen name="row_end_text_back">16dp</dimen>
+
+    <!-- A song on its album's page: the number stands in the middle of 60dp from the screen's edge (40 and 10 inside the list's own 10),
+         and More options ends 18dp from the other edge. -->
+    <dimen name="number_column">40dp</dimen>
+    <dimen name="number_more_end">-4dp</dimen>
+    <dimen name="number_check_start">6dp</dimen>
+    <dimen name="number_select_shift">48dp</dimen>
+
+    <!-- The space above and under a heading's words between rows. -->
+    <dimen name="list_heading_top">11.75dp</dimen>
+    <dimen name="list_heading_bottom">5dp</dimen>
+
+    <!-- The words' room under a smart playlist's cover. -->
+    <dimen name="smart_card_words">55dp</dimen>
+
+    <!-- The way to a folder: 37dp of a 48dp touch area, the rest of which lies behind the line under it; its arrows. -->
+    <dimen name="path_bar_foot">11dp</dimen>
+    <dimen name="path_bar_over">-11dp</dimen>
+    <dimen name="path_arrow">16dp</dimen>
+    <dimen name="path_arrow_foot">5.5dp</dimen>
+
+    <!-- The least a line that says there is nothing keeps in from the sides. -->
+    <dimen name="nothing_side">45dp</dimen>
+    <!-- Between such a title and the line under it, on a page that says more. -->
+    <dimen name="nothing_line_gap">10dp</dimen>
+
+    <!-- New playlist's tile, in a cover's place. -->
+    <dimen name="new_playlist_tile">47dp</dimen>
+    <dimen name="new_playlist_radius">11dp</dimen>
+
+    <!-- One UI's circular spinner: the large one while a page reads its list (LoadingView), with a word 4dp under it, and a smaller one. -->
+    <dimen name="loading_size">60dp</dimen>
+    <dimen name="spinner_size">36dp</dimen>
+
+    <!-- Empty state of a page: the icon. -->
+    <dimen name="empty_state_icon">64dp</dimen>
+    <dimen name="empty_state_max_width">420dp</dimen>
+    <dimen name="empty_state_action_min_width">160dp</dimen>
+
+    <!-- What stands at the end of a heading: the room at the sides of a word (Clear all), and round the arrow in the 48dp that take the touch. -->
+    <dimen name="heading_word_side">10dp</dimen>
+    <dimen name="heading_arrow_inset">14dp</dimen>
+
+    <!-- The space under a page's own tab row (search, charts). -->
+    <dimen name="tab_strip_gap">8dp</dimen>
+
+    <!-- The main screen's header (FloatingHeader). The row of the app's name is as high as the library's toolbar, with the same air over
+         it (less in a low window), so its buttons stand where an opened page has them; the tab row is under it. The floating bars are
+         48dp high, 12dp from the screen's sides, with two 42dp actions; then the gap between them, the space around the tabs' pill inside
+         its bar, and where the name starts. -->
+    <dimen name="header_title_row">@dimen/sesl_action_bar_height_with_padding</dimen>
+    <dimen name="header_title_top">@dimen/sesl_action_bar_top_padding</dimen>
+    <dimen name="header_tab_row">56dp</dimen>
+    <dimen name="header_bar_height">48dp</dimen>
+    <dimen name="header_side">12dp</dimen>
+    <dimen name="header_bar_gap">10dp</dimen>
+    <dimen name="header_bar_inner">4dp</dimen>
+    <dimen name="header_action_width">42dp</dimen>
+    <dimen name="header_title_start">24dp</dimen>
+
+    <!-- The top of a page that selects (SelectionTop): the All check box and where it starts, where "3 selected" starts beside it, and in the
+         pill the gap to the number and the room after it. -->
+    <dimen name="selection_check">32dp</dimen>
+    <dimen name="selection_check_start">12dp</dimen>
+    <dimen name="selection_title_start">58dp</dimen>
+    <dimen name="selection_pill_gap">6dp</dimen>
+    <dimen name="selection_pill_end">14dp</dimen>
+
+    <dimen name="row_icon">24dp</dimen>
+    <!-- Manage tabs' rows: the check box 18dp from the group's edge and 14dp before the name, which has 16.5dp above and under it. -->
+    <dimen name="manage_check_start">18dp</dimen>
+    <dimen name="manage_check_end">14dp</dimen>
+    <dimen name="manage_name_space">16.5dp</dimen>
+    <!-- The queue page: the line over the songs, whose glyph and count stand 24dp from the screen's sides (with the list's margin and the gap
+         that its button keeps round itself), the button on the page with nothing queued, and the band at either end of the list where a
+         dragged row scrolls it (and how fast, at most, a second). -->
+    <dimen name="queue_top_side">8dp</dimen>
+    <dimen name="queue_top_gap">6dp</dimen>
+    <!-- How far before a row's end the line under it ends. -->
+    <dimen name="queue_divider_end">12dp</dimen>
+    <!-- Under a swiped row: the space beside its picture and its name. -->
+    <dimen name="swipe_padding">17dp</dimen>
+    <dimen name="swipe_text_size">17sp</dimen>
+    <dimen name="queue_add_width">180dp</dimen>
+    <dimen name="queue_add_height">52dp</dimen>
+    <dimen name="queue_add_gap">36dp</dimen>
+    <dimen name="queue_edge_zone">40dp</dimen>
+    <dimen name="queue_edge_speed">340dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
+
+    <!-- First run: the icon of an error under the button. Everything else stands where FirstRunSizes says. -->
+    <dimen name="onboarding_error_icon">18dp</dimen>
+    <!-- Over and under a permission on it. -->
+    <dimen name="permission_row_top">8dp</dimen>
+    <dimen name="permission_row_bottom">10dp</dimen>
+    <!-- From one line of a dialog's message to the next, One UI 9.5's (its text is 14sp). -->
+    <dimen name="dialog_message_line">21dp</dimen>
+
+    <!-- The cover on a song's Details page. -->
+    <dimen name="details_cover_radius">16dp</dimen>
+    <!-- A large button that does not fill its place. -->
+    <dimen name="large_button_width">240dp</dimen>
+    <!-- YouTube Music sign-in: the page's loading line, the spinner inside a busy pill, the account's picture. -->
+    <dimen name="sign_in_progress">3dp</dimen>
+    <dimen name="button_spinner">24dp</dimen>
+    <dimen name="account_avatar">40dp</dimen>
+    <dimen name="account_header_avatar">64dp</dimen>
+
+    <!-- Now Playing: where its parts stand is in PlayerPlaces, the sizes that change with the screen in now_playing.xml. The side of its
+         text over the lyrics and the queue, the cover's corners, the glyph of a song without a cover. -->
+    <dimen name="now_playing_side">24dp</dimen>
+    <dimen name="now_playing_art_radius">12dp</dimen>
+    <dimen name="now_playing_art_glyph">96dp</dimen>
+    <!-- The row over the lyrics: the small cover's corners, and the song's name beside it. -->
+    <dimen name="now_playing_head">60dp</dimen>
+    <dimen name="now_playing_head_radius">8dp</dimen>
+    <dimen name="now_playing_head_text">86dp</dimen>
+    <!-- The seek bar's line starts and ends this far inside its row. -->
+    <dimen name="now_playing_seek_side">18dp</dimen>
+    <!-- A volume bar with room of its own (the audio output sheet). -->
+    <dimen name="now_playing_volume_height">40dp</dimen>
+    <!-- Sleep timer and play speed. -->
+    <dimen name="sheet_side">24dp</dimen>
+    <!-- A sheet's title and its own text: 24dp from the sheet's side, as in a dialog (the content keeps in 10dp already). -->
+    <dimen name="sheet_text_side">14dp</dimen>
+    <!-- A line or a slider that keeps in 16dp of its own, in line with the sheet's text. -->
+    <dimen name="sheet_rule_side">2dp</dimen>
+    <dimen name="sheet_row_min_height">56dp</dimen>
+    <!-- The line above a library list, One UI 9.5's: 56dp high, the sort's glyph and the last circle 24dp from the screen's edges (the
+         list's own 10 and the button's 6 or 7 are part of that), 6dp round the sort's words. Its circles are 34dp, 14dp apart, with 20dp
+         glyphs, each in the middle of a 48dp touch area. -->
+    <dimen name="library_header_height">56dp</dimen>
+    <dimen name="library_header_padding_start">8dp</dimen>
+    <dimen name="library_header_padding_end">7dp</dimen>
+    <dimen name="library_header_sort_space">6dp</dimen>
+    <dimen name="library_header_circle_inset">7dp</dimen>
+    <dimen name="library_header_glyph_inset">14dp</dimen>
+    <!-- The search page's top result: its button. -->
+    <dimen name="library_header_button">40dp</dimen>
+    <!-- The More button's gap to the row's end; the corners of the large covers (a grid's, a card's, an opened page's). -->
+    <dimen name="row_more_end">2dp</dimen>
+    <dimen name="tile_radius">12dp</dimen>
+    <!-- Where a tab's shelves start: with the page's title and the lists' covers, on any width. -->
+    <dimen name="tab_page_side">24dp</dimen>
+    <!-- Grids of covers (the space round them: ListDecorations.kt, TileSpacing): the words under a cover take 45dp, and more where they
+         need it; the second line 2dp under the name; the dot in it; an artist's glyph, and how far the circle keeps in. -->
+    <dimen name="tile_words_height">45dp</dimen>
+    <dimen name="tile_line_gap">2dp</dimen>
+    <dimen name="tile_dot">2dp</dimen>
+    <dimen name="tile_glyph">40dp</dimen>
+    <dimen name="artist_tile_inset">8dp</dimen>
+
+    <!-- Selection mode, One UI 9.5's: the 32dp check box starts 22dp from the screen's edge, and the row moves over so that its cover
+         starts 14dp after it. -->
+    <dimen name="row_check_start">12dp</dimen>
+    <dimen name="row_select_shift">44dp</dimen>
+    <dimen name="tile_check_inset">8dp</dimen>
+
+    <!-- A chart row's rank column. -->
+    <dimen name="rank_width">24dp</dimen>
+    <!-- Explore's chart country button: its chevron, and its widest. -->
+    <dimen name="chevron_small">18dp</dimen>
+    <dimen name="country_max">200dp</dimen>
+    <dimen name="page_header_gap">12dp</dimen>
+    <dimen name="shelf_tile">148dp</dimen>
+    <!-- Shelf cards (ui/shelf, CardSizes): the gap above a card's title and between its two lines, the playing / offline mark in the
+         corner of a card's picture and of a quick-picks row's cover. -->
+    <dimen name="card_text_top">6dp</dimen>
+    <dimen name="card_text_gap">2dp</dimen>
+    <dimen name="card_mark">28dp</dimen>
+    <dimen name="row_mark">20dp</dimen>
+    <!-- The YouTube Music tab: the account row's and the sign-in card's insides, its corners (One UI's), the chips (
+         8dp apart, 12dp inside, their glyphs), and Sign in's narrowest width. -->
+    <dimen name="online_account_height">72dp</dimen>
+    <dimen name="online_card_padding">14dp</dimen>
+    <dimen name="online_banner_padding">20dp</dimen>
+    <dimen name="online_card_radius">26dp</dimen>
+    <!-- A chip takes the finger 8dp above and under its capsule: what stands under a row of them moves up by that. -->
+    <dimen name="chip_reach_back">-8dp</dimen>
+    <dimen name="online_chip_gap">8dp</dimen>
+    <dimen name="online_chip_padding">12dp</dimen>
+    <dimen name="online_chip_icon">18dp</dimen>
+    <dimen name="online_button_min_width">120dp</dimen>
+    <!-- The search page's rows: the space over and under a suggestion's words; at the end the round cross, whose 24dp fill ends as far from
+         the screen as the words start, and its glyph in the 48dp that take the touch; the arrow at the end of a heading, likewise. A row
+         that waits or failed. -->
+    <dimen name="search_words_space">14dp</dimen>
+    <dimen name="search_remove_end">2dp</dimen>
+    <dimen name="search_divider_end">12dp</dimen>
+    <dimen name="search_remove_glyph_inset">16dp</dimen>
+    <dimen name="search_line_height">52dp</dimen>
+    <dimen name="search_link_height">60dp</dimen>
+    <!-- The search page's top result (its 64dp picture) and the chevron at the end of a row that opens a page. -->
+    <dimen name="search_top_height">92dp</dimen>
+    <dimen name="search_top_art">64dp</dimen>
+    <dimen name="link_chevron">20dp</dimen>
+
+    <!-- Downloads: a row's badge before its line, and the fixed height of a download's progress line (text changes never measure). -->
+    <dimen name="row_badge">14dp</dimen>
+    <dimen name="row_badge_gap">4dp</dimen>
+    <dimen name="download_line_height">20sp</dimen>
+    <!-- The lyrics card preview in the share sheet. -->
+    <dimen name="share_preview_height">320dp</dimen>
+
+    <!-- The columns of a menu's rows. -->
+    <integer name="menu_columns">1</integer>
+
+    <!-- The A-Z index: a narrow capsule, a little in from the edge. -->
+    <dimen name="index_width">15dp</dimen>
+    <dimen name="index_side">10dp</dimen>
+</resources>

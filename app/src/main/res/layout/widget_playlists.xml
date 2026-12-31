@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The playlist widget (PlaylistWidgets): the card as the music widget has it, rows of covers on it, put in by the update, and at the foot
+     the song with its buttons where there is room. The root is @android:id/background with no background of its own: the update gives it a
+     faint translucent colour, which One UI Home blurs the wallpaper behind. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_surface"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_surface" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/playlists_rows"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical" />
+
+        <FrameLayout
+            android:id="@+id/playlists_bar"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginBottom="10dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/playlists_bar_surface"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0.09"
+                android:importantForAccessibility="no"
+                android:scaleType="fitXY"
+                android:src="@drawable/widget_bar" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="6dp"
+                android:paddingEnd="4dp">
+
+                <ImageView
+                    android:id="@+id/playlists_bar_cover"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/playlists_bar_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:fallbackLineSpacing="false"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/widget_text"
+                        android:textFontWeight="600"
+                        android:textSize="13dp"
+                        tools:ignore="SpUsage,UnusedAttribute" />
+
+                    <TextView
+                        android:id="@+id/playlists_bar_artist"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:ellipsize="end"
+                        android:fallbackLineSpacing="false"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/widget_text_secondary"
+                        android:textSize="11dp"
+                        tools:ignore="SpUsage" />
+                </LinearLayout>
+
+                <!-- Previous, play, next: the same way round in every language, as on every player. -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:layoutDirection="ltr"
+                    android:orientation="horizontal">
+
+                    <FrameLayout
+                        android:id="@+id/playlists_bar_previous"
+                        android:layout_width="40dp"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/mini_player_previous">
+
+                        <ImageView
+                            android:id="@+id/playlists_bar_previous_glyph"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_control_skip_previous" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/playlists_bar_play"
+                        android:layout_width="44dp"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/mini_player_play">
+
+                        <ImageView
+                            android:id="@+id/playlists_bar_play_glyph"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_oui_control_play" />
+                    </FrameLayout>
+
+                    <FrameLayout
+                        android:id="@+id/playlists_bar_next"
+                        android:layout_width="40dp"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/mini_player_next">
+
+                        <ImageView
+                            android:id="@+id/playlists_bar_next_glyph"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_control_skip_next" />
+                    </FrameLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/playlists_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="16dp"
+        android:text="@string/playlists_widget_empty"
+        android:textAlignment="center"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="13dp"
+        tools:ignore="SpUsage" />
+</FrameLayout>

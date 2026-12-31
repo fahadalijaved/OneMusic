@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EditFieldView's content: the name over the text and its line, 10dp from the field before and the one after it, and the plus or minus at
+     the end (24dp from the text and from the screen's side, 48dp to touch). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingVertical="10dp">
+
+        <TextView
+            android:id="@+id/edit_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.RadioText"
+            android:textColor="@color/edit_label"
+            android:textSize="12sp" />
+
+        <EditText
+            android:id="@+id/edit_field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:singleLine="true"
+            android:textColor="?android:attr/textColorPrimary"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <ImageButton
+        android:id="@+id/edit_field_button"
+        android:layout_width="@dimen/touch_min"
+        android:layout_height="@dimen/touch_min"
+        android:layout_marginStart="@dimen/space_m"
+        android:layout_marginBottom="@dimen/space_xs"
+        android:background="@null"
+        android:scaleType="center"
+        app:tint="?android:attr/textColorPrimary" />
+</merge>

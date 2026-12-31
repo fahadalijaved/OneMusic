@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One way to a picture: its icon in a 54dp circle and its name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="0dp"
+    android:layout_height="match_parent"
+    android:layout_weight="1"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:stateListAnimator="@animator/sesl_recoil_button_selector">
+
+    <ImageView
+        android:id="@+id/picture_icon"
+        android:layout_width="54dp"
+        android:layout_height="54dp"
+        android:background="@drawable/picture_way"
+        android:importantForAccessibility="no"
+        android:scaleType="center"
+        app:tint="?android:attr/textColorPrimary" />
+
+    <TextView
+        android:id="@+id/picture_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="9dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/text_explains"
+        android:textSize="12sp" />
+</LinearLayout>

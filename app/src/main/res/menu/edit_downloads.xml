@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selection mode on the Downloads page: Remove takes the downloads off the phone (the songs stay in the library and playlists). -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/edit_play" android:icon="@drawable/ic_oui_control_play" android:title="@string/edit_play" app:showAsAction="always" />
+    <item android:id="@+id/edit_remove" android:icon="@drawable/ic_oui_delete_outline" android:title="@string/downloads_remove" app:showAsAction="always" />
+</menu>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget settings' shapes: each drawn as itself, the chosen one with a tick (ShapeTile, added in code). They scroll sideways where the
+     page is narrower than they are. -->
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/widget_shapes_height"
+    android:fadeScrollbars="true"
+    android:fillViewport="true"
+    android:scrollbars="horizontal">
+
+    <LinearLayout
+        android:id="@+id/widget_shapes"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/widget_shapes_side" />
+</HorizontalScrollView>

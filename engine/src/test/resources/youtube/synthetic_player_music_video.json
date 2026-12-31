@@ -1,0 +1,227 @@
+{
+ "responseContext": {
+  "serviceTrackingParams": [
+   {
+    "service": "GFEEDBACK",
+    "params": [
+     {
+      "key": "logged_in",
+      "value": "1"
+     }
+    ]
+   }
+  ]
+ },
+ "playabilityStatus": {
+  "status": "OK",
+  "playableInEmbed": true
+ },
+ "streamingData": {
+  "expiresInSeconds": "21540",
+  "adaptiveFormats": [
+   {
+    "itag": 137,
+    "mimeType": "video/mp4; codecs=\"avc1.640028\"",
+    "bitrate": 4400000,
+    "width": 1920,
+    "height": 1080,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "132000000",
+    "quality": "hd1080",
+    "fps": 25,
+    "qualityLabel": "1080p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 3520000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D137"
+   },
+   {
+    "itag": 248,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "bitrate": 2600000,
+    "width": 1920,
+    "height": 1080,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "78000000",
+    "quality": "hd1080",
+    "fps": 25,
+    "qualityLabel": "1080p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 2080000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D248"
+   },
+   {
+    "itag": 136,
+    "mimeType": "video/mp4; codecs=\"avc1.4d401f\"",
+    "bitrate": 2300000,
+    "width": 1280,
+    "height": 720,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "69000000",
+    "quality": "hd720",
+    "fps": 25,
+    "qualityLabel": "720p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 1840000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D136"
+   },
+   {
+    "itag": 247,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "bitrate": 1500000,
+    "width": 1280,
+    "height": 720,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "45000000",
+    "quality": "hd720",
+    "fps": 25,
+    "qualityLabel": "720p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 1200000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D247"
+   },
+   {
+    "itag": 135,
+    "mimeType": "video/mp4; codecs=\"avc1.4d401e\"",
+    "bitrate": 1200000,
+    "width": 854,
+    "height": 480,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "36000000",
+    "quality": "large",
+    "fps": 25,
+    "qualityLabel": "480p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 960000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D135"
+   },
+   {
+    "itag": 244,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "bitrate": 750000,
+    "width": 854,
+    "height": 480,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "22500000",
+    "quality": "large",
+    "fps": 25,
+    "qualityLabel": "480p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 600000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D244"
+   },
+   {
+    "itag": 243,
+    "mimeType": "video/webm; codecs=\"vp9\"",
+    "bitrate": 420000,
+    "width": 640,
+    "height": 360,
+    "initRange": {
+     "start": "0",
+     "end": "219"
+    },
+    "indexRange": {
+     "start": "220",
+     "end": "1001"
+    },
+    "lastModified": "1700000000000000",
+    "contentLength": "12600000",
+    "quality": "medium",
+    "fps": 25,
+    "qualityLabel": "360p",
+    "projectionType": "RECTANGULAR",
+    "averageBitrate": 336000,
+    "approxDurationMs": "245000",
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D243"
+   },
+   {
+    "itag": 251,
+    "mimeType": "audio/webm; codecs=\"opus\"",
+    "bitrate": 160000,
+    "averageBitrate": 135000,
+    "audioQuality": "AUDIO_QUALITY_MEDIUM",
+    "audioSampleRate": "48000",
+    "audioChannels": 2,
+    "approxDurationMs": "245000",
+    "loudnessDb": -3.2,
+    "signatureCipher": "s=fixture&sp=sig&url=https%3A%2F%2Frr1---sn-fixture.googlevideo.com%2Fvideoplayback%3Fitag%3D251"
+   }
+  ]
+ },
+ "videoDetails": {
+  "videoId": "omvFixture1",
+  "title": "Paper Lanterns (Official Video)",
+  "lengthSeconds": "245",
+  "channelId": "UC0000000000000000000001",
+  "isOwnerViewing": false,
+  "isCrawlable": true,
+  "allowRatings": true,
+  "author": "Harbour Lights",
+  "isPrivate": false,
+  "isUnpluggedCorpus": false,
+  "musicVideoType": "MUSIC_VIDEO_TYPE_OMV",
+  "isLiveContent": false,
+  "thumbnail": {
+   "thumbnails": [
+    {
+     "url": "https://i.ytimg.com/vi/omvFixture1/sddefault.jpg",
+     "width": 640,
+     "height": 480
+    }
+   ]
+  }
+ }
+}

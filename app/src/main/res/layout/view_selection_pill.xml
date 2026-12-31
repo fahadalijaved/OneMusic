@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the pill at the top of a page that selects says once the page has scrolled (SelectionTop): the All check box and how many
+     rows are picked. The glass is under it; the whole pill is one button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="@dimen/header_bar_height"
+    android:gravity="center_vertical"
+    android:importantForAccessibility="noHideDescendants"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/selection_check_start"
+    android:paddingEnd="@dimen/selection_pill_end">
+
+    <CheckBox
+        android:id="@+id/selection_pill_check"
+        android:layout_width="@dimen/selection_check"
+        android:layout_height="@dimen/selection_check"
+        android:clickable="false"
+        android:duplicateParentState="true"
+        android:focusable="false" />
+
+    <TextView
+        android:id="@+id/selection_pill_count"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/selection_pill_gap"
+        android:duplicateParentState="true"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.OneMusic.SelectionPill" />
+</LinearLayout>

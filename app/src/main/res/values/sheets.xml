@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One UI 9.5's parts that are drawn here: the press, chips, bottom sheets, rows with a radio button (ui/oneui95). -->
+<resources>
+    <!-- What a part takes on under the finger. -->
+    <color name="press_shade">#1A000000</color>
+
+
+    <!-- A chip: its fill and its words while it is not the chosen one. -->
+    <color name="chip_fill">#E4E4E7</color>
+    <color name="chip_text">#4D4D52</color>
+
+    <!-- One UI's grey for a second line under a choice. -->
+    <color name="text_sub">#848487</color>
+
+    <!-- A sheet's ground (values-night has the dark one), and the handle at its top. -->
+    <color name="sheet_ground">#FCFCFF</color>
+    <color name="sheet_handle">#80848487</color>
+    <!-- The room the handle takes: with the 16dp over a sheet's title, the title is 24dp down. -->
+    <dimen name="sheet_handle_width">44dp</dimen>
+    <dimen name="sheet_handle_height">4dp</dimen>
+    <dimen name="sheet_handle_top">8dp</dimen>
+    <dimen name="sheet_top_room">8dp</dimen>
+
+    <style name="Widget.OneMusic.Sheet" parent="OneUI.BottomSheetStyle">
+        <item name="android:background">@drawable/sheet_ground</item>
+    </style>
+
+    <!-- The pill with a page's two answers: this far over the edge, and as far from what scrolls under it. -->
+    <dimen name="answer_pill_bottom">10dp</dimen>
+
+    <!-- A row with a radio button: the 32dp button 16dp from the card's edge, 14dp to the text; 16.5dp over and under one line, 14dp with a
+         second one, 18dp at the end. On a sheet the content keeps in 10dp already. -->
+    <dimen name="radio_row_start">16dp</dimen>
+    <dimen name="radio_row_start_on_sheet">6dp</dimen>
+    <dimen name="radio_row_end">18dp</dimen>
+    <dimen name="radio_size">32dp</dimen>
+    <dimen name="radio_text_gap">14dp</dimen>
+    <dimen name="radio_row_space">16.5dp</dimen>
+    <dimen name="radio_row_space_two_lines">14dp</dimen>
+
+    <style name="Widget.OneMusic.RadioRow" parent="">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/radio_row_start</item>
+        <item name="android:paddingEnd">@dimen/radio_row_end</item>
+        <item name="android:stateListAnimator">@animator/sesl_recoil_list_selector</item>
+    </style>
+    <style name="Widget.OneMusic.RadioRow.OnSheet">
+        <item name="android:paddingStart">@dimen/radio_row_start_on_sheet</item>
+        <item name="android:paddingEnd">@dimen/space_s</item>
+    </style>
+    <style name="Widget.OneMusic.RadioRow.Button" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:layout_width">@dimen/radio_size</item>
+        <item name="android:layout_height">@dimen/radio_size</item>
+        <item name="android:layout_marginEnd">@dimen/radio_text_gap</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <!-- What a radio row says: 17sp, and 13sp under it. -->
+    <style name="TextAppearance.OneMusic.RadioTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+    </style>
+    <style name="TextAppearance.OneMusic.RadioText" parent="TextAppearance.AppCompat.Small">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/text_sub</item>
+    </style>
+</resources>

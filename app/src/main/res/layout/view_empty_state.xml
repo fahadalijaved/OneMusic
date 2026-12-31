@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- EmptyStateView's content: a title and one line under it, centred, as One UI 9.5's music shows an empty list (an icon over them on the
+     player's own pages only). EmptyStateView says how wide the words may be. When there is something to do about it, one pill under them: the primary colour for the step the page needs (allow access to the
+     phone's music), One UI's grey tonal pill for a way elsewhere (Go to Downloads, Turn off Offline mode, Smart downloads). -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <ImageView
+        android:id="@+id/empty_icon"
+        android:layout_width="@dimen/empty_state_icon"
+        android:layout_height="@dimen/empty_state_icon"
+        android:layout_marginBottom="@dimen/space_l"
+        android:importantForAccessibility="no"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        app:tint="?android:attr/textColorSecondary" />
+
+    <TextView
+        android:id="@+id/empty_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.OneMusic.NothingTitle" />
+
+    <TextView
+        android:id="@+id/empty_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/nothing_line_gap"
+        android:breakStrategy="balanced"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.OneMusic.NothingLine" />
+
+    <Button
+        android:id="@+id/empty_action"
+        style="@style/OneUI.ContainedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xl"
+        android:minWidth="@dimen/empty_state_action_min_width"
+        android:theme="@style/OneUI.ContainedPrimaryColorButtonTheme"
+        android:visibility="gone" />
+
+    <Button
+        android:id="@+id/empty_action_secondary"
+        style="@style/OneUI.ContainedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xl"
+        android:minWidth="@dimen/empty_state_action_min_width"
+        android:theme="@style/OneUI.ContainedButtonTheme"
+        android:visibility="gone" />
+</merge>

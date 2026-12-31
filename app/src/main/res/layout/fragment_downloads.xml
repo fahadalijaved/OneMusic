@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Downloads page's list (rounded groups, one column of at most 520dp on a wide screen), its empty state (at the top: the
+     page sits under an expanded title, so its middle is below the screen), and a spinner while
+     the downloads are read. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.fahadali.onemusic.ui.common.MusicList
+        android:id="@+id/library_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/list_side_margin"
+        android:scrollbarStyle="outsideOverlay"
+        android:visibility="gone"
+        app:fillHorizontalPadding="true" />
+
+    <com.fahadali.onemusic.ui.common.EmptyStateView
+        android:id="@+id/downloads_empty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:paddingHorizontal="@dimen/space_xl"
+        android:visibility="gone" />
+
+    <com.fahadali.onemusic.ui.common.LoadingView
+        android:id="@+id/downloads_loading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:visibility="gone" />
+</FrameLayout>

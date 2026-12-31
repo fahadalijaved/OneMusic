@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The main screen on large screens (smallest width 600dp and up: an unfolded foldable, a tablet, DeX), laid out as One UI 9.5's own apps
+     are: the page, the screen's whole height, under a fixed toolbar with the open tab's name, and at its start the side menu (SidePane):
+     closed, a column of icons straight on the page; open, a floating pane of glass over it. The page keeps the closed menu's room and does
+     not move. Same ids as layout/activity_main.xml, so MainActivity runs the same code: the tab row stays in the tree but is hidden, and
+     the pager is moved by the menu only. -->
+<com.fahadali.onemusic.ui.common.WholeHeightLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.oneui.responsivepane.ResponsivePaneLayout
+        android:id="@+id/side_pane"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- SidePane gives it the room at its start. -->
+        <FrameLayout
+            android:id="@id/responsive_pane_content"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.fahadali.onemusic.ui.common.PageFrameLayout
+                android:id="@+id/shell_frame"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:expandable="false"
+                app:mainRoundedCorners="top"
+                app:showNavButtonAsBack="false"
+                app:title="@string/app_name">
+
+                <LinearLayout
+                    android:id="@+id/main_column"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical"
+                    app:layout_location="main_content">
+
+                    <com.fahadali.onemusic.ui.shell.TabPillStrip
+                        android:id="@+id/tab_strip"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+
+                    <androidx.viewpager2.widget.ViewPager2
+                        android:id="@+id/tab_pager"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <!-- The search page (SearchFragment), over the tabs while the toolbar is in search mode; MainActivity shows and fills it. -->
+                <FrameLayout
+                    android:id="@+id/search_host"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone"
+                    app:layout_location="main_content" />
+
+                <!-- The pages opened over the tabs, or over the search (OpenedPages): as wide as the tabs' part, the side menu
+                     beside them stands still. -->
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/opened_pages"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:layout_location="root" />
+
+                <!-- The search field under the mini player, while searching with Search at the bottom; else the toolbar has it. -->
+                <com.fahadali.onemusic.ui.search.SearchDock
+                    android:id="@+id/search_dock"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/search_dock_height"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginHorizontal="@dimen/floating_side_padding"
+                    app:layout_location="root" />
+
+                <!-- The mini player, centred over the page (at most 600dp wide). -->
+                <com.google.android.material.oneui.floatingactioncontainer.FloatingBottomLayout
+                    android:id="@+id/floating_bottom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="@dimen/floating_side_padding"
+                    android:paddingBottom="@dimen/floating_bottom_padding"
+                    app:layout_location="root">
+
+                    <!-- The container draws its pill around this one child: the mini player, or in selection mode the selection actions in
+                         its place (a BottomNavigationView, as the Phone app's multi-select bar). Only one of the two shows. -->
+                    <FrameLayout
+                        android:id="@+id/floating_content"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="bottom|center_horizontal"
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
+
+                        <com.fahadali.onemusic.ui.player.MiniPlayerView
+                            android:id="@+id/mini_player"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|center_horizontal" />
+
+                        <com.google.android.material.bottomnavigation.BottomNavigationView
+                            android:id="@+id/edit_bar"
+                            style="@style/Widget.OneMusic.EditBar"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="bottom|center_horizontal"
+                            android:clipToPadding="false"
+                            android:visibility="gone" />
+                    </FrameLayout>
+                </com.google.android.material.oneui.floatingactioncontainer.FloatingBottomLayout>
+            </com.fahadali.onemusic.ui.common.PageFrameLayout>
+        </FrameLayout>
+
+        <com.google.android.material.oneui.responsivepane.ResponsiveDrawerLayout
+            android:id="@id/responsive_pane_drawer"
+            android:layout_width="@dimen/sesl_responsive_pane_navigation_drawer_width_closed"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <com.fahadali.onemusic.ui.shell.SideMenu
+                android:id="@+id/side_menu"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </com.google.android.material.oneui.responsivepane.ResponsiveDrawerLayout>
+    </com.google.android.material.oneui.responsivepane.ResponsivePaneLayout>
+</com.fahadali.onemusic.ui.common.WholeHeightLayout>

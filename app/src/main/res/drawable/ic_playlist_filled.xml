@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ic_playlist_outline filled: the open tab in the side menu. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M6.2,7.25h11.6a2.95,2.95 0,0 1,2.95 2.95v8.1a2.95,2.95 0,0 1,-2.95 2.95h-11.6a2.95,2.95 0,0 1,-2.95 -2.95v-8.1a2.95,2.95 0,0 1,2.95 -2.95zM10.9,11.3L15.1,10.2V12.4L12.3,13.1V17.4A2,2 0,1 1,10.9 15.5z" />
+    <path
+        android:pathData="M6,5.2h12M8.5,2.6h7"
+        android:strokeWidth="1.5"
+        android:strokeColor="#FF000000"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

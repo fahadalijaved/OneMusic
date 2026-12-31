@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Playlists that fill themselves (SmartPlaylists, SmartPlaylistFragment). -->
+<resources>
+    <string name="smart_new">Smart playlist</string>
+    <string name="smart_edit">Edit rules</string>
+    <string name="smart_name">Name</string>
+    <string name="smart_default_name">My mix</string>
+    <string name="smart_group_rules">Songs that match all of these</string>
+    <string name="smart_added">Added</string>
+    <string name="smart_added_any">Any time</string>
+    <string name="smart_plays">Played</string>
+    <string name="smart_plays_any">Any number of times</string>
+    <string name="smart_plays_never">Never</string>
+    <string name="smart_rested">Not played lately</string>
+    <string name="smart_rested_any">Any time</string>
+    <string name="smart_released">Released</string>
+    <string name="smart_released_any">Any year</string>
+    <string name="smart_released_before">Before %1$d</string>
+    <!-- %1$d: 1990, for "1990 to 1999". -->
+    <string name="smart_released_decade">%1$d to %2$d</string>
+    <string name="smart_artist">Artist</string>
+    <string name="smart_artist_any">Any artist</string>
+    <string name="smart_artist_hint">Artist, or part of the name</string>
+    <string name="smart_genre">Genre</string>
+    <string name="smart_genre_any">Any genre</string>
+    <string name="smart_favourites">Only favourites</string>
+    <string name="smart_on_phone">Only songs on this phone</string>
+    <string name="smart_group_list">List</string>
+    <string name="smart_order">Order</string>
+    <string name="smart_order_added">Newest first</string>
+    <string name="smart_order_plays">Most played first</string>
+    <string name="smart_order_rested">Longest not played first</string>
+    <string name="smart_order_title">By title</string>
+    <string name="smart_order_shuffled">Shuffled, a new mix every day</string>
+    <string name="smart_limit">Maximum number of songs</string>
+    <string name="smart_create">Create</string>
+    <string name="smart_caption">It fills itself: new songs come in and others leave as you listen. It picks from the songs on your phone, your favourites, your downloads and what you\'ve played.</string>
+    <string name="smart_rules_empty">No song matches its rules now. Songs come in by themselves when they do.</string>
+    <plurals name="smart_last_days">
+        <item quantity="one">In the last %1$d day</item>
+        <item quantity="other">In the last %1$d days</item>
+    </plurals>
+    <plurals name="smart_not_days">
+        <item quantity="one">Not in the last %1$d day</item>
+        <item quantity="other">Not in the last %1$d days</item>
+    </plurals>
+    <plurals name="smart_times">
+        <item quantity="one">At least %1$d time</item>
+        <item quantity="other">At least %1$d times</item>
+    </plurals>
+    <plurals name="smart_now">
+        <item quantity="one">%1$d song now</item>
+        <item quantity="other">%1$d songs now</item>
+    </plurals>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- oneui-design's One UI theme. It sets the window background, the system bar colours and their light or dark
+         icons itself, from the device palette (theming-meta in the manifest). No colour, window background or system bar
+         overrides here, and no values-night copy: the theme handles night mode itself. -->
+    <style name="Theme.OneMusic" parent="OneUITheme">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionBar">false</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.OneMusic.Sheet</item>
+        <!-- The press and the ring of the keyboard's focus, on every row and every button. -->
+        <item name="android:selectableItemBackground">@drawable/row_press</item>
+        <item name="selectableItemBackground">@drawable/row_press</item>
+    </style>
+    <!-- The music pages (the main screen, album, artist and playlist pages, the queue): One UI 9.5 lays lists straight on the page, with
+         no rounded groups on another colour, so page, rows and corners are one colour. Settings keep their groups. -->
+    <style name="Theme.OneMusic.Flat">
+        <item name="android:colorBackground">@color/page_flat</item>
+        <item name="android:windowBackground">@color/page_flat</item>
+        <item name="roundedCornerColor">@color/page_flat</item>
+        <item name="rowSurface">@color/page_flat</item>
+        <item name="drawerSelectedBackgroundColor">@color/selected_fill</item>
+    </style>
+
+    <!-- A music video over the whole screen, and the camera's picture: black from edge to edge, the camera's strip too. -->
+    <style name="Theme.OneMusic.FullVideo">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <!-- One UI 9.5's sheets (ui/oneui95/OneSheet): plain, the page behind dimmed as behind a dialog, and coming up in 150 ms from a fifth
+         of the screen's height. The dark ones are in values-night. -->
+    <style name="ThemeOverlay.OneMusic.Sheet" parent="OneUI.BottomSheetDialog.Light">
+        <item name="bottomSheetStyle">@style/Widget.OneMusic.Sheet</item>
+        <item name="android:backgroundDimAmount">0.18</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Design.BottomSheetDialog</item>
+        <!-- A list on a sheet lies straight on it. -->
+        <item name="rowSurface">@color/sheet_ground</item>
+        <item name="android:selectableItemBackground">@drawable/row_press</item>
+        <item name="selectableItemBackground">@drawable/row_press</item>
+    </style>
+</resources>

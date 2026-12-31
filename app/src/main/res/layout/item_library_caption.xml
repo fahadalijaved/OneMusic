@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A grey line on the page colour under a group (an album page's "12 songs, 43 min"). -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/track_row_padding_start"
+    android:paddingTop="@dimen/space_m"
+    android:paddingBottom="@dimen/space_xs"
+    android:textAlignment="viewStart"
+    android:textAppearance="@style/TextAppearance.OneMusic.PageCaption" />

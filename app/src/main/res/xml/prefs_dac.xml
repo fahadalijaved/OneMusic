@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound > USB DAC (DacFragment): whether lossless songs go to a DAC past Android's mixer, and which way; what is so now; the DAC's own
+     volume while they do. -->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_dac_way"
+        android:title="@string/dac_group_way">
+        <Preference
+            android:key="dac_mode"
+            android:title="@string/dac_mode" />
+        <Preference
+            android:key="dac_status"
+            android:selectable="false"
+            android:title="@string/dac_status" />
+        <dev.oneuiproject.oneui.preference.SeekBarPreferencePro
+            android:key="dac_volume"
+            android:max="16"
+            android:title="@string/dac_volume"
+            app:min="0"
+            app:updatesContinuously="true" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <com.fahadali.onemusic.ui.settings.HeadingCategory
+        android:key="group_dac_more"
+        android:title="@string/dac_group_more">
+        <SwitchPreferenceCompat
+            android:key="dac_convert"
+            android:summary="@string/dac_convert_summary"
+            android:title="@string/dac_convert" />
+        <SwitchPreferenceCompat
+            android:key="dac_fixed"
+            android:summary="@string/dac_fixed_summary"
+            android:title="@string/dac_fixed" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+
+    <androidx.preference.SeslPreferenceCaption
+        android:key="dac_caption"
+        android:title="@string/dac_caption" />
+</PreferenceScreen>

@@ -1,0 +1,16 @@
+name: Suggest something
+description: An idea for OneMusic.
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like OneMusic to do?
+      description: What do you want to get done, and how do you do it today?
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A picture, or an app that does it well.
