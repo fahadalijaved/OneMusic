@@ -29,8 +29,12 @@ object BarColour {
         }
         panel.page.onFrost = { _, _ -> update() }
         activity.lifecycleScope.launch {
-            activity.repeatOnLifecycle(Lifecycle.State.STARTED) { settings.flow(Keys.BAR_MATCHES_SONG).collect { update() } }
+            activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { settings.flow(Keys.MINI_NOW_BAR).collect { bar.nowBar = it } }
+                settings.flow(Keys.BAR_MATCHES_SONG).collect { update() }
+            }
         }
+        bar.nowBar = settings[Keys.MINI_NOW_BAR]
         update()
     }
 }
