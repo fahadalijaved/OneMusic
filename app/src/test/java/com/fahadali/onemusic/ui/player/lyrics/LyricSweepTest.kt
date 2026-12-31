@@ -37,6 +37,51 @@ class LyricSweepTest {
     private fun laidOut(line: LyricLine, width: Int = 2_000): LineLayout = LyricsLayouts.build(listOf(line), width, style)[0]!!
 
     @Test
+    fun emphasisUsesRealWordBoundariesAndSurvivesSeeks() {
+        val line = LyricLine(100, "go go", listOf(LyricWord(100, 300, "go"), LyricWord(500, 900, "go")))
+        val timing = LineTiming.of(line)
+        assertEquals(-1, timing.wordAt(99))
+        assertEquals(0, timing.wordAt(100))
+        assertEquals(-1, timing.wordAt(300))
+        assertEquals(1, timing.wordAt(500))
+        assertEquals(3, timing.wordStart(1))
+        assertEquals(5, timing.wordEnd(1))
+        assertEquals(-1, timing.wordAt(900))
+        assertEquals(0, timing.wordAt(200))
+        assertEquals(-1, LineTiming.of(LyricLine(100, "plain")).wordAt(200))
+        assertFalse(LineTiming.of(LyricLine(100, "other", timingSource = line)).hasOwnWords)
+    }
+
+    @Test
+    fun theDefaultSweepKeepsEarlierWordsLitAndSingleWordModeDimsThem() {
+        val line = worded("amber amber")
+        val layout = laidOut(line)
+        val frame = LyricsFrame(resources).apply {
+            focus = LyricFocus(listOf(line))
+            latest = 0
+            scrollLine = 0
+        }
+        val row = LyricLineView(ApplicationProvider.getApplicationContext(), frame)
+        row.bind(0, layout, Long.MAX_VALUE)
+        row.layout(0, 0, layout.main.width, layout.height)
+        val boundary = layout.main.getPrimaryHorizontal(6)
+        fun peak(at: Long, first: Boolean): Int {
+            frame.positionMs = at
+            return strength(layout) { canvas ->
+                canvas.clipRect(if (first) 0f else boundary, 0f, if (first) boundary else layout.main.width.toFloat(), layout.height.toFloat())
+                row.draw(canvas)
+            }.first
+        }
+        val revealed = peak(11_200, true)
+        assertTrue(revealed > peak(10_000, true))
+        assertEquals(revealed, peak(11_900, true))
+        frame.currentWordOnly = true
+        assertTrue(peak(11_200, true) < revealed)
+        assertTrue(peak(10_200, true) > peak(10_200, false))
+        assertTrue(peak(11_200, true) < peak(11_200, false))
+    }
+
+    @Test
     fun aWordSyncedLineIsCutInsideTheWordBeingSung() {
         val line = worded("amber lantern drift")
         val l = laidOut(line)

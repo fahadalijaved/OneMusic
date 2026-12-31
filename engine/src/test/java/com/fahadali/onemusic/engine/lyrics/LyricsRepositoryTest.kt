@@ -97,6 +97,21 @@ class LyricsRepositoryTest {
     // ---- The cache ----
 
     @Test
+    fun `enabling a word source upgrades cached lines without refetching them`() = runTest {
+        val rig = rig()
+        rig.of(LRCLIB).answer = { lineSynced("kept") }
+        assertEquals(LRCLIB, rig.repository.forTrack(streamed).found().source)
+        rig.enable(LRCLIB, LyricsSource.NETEASE)
+        rig.of(LyricsSource.NETEASE).answer = { wordSynced("timed") }
+        rig.offline = true
+        assertEquals(LRCLIB, rig.repository.forTrack(streamed).found().source)
+        rig.offline = false
+        assertEquals(LyricsSource.NETEASE, rig.repository.forTrack(streamed).found().source)
+        assertEquals(1, rig.of(LRCLIB).asked)
+    }
+
+
+    @Test
     fun `a second look is answered from the cache and search again asks afresh`() = runTest {
         val rig = rig()
         rig.of(LRCLIB).answer = { lineSynced("kept") }

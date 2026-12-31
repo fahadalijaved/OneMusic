@@ -59,6 +59,14 @@ class LyricsSettingsTest {
         Screens.settle(200)
         assertEquals("None", f.row("lyrics_sources").summary.toString())
 
+        val emphasis = f.row("lyrics_current_word_only") as TwoStatePreference
+        assertFalse(emphasis.isChecked)
+        emphasis.performClick()
+        assertTrue(settings[Keys.LYRICS_CURRENT_WORD_ONLY])
+        emphasis.performClick()
+        assertFalse(settings[Keys.LYRICS_CURRENT_WORD_ONLY])
+        assertFalse((f.row("lyrics_flex") as TwoStatePreference).isChecked)
+
         val blur = f.row("lyrics_blur") as TwoStatePreference
         assertTrue(blur.isChecked)
         blur.performClick()
@@ -127,8 +135,8 @@ class LyricsSettingsTest {
     @Test
     fun theSourcesPageTurnsSourcesOnAndOffInPlace() = page(SettingsActivity.Page.LYRICS_SOURCES) { a ->
         val list = a.findViewById<RecyclerView>(R.id.lyrics_sources_list)
-        assertEquals("four sources and the caption", 5, list.adapter!!.itemCount)
-        // Rows: YouTube Music, LRCLIB (on), lrc.red, KuGou (off).
+        assertEquals("sources and the caption", LyricsSource.offered.size + 1, list.adapter!!.itemCount)
+        // Rows: YouTube Music, LRCLIB (on), lrc.red, KuGou, NetEase (off).
         list.findViewHolderForAdapterPosition(2)!!.itemView.performClick()
         assertEquals(listOf(LyricsSource.YOUTUBE_MUSIC.word, LyricsSource.LRCLIB.word, LyricsSource.LRC_RED.word), settings[Keys.LYRICS_SOURCES])
         list.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
@@ -139,7 +147,7 @@ class LyricsSettingsTest {
     }
 
     @Test
-    fun theMainSettingsPageHasALyricsRow() = page(SettingsActivity.Page.SETTINGS) { a ->
+    fun thePlayerSettingsPageHasALyricsRow() = page(SettingsActivity.Page.PLAYER) { a ->
         val row = a.prefs().row("lyrics")
         assertEquals(a.getString(R.string.settings_lyrics), row.title.toString())
         assertEquals("YouTube Music, LRCLIB", row.summary.toString())

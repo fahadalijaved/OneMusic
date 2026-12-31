@@ -26,6 +26,7 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
     private var backingOpenAt = Long.MAX_VALUE
     private var backingCloseAt = Long.MAX_VALUE
 
+    private val wordPath = Path()
     private val mainCut = SweepCut()
     private val backingCut = SweepCut()
     private val subCut = SweepCut()
@@ -222,7 +223,7 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
         val main = voiceState(l.mainTiming, l.mainGeometry, mainCut, main = true)
         canvas.save()
         canvas.translate(l.textLeft, l.mainTop)
-        drawVoice(canvas, painter, l.main, l.mainGeometry, mainCut, main, 1f)
+        drawVoice(canvas, painter, l.main, l.mainGeometry, l.mainTiming, mainCut, main, 1f)
         canvas.restore()
         drawnMain = main
         drawnMainRow = mainCut.row
@@ -241,7 +242,7 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
             drawnSubX = subCut.x
             canvas.save()
             canvas.translate(l.textLeft, l.subTop - sub.height * (1f - open) * LyricsMotion.SUB_SLIDE)
-            drawVoice(canvas, painter, sub, subGeometry, subCut, state, LyricsMotion.SUB_ALPHA * open * open)
+            drawVoice(canvas, painter, sub, subGeometry, subTiming, subCut, state, LyricsMotion.SUB_ALPHA * open * open)
             canvas.restore()
         }
         val subShift = if (sub != null) l.subRoom * open else 0f
@@ -262,15 +263,28 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
         canvas.save()
         canvas.translate(l.textLeft, l.backingTop + subShift + frame.backingRisePx * (1f - opened))
         canvas.scale(grow, grow, if (l.alignRight) backing.width.toFloat() else 0f, 0f)
-        drawVoice(canvas, painter, backing, geometry, backingCut, state, LyricsMotion.BACKING_ALPHA * fade)
+        drawVoice(canvas, painter, backing, geometry, timing, backingCut, state, LyricsMotion.BACKING_ALPHA * fade)
         canvas.restore()
     }
 
-    private fun drawVoice(canvas: Canvas, painter: SweepPainter, layout: StaticLayout, g: SweepGeometry, cut: SweepCut, state: Int, alpha: Float) {
+    private fun drawVoice(canvas: Canvas, painter: SweepPainter, layout: StaticLayout, g: SweepGeometry, timing: LineTiming, cut: SweepCut, state: Int, alpha: Float) {
         when (state) {
             SUNG -> painter.drawWhole(canvas, layout, sung = true, alpha = alpha, g.joined)
             UNSUNG -> painter.drawWhole(canvas, layout, sung = false, alpha = alpha, g.joined)
-            else -> painter.drawCut(canvas, layout, g, cut, alpha)
+            CUT -> painter.drawCut(canvas, layout, g, cut, alpha)
+            else -> {
+                // Use the shaped layout for both colours. This keeps wrapping, joined scripts and bidi runs intact.
+                val word = state - WORD
+                layout.getSelectionPath(timing.wordStart(word), timing.wordEnd(word), wordPath)
+                canvas.save()
+                canvas.clipOutPath(wordPath)
+                painter.drawWhole(canvas, layout, sung = false, alpha, g.joined)
+                canvas.restore()
+                canvas.save()
+                canvas.clipPath(wordPath)
+                painter.drawWhole(canvas, layout, sung = true, alpha, g.joined)
+                canvas.restore()
+            }
         }
     }
 
@@ -282,11 +296,16 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
         // Picking: the picked lines lit whole, the others in the unsung colour, wherever the song is.
         if (frame.picking) return if (frame.isPicked(index)) SUNG else UNSUNG
         if (!frame.synced || frame.isSung(index)) return SUNG
-        if (!timing.wordSynced) {
+        if (!timing.wordSynced || (frame.currentWordOnly && !timing.hasOwnWords)) {
             if (main) return if (frame.isActive(index)) SUNG else UNSUNG
             return if (frame.isActive(index) || frame.positionMs >= timing.startMs) SUNG else UNSUNG
         }
         val pos = frame.positionMs
+        if (frame.currentWordOnly) {
+            if (pos >= timing.sungAtMs) return SUNG
+            val word = timing.wordAt(pos)
+            return if (word == -1) UNSUNG else WORD + word
+        }
         val chars = if (frame.reduceMotion) timing.steppedChars(pos) else timing.revealedChars(pos)
         if (chars <= 0f) return UNSUNG
         if (chars >= timing.textLength) return SUNG
@@ -316,6 +335,7 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
         private const val SUNG = 0
         private const val UNSUNG = 1
         private const val CUT = 2
+        private const val WORD = 3 // WORD + index changes only when a different word is sung.
 
         /** A backing vocal redraws when its opening moved this much. */
         private const val OPEN_STEP = 0.004f

@@ -44,6 +44,7 @@ import com.fahadali.onemusic.engine.download.tag.LyricsRetag
 import com.fahadali.onemusic.engine.download.tag.LyricsTag
 import com.fahadali.onemusic.engine.lyrics.embedded.EmbeddedLyrics
 import com.fahadali.onemusic.engine.lyrics.source.KuGouSource
+import com.fahadali.onemusic.engine.lyrics.source.NetEaseSource
 import com.fahadali.onemusic.engine.lyrics.source.LrcLibSource
 import com.fahadali.onemusic.engine.lyrics.source.LrcRedSource
 import com.fahadali.onemusic.engine.lyrics.source.YouTubeMusicSource
@@ -402,7 +403,7 @@ class AppGraph(private val app: Application) {
      */
     var lyricsRepository: LyricsRepository by lazyVar {
         LyricsRepository(
-            sources = listOf(YouTubeMusicSource(), LrcLibSource(), LrcRedSource(), KuGouSource()),
+            sources = listOf(YouTubeMusicSource(), LrcLibSource(), LrcRedSource(), KuGouSource(), NetEaseSource()),
             embedded = EmbeddedLyrics(::openSongFile),
             cache = lyricsCache,
             choices = lyricsChoices,

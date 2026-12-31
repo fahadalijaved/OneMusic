@@ -457,6 +457,7 @@ class NowPlayingLyricsTest {
             assertEquals(1f, a.artBox.alpha)
             assertEquals("over the middle of the title", title.centerX(), cover.centerX(), 1.5f)
             assertTrue("and over it", cover.bottom <= title.top)
+            if (System.getProperty("screens.out") != null) Screens.shot(a, "unfolded-lyrics-cover")
             assertEquals("which stays", 1f, a.panel.sheet.findViewById<View>(R.id.np_info).alpha)
         }
         sc.onActivity { a ->

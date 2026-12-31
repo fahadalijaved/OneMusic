@@ -43,6 +43,21 @@ class LineTiming private constructor(
     /** When the last word ends (or the line's start when nothing says): from here the line is sung whole. */
     val sungAtMs: Long get() = source?.sungAtMs ?: if (wEndMs.isEmpty()) startMs else wEndMs[wEndMs.size - 1]
 
+    /** A translated line has no word boundaries of its own, even when its original does. */
+    val hasOwnWords: Boolean get() = source == null && wStartMs.isNotEmpty()
+
+    /** Index into the prepared word spans, or -1 during silence. A seek needs no previous frame. */
+    fun wordAt(positionMs: Long): Int {
+        if (!hasOwnWords || positionMs < wStartMs[0] || positionMs >= sungAtMs) return -1
+        for (i in wStartMs.indices.reversed()) {
+            if (positionMs >= wStartMs[i]) return if (positionMs < wEndMs[i]) i else -1
+        }
+        return -1
+    }
+
+    fun wordStart(index: Int): Int = wCharStart[index].coerceIn(0, textLength)
+    fun wordEnd(index: Int): Int = wCharEnd[index].coerceIn(0, textLength)
+
     /** How far through the line the singing has got at [positionMs], as a fractional character index. */
     fun revealedChars(positionMs: Long): Float {
         if (source != null) {

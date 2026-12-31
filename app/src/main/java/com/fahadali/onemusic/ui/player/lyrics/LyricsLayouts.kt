@@ -37,6 +37,7 @@ data class LyricsStyle(
     val subLineHeightPx: Float = 0f,
     /** How far a sub line is tucked up under its line. */
     val subTuckPx: Float = 0f,
+    val face: Typeface? = null,
 ) {
     companion object {
         fun of(resources: Resources, synced: Boolean, gutterPx: Int): LyricsStyle {
@@ -205,6 +206,21 @@ class LyricsLayouts(private val scope: CoroutineScope, var worker: CoroutineDisp
 
         /** Sets every line of [lines] for a list [width] px wide. Pure CPU work; runs on a worker. */
         fun build(lines: List<LyricLine>, width: Int, style: LyricsStyle, subs: List<LyricLine>? = null): Array<LineLayout?> {
+            fun paint(sizePx: Float, weight: Int, tracking: Float) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+                textSize = sizePx
+                letterSpacing = tracking
+                val face = style.face
+                if (face != null) {
+                    typeface = face
+                    setFontVariationSettings("'wght' $weight")
+                } else {
+                    typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        Typeface.create(Typeface.DEFAULT, weight, false)
+                    } else {
+                        Typeface.DEFAULT_BOLD
+                    }
+                }
+            }
             val main = paint(style.textSizePx, style.weight, style.trackingEm)
             val backing = paint(style.backingSizePx, style.weight, style.trackingEm)
             val subPaint = paint(style.subSizePx.takeIf { it > 0f } ?: style.backingSizePx, LyricsMotion.SUB_WEIGHT, 0f)
@@ -252,16 +268,6 @@ class LyricsLayouts(private val scope: CoroutineScope, var worker: CoroutineDisp
             }
         }
 
-        private fun paint(sizePx: Float, weight: Int, tracking: Float) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-            textSize = sizePx
-            letterSpacing = tracking
-            typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                Typeface.create(Typeface.DEFAULT, weight, false)
-            } else {
-                Typeface.DEFAULT_BOLD
-            }
-        }
-
         /** Lays [text] out [width] wide, [lineHeightPx] a row, flush with the right edge when [right]. */
         private fun layout(text: String, paint: TextPaint, width: Int, lineHeightPx: Float, right: Boolean): StaticLayout {
             val rtl = isRtl(text)
@@ -270,7 +276,8 @@ class LyricsLayouts(private val scope: CoroutineScope, var worker: CoroutineDisp
             return StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
                 .setAlignment(alignment)
                 .setTextDirection(if (rtl) TextDirectionHeuristics.RTL else TextDirectionHeuristics.LTR)
-                .setLineSpacing(lineHeightPx - natural, 1f)
+                // The reveal clips at each line boundary. Negative leading cuts into descenders.
+                .setLineSpacing((lineHeightPx - natural).coerceAtLeast(0f), 1f)
                 .setIncludePad(false)
                 .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED)
                 .build()

@@ -32,6 +32,31 @@ val releaseVersion = setting("VERSION_NAME")?.let { name ->
     name to (parts[1].toInt() * 10_000 + parts[2].toInt() * 100 + parts[3].toInt()) * 100 + step
 }
 
+// Only a private fast build may opt into a locally supplied font. Keep the input out
+// of the source tree and the generated assets out of both debug and release.
+abstract class PrepareLyricsFont : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val font: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun prepare() {
+        font.get().asFile.copyTo(output.file("one_ui_sans_flex.ttf").get().asFile, overwrite = true)
+    }
+}
+
+providers.gradleProperty("oneMusicFlexFont").orNull?.let { path ->
+    androidComponents.onVariants(androidComponents.selector().withBuildType("fast")) { variant ->
+        val prepare = tasks.register<PrepareLyricsFont>("prepareFastLyricsFont") {
+            font.set(rootProject.file(path))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(prepare, PrepareLyricsFont::output)
+    }
+}
+
 android {
     namespace = "com.fahadali.onemusic"
     // SESL9 and oneui-design 0.9.19+ declare a minimum compile SDK of 37.1 in their AAR metadata.

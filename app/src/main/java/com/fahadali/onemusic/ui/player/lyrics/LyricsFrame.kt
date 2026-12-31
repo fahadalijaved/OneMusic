@@ -34,6 +34,8 @@ class LyricsFrame(resources: Resources) {
     /** Animations are off (Reduce motion): no blur, no scale, no stagger, no swell; the sweep steps a word at a time. */
     var reduceMotion = false
 
+    var currentWordOnly = false
+
     /** The blur falloff is wanted (Settings > Lyrics) and possible (Android 12+). */
     var blurOn = false
 

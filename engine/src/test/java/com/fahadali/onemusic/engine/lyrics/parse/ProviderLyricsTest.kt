@@ -14,9 +14,9 @@ import org.junit.Test
 class ProviderLyricsTest {
 
     @Test
-    fun `four network sources are offered and the file's own lyrics are not among them`() {
+    fun `five network sources are offered and the file's own lyrics are not among them`() {
         assertEquals(
-            listOf(LyricsSource.YOUTUBE_MUSIC, LyricsSource.LRCLIB, LyricsSource.LRC_RED, LyricsSource.KUGOU),
+            listOf(LyricsSource.YOUTUBE_MUSIC, LyricsSource.LRCLIB, LyricsSource.LRC_RED, LyricsSource.KUGOU, LyricsSource.NETEASE),
             LyricsSource.offered,
         )
         assertTrue(LyricsSource.EMBEDDED !in LyricsSource.offered)
@@ -26,7 +26,7 @@ class ProviderLyricsTest {
     @Test
     fun `each source keeps its stable word`() {
         assertEquals(
-            listOf("embedded", "youtube_music", "lrclib", "lrc_red", "kugou"),
+            listOf("embedded", "youtube_music", "lrclib", "lrc_red", "kugou", "netease"),
             LyricsSource.entries.map { it.word },
         )
         LyricsSource.entries.forEach { assertEquals(it, LyricsSource.of(it.word)) }
@@ -45,7 +45,7 @@ class ProviderLyricsTest {
     @Test
     fun `the settings list puts the sources turned on first and the rest after them`() {
         assertEquals(
-            listOf(LyricsSource.KUGOU, LyricsSource.YOUTUBE_MUSIC, LyricsSource.LRCLIB, LyricsSource.LRC_RED),
+            listOf(LyricsSource.KUGOU, LyricsSource.YOUTUBE_MUSIC, LyricsSource.LRCLIB, LyricsSource.LRC_RED, LyricsSource.NETEASE),
             LyricsSource.ordered(listOf("kugou", "youtube_music")),
         )
     }
