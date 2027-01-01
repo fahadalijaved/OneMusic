@@ -42,7 +42,7 @@ object StreamingMediaSources {
         traffic: StreamTraffic? = null,
         downloads: DownloadedFiles? = null,
     ): MediaSource.Factory =
-        DefaultMediaSourceFactory(dataSources(context, sources, cache, traffic, downloads), DsdExtractorsFactory())
+        DefaultMediaSourceFactory(dataSources(context, sources, cache, traffic, downloads), DsdExtractorsFactory(RawFileExtractors()))
             .setLoadErrorHandlingPolicy(PermanentAwareLoadErrorPolicy())
 
     /**
