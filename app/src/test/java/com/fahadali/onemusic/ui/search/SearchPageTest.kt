@@ -58,8 +58,9 @@ class SearchPageTest {
         assertFalse("and no list", a.list().isShown)
         assertFalse(a.host().findViewById<View>(R.id.search_empty).isShown)
         val page = line.parent as View
-        val room = page.height - a.pageBottomRoom.value
-        assertEquals(0.47f, (line.windowTop() - page.windowTop()) / (room - line.height).toFloat(), 0.02f)
+        // The parent already fits above the player and search field.
+        assertEquals(a.pageBottomRoom.value, (page.parent as View).paddingBottom)
+        assertEquals(0.47f, (line.windowTop() - page.windowTop()) / (page.height - line.height).toFloat(), 0.02f)
         assertTrue("clear of the sides", line.width <= page.width * 0.75f + 1)
     }
 

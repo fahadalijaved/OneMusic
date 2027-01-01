@@ -3,6 +3,7 @@ package com.fahadali.onemusic.ui.player.now
 import android.content.Intent
 import android.os.Looper
 import android.view.View
+import androidx.core.view.drawToBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -130,6 +131,8 @@ class SongColourTest {
             val button = bar.findViewById<View>(id)
             button.isPressed = true
             Screens.settle(180)
+            // The background gets its bounds on first draw, even when screenshots are disabled.
+            button.drawToBitmap().recycle()
             val disc = (button.background as android.graphics.drawable.LayerDrawable).getDrawable(0).bounds
             assertTrue(disc.width() > 0 && disc.width() < button.width)
             assertEquals(disc.width(), disc.height())
