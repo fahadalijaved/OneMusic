@@ -106,7 +106,8 @@ class LyricsLayoutsTest {
         layouts.request(1_080, style)
         finish()
         layouts.setLines(listOf(LyricLine(0L, "a new song")))
-        assertNull(layouts.at(0))
+        // None yet, or the new one's already if the worker was that quick: never the old one's.
+        assertTrue(layouts.at(0).let { it == null || it.main.text.toString() == "a new song" })
         finish()
         assertEquals("a new song", layouts.at(0)!!.main.text.toString())
     }
