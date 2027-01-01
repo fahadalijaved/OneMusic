@@ -227,6 +227,12 @@ object Keys {
     val BAR_MATCHES_SONG = BooleanKey("bar_matches_song", true)
     val MINI_NOW_BAR = BooleanKey("mini_now_bar", false)
 
+    /** A fine light runs round the mini player's edge: once for a new song, and while one is loading. */
+    val MINI_LIGHT = BooleanKey("mini_light", false)
+
+    /** A new song's cover opens up over the last one in a soft light of its own colours. */
+    val SONG_LIGHT = BooleanKey("song_light", false)
+
     /** The cover's colours drift slowly behind Now Playing (Settings > Moving background); off, its frost holds still. */
     val MOVING_BACKGROUND = BooleanKey("moving_background", true)
 
@@ -265,6 +271,9 @@ object Keys {
 
     /** The lyric lines around the one being sung are blurred, more the further they are (Settings > Lyrics; Android 12 and later). */
     val LYRICS_BLUR = BooleanKey("lyrics_blur", true)
+
+    /** The words being sung glow in the cover's colour (Android 12 and later). */
+    val LYRICS_GLOW = BooleanKey("lyrics_glow", false)
     val LYRICS_FLEX = BooleanKey("lyrics_flex", false)
     val LYRICS_SIZE = ChoiceKey("lyrics_size", LyricsSizes.MEDIUM, LyricsSizes.ALL)
     val LYRICS_CURRENT_WORD_ONLY = BooleanKey("lyrics_current_word_only", false)
@@ -344,8 +353,8 @@ object Keys {
         PREFER_AUDIO_VERSIONS, HOME_SHOW_VIDEOS, PINS, CHARTS_COUNTRY, SEARCH_FILTER,
         DOWNLOAD_QUALITY, DOWNLOAD_WIFI_ONLY, DOWNLOAD_LOCATION, DOWNLOADS_SORT,
         SMART_DOWNLOADS, SMART_DOWNLOADS_LIMIT, SMART_DOWNLOADS_SOURCES, RELEASE_ALERTS, DAILY_BRIEF, UPDATE_CHECK, UPDATE_ON_WIFI,
-        BAR_MATCHES_SONG, MINI_NOW_BAR, PLAYER_ORDER, PLAYER_SHORTCUTS, PLAYER_MENU_HIDDEN, *playerOptions.toTypedArray(), SEARCH_AT_BOTTOM,
-        LYRICS_SOURCES, LYRICS_OFFSET_MS, LYRICS_BLUR, LYRICS_FLEX, LYRICS_CURRENT_WORD_ONLY, LYRICS_LIVE, LYRICS_IN_DOWNLOADS,
+        BAR_MATCHES_SONG, MINI_NOW_BAR, MINI_LIGHT, SONG_LIGHT, PLAYER_ORDER, PLAYER_SHORTCUTS, PLAYER_MENU_HIDDEN, *playerOptions.toTypedArray(), SEARCH_AT_BOTTOM,
+        LYRICS_SOURCES, LYRICS_OFFSET_MS, LYRICS_BLUR, LYRICS_GLOW, LYRICS_FLEX, LYRICS_CURRENT_WORD_ONLY, LYRICS_LIVE, LYRICS_IN_DOWNLOADS,
         LYRICS_TRANSLATE, LYRICS_TRANSLATION_LANGUAGE, LYRICS_HINDI, LYRICS_ROMANIZE, LYRICS_CARD_STYLE, LYRICS_CARD_LOGO,
         SOUND_ON, SOUND_PRESET, SOUND_BANDS, SOUND_BASS, SOUND_TREBLE, SOUND_WIDTH, EVEN_VOLUME, PITCH, TIME_WHOLE_LENGTH, PAGE_SORTS,
         PARTY_NAME, PARTY_SERVER,

@@ -328,12 +328,13 @@ class SweepPainter {
     var gradientsMade = 0
         private set
 
-    fun setColor(color: Int) {
+    /** [unsung]: how strong what is still to come is drawn; null as the colour asks for. */
+    fun setColor(color: Int, unsung: Float? = null) {
         if (color == this.color && gradient != null) return
         this.color = color
         sungColor = color
-        val unsung = if (ColorUtils.calculateLuminance(color or (0xFF shl 24)) < 0.5) LyricsMotion.UNSUNG_ALPHA_DARK_INK else LyricsMotion.UNSUNG_ALPHA
-        unsungColor = ColorUtils.setAlphaComponent(color, (android.graphics.Color.alpha(color) * unsung).toInt())
+        val rest = unsung ?: if (ColorUtils.calculateLuminance(color or (0xFF shl 24)) < 0.5) LyricsMotion.UNSUNG_ALPHA_DARK_INK else LyricsMotion.UNSUNG_ALPHA
+        unsungColor = ColorUtils.setAlphaComponent(color, (android.graphics.Color.alpha(color) * rest).toInt())
         gradient = LinearGradient(0f, 0f, 1f, 0f, sungColor, unsungColor, Shader.TileMode.CLAMP)
         gradientsMade++
     }

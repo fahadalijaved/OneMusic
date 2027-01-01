@@ -279,4 +279,35 @@ class MiniPlayerViewTest {
         assertEquals(0f, status.alpha)
         assertEquals(1f, view.subtitle.alpha)
     }
+
+    @Test
+    fun `a light runs round the edge for a new song, where it is wanted`() {
+        val a = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().visible().get()
+        val view = MiniPlayerView(ContextThemeWrapper(a, R.style.Theme_OneMusic))
+        a.setContentView(view)
+        Screens.settle(100)
+        view.bind(playing)
+        view.bind(playing.copy(title = "Green"))
+        assertEquals("off as it comes", 0L, view.lightUntil)
+        view.lightOn = true
+        view.bind(playing.copy(title = "Red"))
+        assertTrue(view.lightUntil > SystemClock.uptimeMillis())
+        view.lightOn = false
+        assertEquals(0L, view.lightUntil)
+    }
+
+    @Test
+    fun `a song that loads quickly has its whole round, one that hangs does not keep the light`() {
+        val a = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java).setup().visible().get()
+        val view = MiniPlayerView(ContextThemeWrapper(a, R.style.Theme_OneMusic))
+        a.setContentView(view)
+        view.lightOn = true
+        view.bind(playing)
+        val begun = SystemClock.uptimeMillis()
+        view.bind(playing.copy(title = "Green", buffering = true))
+        assertTrue("it hangs", view.lightUntil - begun in 5_000L..15_000L)
+        view.bind(playing.copy(title = "Green"))
+        val round = com.fahadali.onemusic.ui.common.RunningLight.ROUND_MS
+        assertTrue("the whole round", view.lightUntil - begun in round..round + 1_000L)
+    }
 }

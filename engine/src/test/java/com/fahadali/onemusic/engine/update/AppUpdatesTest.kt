@@ -60,6 +60,16 @@ class AppUpdatesTest {
     }
 
     @Test
+    fun `from the last tests of one version to the next version, each step is newer`() {
+        val way = listOf("1.0.0-beta", "1.0.0-alpha2.9", "1.1.0-alpha1.1", "1.1.0-alpha1.2", "1.1.0-alpha1.9", "1.1.0-beta", "1.1.0")
+        for ((before, after) in way.zipWithNext()) {
+            assertTrue("$before to $after", AppUpdates.isNewer(after, before))
+            assertFalse("$after to $before", AppUpdates.isNewer(before, after))
+        }
+        assertTrue("past the alphas", AppUpdates.isNewer("1.1.0-beta", "1.0.0-beta"))
+    }
+
+    @Test
     fun `a beta comes before its version and after the one before`() {
         assertTrue(AppUpdates.isNewer("1.0.0", "1.0.0-beta"))
         assertTrue(AppUpdates.isNewer("v1.0.0", "1.0.0-beta3"))

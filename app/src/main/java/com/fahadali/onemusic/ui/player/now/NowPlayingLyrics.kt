@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.animation.doOnEnd
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
@@ -183,6 +184,7 @@ class NowPlayingLyrics(
     fun applyColors(c: NowPlayingPage.PageColors) {
         colors = c
         view?.setColors(c.title)
+        view?.setGlowColor(glowOf(c))
         view?.setPickColors(c.accent, c.onAccent, c.bottom)
         renderButton()
     }
@@ -422,6 +424,7 @@ class NowPlayingLyrics(
         slot.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         colors?.let {
             v.setColors(it.title)
+            v.setGlowColor(glowOf(it))
             v.setPickColors(it.accent, it.onAccent, it.bottom)
         }
         lastReading?.let(v::setReading)
@@ -599,5 +602,13 @@ class NowPlayingLyrics(
 
         private const val STATE_KEY = "now_playing_lyrics"
         private const val STATE_ON = "on"
+
+        /** What the words being sung glow in: the accent; on a light page a brighter tone of it, faint, or nothing without a colour. */
+        fun glowOf(c: NowPlayingPage.PageColors): Int {
+            if (c.dark) return c.accent
+            val hsl = ArtworkTint.toHsl(c.accent)
+            if (hsl[1] < 0.2f) return 0
+            return ColorUtils.setAlphaComponent(ArtworkTint.fromHsl(hsl[0], hsl[1].coerceAtLeast(0.7f), 0.56f), 0x80)
+        }
     }
 }

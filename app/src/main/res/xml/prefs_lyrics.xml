@@ -29,6 +29,10 @@
             android:summary="@string/lyrics_word_summary"
             android:title="@string/lyrics_word_title" />
         <SwitchPreferenceCompat
+            android:key="lyrics_glow"
+            android:summary="@string/lyrics_settings_glow_summary"
+            android:title="@string/lyrics_settings_glow" />
+        <SwitchPreferenceCompat
             android:key="lyrics_blur"
             android:summary="@string/lyrics_settings_blur_summary"
             android:title="@string/lyrics_settings_blur" />

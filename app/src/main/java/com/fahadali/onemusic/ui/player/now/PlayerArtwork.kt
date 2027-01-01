@@ -51,6 +51,9 @@ class PlayerArtLoader(private val image: ImageView, private val onColors: (pixel
 
     private val handler = Handler(Looper.getMainLooper())
     private var url: String? = null
+
+    /** Another song's cover has just taken the place of the one on screen ([last]); [swiped]: a finger brought it in. */
+    var onChanged: ((last: Drawable?, swiped: Boolean) -> Unit)? = null
     private var shown: MemoryCache.Key? = null
     private var retries = 0
     private var request: Disposable? = null
@@ -83,16 +86,23 @@ class PlayerArtLoader(private val image: ImageView, private val onColors: (pixel
         request?.dispose()
         tint?.dispose()
         image.setImageDrawable(picture)
+        onChanged?.invoke(null, true)
         enqueue(url, picture)
         loadColors(url)
     }
 
     private fun enqueue(url: String, inPlace: Drawable? = null) {
         val art = PlayerArtwork(url, image.context, shown)
+        val last = image.drawable
         val request = (if (inPlace == null) art.request.newBuilder() else playerCoverRequest(image.context, url).placeholder(inPlace))
             .target(image)
             .listener(
-                onSuccess = { _, result -> if (url == this.url) shown = result.memoryCacheKey },
+                onSuccess = { _, result ->
+                    if (url == this.url) {
+                        shown = result.memoryCacheKey
+                        if (inPlace == null && last != null) onChanged?.invoke(last, false)
+                    }
+                },
                 onError = { _, _ ->
                     if (url != this.url) return@listener
                     if (retries < PlayerArtwork.ART_RETRIES) {

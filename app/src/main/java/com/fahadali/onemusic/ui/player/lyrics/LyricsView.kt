@@ -506,6 +506,13 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         list.invalidate()
     }
 
+    /** The colour the words being sung glow in: the cover's own. */
+    fun setGlowColor(color: Int) {
+        if (frame.glowColor == color) return
+        frame.glowColor = color
+        if (frame.glowOn) adapter.repaint(list)
+    }
+
     /** The text colour of the page under the lyrics (white on a dark frost, near-black on a light one). */
     fun setColors(text: Int) {
         frame.color = text
@@ -965,6 +972,12 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
                     for (i in 0 until list.childCount) list.getChildAt(i).invalidate()
                 }
             }
+            launch {
+                settings.flow(Keys.LYRICS_GLOW).collect { on ->
+                    frame.glowOn = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    for (i in 0 until list.childCount) list.getChildAt(i).invalidate()
+                }
+            }
             settings.flow(Keys.LYRICS_BLUR).collect { on ->
                 frame.blurOn = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 retarget(animate = false)
@@ -990,6 +1003,11 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     /** The list, reporting each layout pass so a follow waiting on one can go on. */
     class LyricsList(context: Context) : RecyclerView(context) {
         var laidOut: (() -> Unit)? = null
+
+        init {
+            // A glowing line shines past its own row.
+            clipChildren = false
+        }
 
         override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
             super.onLayout(changed, l, t, r, b)

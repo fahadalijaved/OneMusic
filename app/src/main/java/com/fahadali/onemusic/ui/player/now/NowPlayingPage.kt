@@ -205,6 +205,9 @@ class NowPlayingPage(
         onPlaced = ::onCoverPlaced,
     )
 
+    /** The light a new song's cover comes in (Settings > Player > Light on song change). */
+    private val songLight = SongLight(artArea as ViewGroup, artBox as ViewGroup, art)
+
     private fun onCoverPlaced(scale: Float, cornered: Float) {
         restRadius = PlayerSheetPose.lerp(ownRadius, headRadius, cornered)
         if (posedOpen && scale > 0f) shapeCover(restRadius, scale)
@@ -268,6 +271,7 @@ class NowPlayingPage(
     val lyrics: NowPlayingLyrics = NowPlayingLyrics(
         activity, root,
         { taken, covered ->
+            if (taken > 0f) songLight.leave()
             covers.take(taken, covered)
             placeWords()
         },
@@ -421,6 +425,10 @@ class NowPlayingPage(
         colors = PageColors.frosted(neutral, null)
         applyColors(colors)
         artLoader = PlayerArtLoader(art) { pixels, size -> onCover(pixels, size) }
+        artLoader.onChanged = { last, swiped ->
+            if (settings[Keys.SONG_LIGHT] && posedOpen && !videoShown && covers.taken == 0f && covers.hidden == 0f && animate()) songLight.show(last, swiped)
+            else songLight.end()
+        }
 
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -574,6 +582,7 @@ class NowPlayingPage(
         songVideo.onPosed() // Song / Video
         if (posedOpen == expanded) return
         posedOpen = expanded
+        if (!expanded) songLight.leave()
         seek.running = reading.playing && expanded
         updateAwake()
     }
@@ -828,6 +837,7 @@ class NowPlayingPage(
     private fun showFrost(result: Frost.Result) {
         val animate = bound && animate() && colors != PageColors.EMPTY
         vibrant = result.vibrant
+        songLight.colors = SongLight.colorsOf(result)
         frost.show(result, animate)
         frostShown = result
         onFrost?.invoke(result, animate)
@@ -1064,6 +1074,7 @@ class NowPlayingPage(
         root.removeCallbacks(tick)
         status.removeCallbacks(speedOver)
         artLoader.release()
+        songLight.end()
         pausing.cancel()
         held.up()
         covers.release()

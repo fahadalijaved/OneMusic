@@ -30,6 +30,7 @@ object BarColour {
         panel.page.onFrost = { _, _ -> update() }
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { settings.flow(Keys.MINI_LIGHT).collect { bar.lightOn = it } }
                 launch { settings.flow(Keys.MINI_NOW_BAR).collect { bar.nowBar = it } }
                 settings.flow(Keys.BAR_MATCHES_SONG).collect { update() }
             }

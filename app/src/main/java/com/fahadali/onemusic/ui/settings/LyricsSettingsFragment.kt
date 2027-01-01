@@ -53,6 +53,7 @@ class LyricsSettingsFragment : SettingsPageFragment() {
     private lateinit var flex: ChoicePreference
     private lateinit var size: ChoicePreference
     private lateinit var currentWordOnly: TwoStatePreference
+    private lateinit var glow: TwoStatePreference
     private var blur: TwoStatePreference? = null
 
     private lateinit var offset: SeekBarPreferencePro
@@ -127,6 +128,14 @@ class LyricsSettingsFragment : SettingsPageFragment() {
             isChecked = settings[Keys.LYRICS_CURRENT_WORD_ONLY]
             setOnPreferenceChangeListener { _, value ->
                 settings[Keys.LYRICS_CURRENT_WORD_ONLY] = value as Boolean
+                true
+            }
+        }
+        glow = requireNotNull(findPreference<TwoStatePreference>("lyrics_glow")).apply {
+            isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+            isChecked = settings[Keys.LYRICS_GLOW]
+            setOnPreferenceChangeListener { _, v ->
+                settings[Keys.LYRICS_GLOW] = v as Boolean
                 true
             }
         }
@@ -207,6 +216,7 @@ class LyricsSettingsFragment : SettingsPageFragment() {
                 launch { settings.flow(Keys.LYRICS_FLEX).collect { flex.show(if (it) "flex" else "system") } }
                 launch { settings.flow(Keys.LYRICS_SIZE).collect { size.show(it) } }
                 launch { settings.flow(Keys.LYRICS_CURRENT_WORD_ONLY).collect { currentWordOnly.isChecked = it } }
+                launch { settings.flow(Keys.LYRICS_GLOW).collect { glow.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_BLUR).collect { blur?.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_OFFSET_MS).collect { ms -> stepOf(ms).let { if (offset.value != it) offset.value = it } } }
                 launch { settings.flow(Keys.LYRICS_IN_DOWNLOADS).collect { inDownloads.isChecked = it } }

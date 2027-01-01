@@ -1,11 +1,13 @@
 package com.fahadali.onemusic.playback
 
+import android.app.AlarmManager
 import android.app.Service
 import android.content.Intent
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -78,6 +80,28 @@ class PlayButtonStartTest {
         assertTrue(service.player.playWhenReady)
         assertEquals("the player's own", 1001, shown)
         assertFalse(shadowOf(service as Service).isForegroundStopped)
+    }
+
+    @Test
+    fun `paused, it rests after ten minutes, the phone's sleep counted`() {
+        val alarms = shadowOf(app.getSystemService(AlarmManager::class.java))
+        fun ours() = alarms.scheduledAlarms.filter { it.onAlarmListener != null && it.tag == "onemusic:paused" }
+        press(KeyEvent.KEYCODE_MEDIA_PLAY)
+        run(2_000)
+        assertTrue("nothing to wait for while it plays", ours().isEmpty())
+        press(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        run(500)
+        val alarm = ours().single()
+        assertEquals("a clock that goes on in the phone's sleep", AlarmManager.ELAPSED_REALTIME_WAKEUP, alarm.type)
+        assertEquals(10 * 60_000.0, (alarm.triggerAtMs - SystemClock.elapsedRealtime()).toDouble(), 2_000.0)
+        assertFalse("ready to go on until then", shadowOf(service as Service).isForegroundStopped)
+        alarm.onAlarmListener!!.onAlarm()
+        assertTrue("no active app any more", shadowOf(service as Service).isForegroundStopped)
+        assertFalse("its notification stays", shadowOf(service as Service).notificationShouldRemoved)
+        press(KeyEvent.KEYCODE_MEDIA_PLAY)
+        run(2_000)
+        assertTrue("it plays again", service.player.playWhenReady)
+        assertTrue("and the alarm is off", ours().isEmpty())
     }
 
     @Test

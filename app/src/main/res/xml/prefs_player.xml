@@ -63,6 +63,10 @@
             android:summary="@string/player_large_cover_summary"
             android:title="@string/player_large_cover" />
         <SwitchPreferenceCompat
+            android:key="song_light"
+            android:summary="@string/player_song_light_summary"
+            android:title="@string/player_song_light" />
+        <SwitchPreferenceCompat
             android:key="moving_background"
             android:summary="@string/settings_moving_background_summary"
             android:title="@string/settings_moving_background" />
@@ -78,6 +82,10 @@
             android:key="mini_now_bar"
             android:summary="@string/settings_mini_now_bar_summary"
             android:title="@string/settings_mini_now_bar" />
+        <SwitchPreferenceCompat
+            android:key="mini_light"
+            android:summary="@string/settings_mini_light_summary"
+            android:title="@string/settings_mini_light" />
         <SwitchPreferenceCompat
             android:key="bar_matches_song"
             android:summary="@string/settings_bar_matches_song_summary"

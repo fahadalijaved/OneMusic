@@ -181,6 +181,10 @@
     <string name="player_gestures_summary">Tap for lyrics, double tap to skip 10 seconds or swipe to change songs.</string>
     <string name="player_preview_title">Afterglow</string>
     <string name="player_preview_artist">Night Garden</string>
+    <string name="player_song_light">Light on song change</string>
+    <string name="player_song_light_summary">A new song\'s cover opens up in a soft light of its own colours.</string>
+    <string name="settings_mini_light">Light around the edge</string>
+    <string name="settings_mini_light_summary">A fine light runs around the mini player when a new song starts or is loading.</string>
     <string name="settings_moving_background">Moving background</string>
     <string name="settings_moving_background_summary">Soft colours from the cover drift slowly behind Now Playing.</string>
 

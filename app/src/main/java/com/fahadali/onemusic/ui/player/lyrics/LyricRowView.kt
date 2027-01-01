@@ -42,7 +42,8 @@ abstract class LyricRowView(context: Context, protected val frame: LyricsFrame) 
         }
 
     /** The row's brightness from the focus, before [edgeAlpha]. */
-    private var focusAlpha = 1f
+    protected var focusAlpha = 1f
+        private set
 
     /** Near the bottom edge the lyrics are cut at (the player's controls), the row fades out: 1 clear of it, 0 at it. */
     var edgeAlpha = 1f
@@ -81,7 +82,11 @@ abstract class LyricRowView(context: Context, protected val frame: LyricsFrame) 
         alpha = focusAlpha * edgeAlpha
         applyScale(fromScale + (toScale - fromScale) * fraction)
         applyBlur(fromBlur + (toBlur - fromBlur) * fraction)
+        onFocus()
     }
+
+    /** [focusAlpha] may have changed. */
+    protected open fun onFocus() = Unit
 
     protected open fun targetAlpha(): Float = frame.alphaOf(index)
 

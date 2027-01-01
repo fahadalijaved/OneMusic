@@ -183,7 +183,9 @@ class PlayerSettingsTest {
         touch(MotionEvent.ACTION_DOWN, start)
         for (step in 1..13) touch(MotionEvent.ACTION_MOVE, start + first.height * step / 10f)
         touch(MotionEvent.ACTION_UP, start + first.height * 1.3f)
-        Screens.settle(400)
+        // Frames, not time: a busy machine gets through fewer of them, and the next row is taken before this one is in its place.
+        Screens.stepFrames(30)
+        Screens.settle(100)
     }
 
     private fun checkSettings() {
@@ -198,7 +200,7 @@ class PlayerSettingsTest {
                 assertTrue(fragment.findPreference<Preference>("customise_player") == null)
                 val more = requireNotNull(fragment.findPreference<Preference>("lyrics")?.parent)
                 val mini = requireNotNull(fragment.findPreference<Preference>("mini_now_bar")?.parent)
-                assertEquals(listOf("mini_now_bar", "bar_matches_song"), (0 until mini.preferenceCount).map { mini.getPreference(it).key })
+                assertEquals(listOf("mini_now_bar", "mini_light", "bar_matches_song"), (0 until mini.preferenceCount).map { mini.getPreference(it).key })
                 val style = requireNotNull(fragment.findPreference<TwoStatePreference>("mini_now_bar"))
                 assertTrue(!style.isChecked)
                 style.performClick()

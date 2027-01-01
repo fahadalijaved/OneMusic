@@ -292,6 +292,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
         val outer = SwappablePlayer(sessionPlayer)
         outer.onVideoOutput = { attached -> videoMode?.onSurface(attached) }
         facade = outer
+        outer.addListener(pausedRest)
         session = MediaLibrarySession.Builder(this, outer, SessionCallback(this))
             .setId(SESSION_ID)
             .setSessionActivity(deps.sessionActivity(this))
@@ -374,6 +375,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
     }
 
     private val buttonStart by lazy { ButtonStart(this, scope, CHANNEL_ID, deps.icons.small, ::isPlaybackOngoing) }
+    private val pausedRest by lazy { PausedRest(this) { facade } }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val answer = super.onStartCommand(intent, flags, startId)
@@ -399,6 +401,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
     }
 
     override fun onDestroy() {
+        pausedRest.release()
         castSync?.detach()
         partySync?.detach()
         features.asReversed().forEach { it.onDetach() }

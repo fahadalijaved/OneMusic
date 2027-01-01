@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.os.Build
 import android.text.StaticLayout
 import android.util.TypedValue
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -223,6 +224,7 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
         val main = voiceState(l.mainTiming, l.mainGeometry, mainCut, main = true)
         canvas.save()
         canvas.translate(l.textLeft, l.mainTop)
+        drawGlow(canvas, l, main)
         drawVoice(canvas, painter, l.main, l.mainGeometry, l.mainTiming, mainCut, main, 1f)
         canvas.restore()
         drawnMain = main
@@ -265,6 +267,32 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
         canvas.scale(grow, grow, if (l.alignRight) backing.width.toFloat() else 0f, 0f)
         drawVoice(canvas, painter, backing, geometry, timing, backingCut, state, LyricsMotion.BACKING_ALPHA * fade)
         canvas.restore()
+    }
+
+    private var glow: WordGlow? = null
+    private var drawnGlow = 0f
+
+    /** How much of its glow the line has: all of it while it is sung, coming and going as its brightness does. */
+    private fun glowNow(): Float {
+        if (!frame.glowOn || frame.glowColor == 0 || !frame.synced || frame.picking || frame.browsing) return 0f
+        val rest = LyricsMotion.FALLOFF_ALPHA_PHONE[0]
+        if (frame.reduceMotion || rest >= 1f) return if (frame.isActive(index)) 1f else 0f
+        return ((focusAlpha - rest) / (1f - rest)).coerceIn(0f, 1f)
+    }
+
+    override fun onFocus() {
+        if (kotlin.math.abs(glowNow() - drawnGlow) >= GLOW_STEP || (glowNow() == 0f) != (drawnGlow == 0f)) invalidate()
+    }
+
+    private fun drawGlow(canvas: Canvas, l: LineLayout, state: Int) {
+        val strength = glowNow()
+        drawnGlow = strength
+        if (strength <= 0f || state == UNSUNG || Build.VERSION.SDK_INT < Build.VERSION_CODES.S || !canvas.isHardwareAccelerated) return
+        val glow = glow ?: WordGlow(resources.displayMetrics.density).also { glow = it }
+        frame.glowPainter.setColor(frame.glowColor, unsung = 0f)
+        glow.draw(canvas, l.main.width, l.main.height, strength) {
+            drawVoice(it, frame.glowPainter, l.main, l.mainGeometry, l.mainTiming, mainCut, state, 1f)
+        }
     }
 
     private fun drawVoice(canvas: Canvas, painter: SweepPainter, layout: StaticLayout, g: SweepGeometry, timing: LineTiming, cut: SweepCut, state: Int, alpha: Float) {
@@ -339,6 +367,7 @@ class LyricLineView(context: Context, frame: LyricsFrame) : LyricRowView(context
 
         /** A backing vocal redraws when its opening moved this much. */
         private const val OPEN_STEP = 0.004f
+        private const val GLOW_STEP = 0.02f
 
         private val EASING = LyricsMotion.easing()
         private val CLOSE = FastOutSlowInInterpolator()

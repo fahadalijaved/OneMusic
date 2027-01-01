@@ -52,6 +52,7 @@ import com.fahadali.onemusic.engine.playback.client.PositionReading
 import com.fahadali.onemusic.ui.common.Artwork
 import com.fahadali.onemusic.ui.common.EdgeLight
 import com.fahadali.onemusic.ui.common.Haptics
+import com.fahadali.onemusic.ui.common.RunningLight
 import com.fahadali.onemusic.ui.common.ThemeColors
 import com.fahadali.onemusic.ui.player.motion.Ease
 import com.fahadali.onemusic.ui.player.motion.PlayPauseDrawable
@@ -285,6 +286,7 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         val another = bound && !old.idle && !state.idle && (old.title != state.title || old.artist != state.artist)
         bound = true
         render(state)
+        if (another) lightRound()
         if (another && moves()) changeWords()
         // Words on their way out are followed by what the song is then ([sayWords] reads the state).
         else if (!wordsWaiting) sayWords()
@@ -413,6 +415,7 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
     private fun showBusy(loading: Boolean) {
         if (busy == loading) return
         busy = loading
+        lightLoading()
         timer.removeCallbacks(busyDue)
         if (loading) timer.postDelayed(busyDue, SLOW_MS) else spinner.visibility = GONE
     }
@@ -731,13 +734,80 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         set(value) {
             if (field == value) return
             field = value
+            if (!value) lightSeen = SystemClock.uptimeMillis()
             wave.running = state.playing && !state.buffering && !state.error && !value
             runWords()
             invalidate()
         }
 
     override fun dispatchDraw(canvas: Canvas) {
-        if (!lent) super.dispatchDraw(canvas)
+        if (lent) return
+        super.dispatchDraw(canvas)
+        drawLight(canvas)
+    }
+
+    /** A fine light runs round the edge for a new song, and while one is loading (Settings > Player > Mini player). */
+    var lightOn = false
+        set(value) {
+            field = value
+            lightLoading()
+        }
+    private val light = RunningLight(resources.displayMetrics.density)
+    private var lightFrom = 0L
+
+    /** From when it comes up: as it begins, and as the bar is back from the sheet. */
+    private var lightSeen = 0L
+
+    /** It goes round once for a new song until the one, and while a song is loading until the other. */
+    private var roundUntil = 0L
+    private var loadingUntil = 0L
+
+    /** When it has gone its way; in the past, or 0, while there is none. */
+    val lightUntil: Long get() = maxOf(roundUntil, loadingUntil)
+
+    private fun startLight(now: Long) {
+        if (now >= lightUntil) {
+            lightFrom = now
+            lightSeen = now
+        }
+        invalidate()
+    }
+
+    private fun lightRound() {
+        if (!lightOn) return
+        val now = SystemClock.uptimeMillis()
+        startLight(now)
+        roundUntil = now + RunningLight.ROUND_MS + RunningLight.FADE_MS
+    }
+
+    private fun lightLoading() {
+        val now = SystemClock.uptimeMillis()
+        when {
+            !lightOn -> {
+                roundUntil = 0L
+                loadingUntil = 0L
+                invalidate()
+            }
+            busy -> {
+                startLight(now)
+                // A connection that hangs keeps its spinner, not the light.
+                loadingUntil = now + LIGHT_LOADING_MS
+            }
+            else -> loadingUntil = minOf(loadingUntil, now + RunningLight.FADE_MS)
+        }
+    }
+
+    private fun drawLight(canvas: Canvas) {
+        val now = SystemClock.uptimeMillis()
+        if (now >= lightUntil || !moves()) return
+        val strength = minOf(now - lightSeen, lightUntil - now, RunningLight.FADE_MS) / RunningLight.FADE_MS.toFloat()
+        light.draw(canvas, (now - lightFrom) / 1000f, strength)
+        postInvalidateOnAnimation()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        light.resize(w, h)
     }
 
     /** Draws the bar's content into [canvas] (in this view's coordinates) while it is [lent]. */
@@ -791,6 +861,9 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
             if (room >= res.getDimensionPixelSize(R.dimen.mini_player_wide_from)) res.getDimensionPixelSize(R.dimen.mini_player_wide) else room
 
         /** A song loading for longer than this is slow: the spinner over its cover, the stream status over the artist. */
+        /** The longest the light runs for one loading song. */
+        private const val LIGHT_LOADING_MS = 12_000L
+
         internal const val SLOW_MS = 1_000L
 
         private const val WORDS_WAY = 0.7f

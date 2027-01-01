@@ -39,6 +39,13 @@ class LyricsFrame(resources: Resources) {
     /** The blur falloff is wanted (Settings > Lyrics) and possible (Android 12+). */
     var blurOn = false
 
+    /** The words being sung glow (Settings > Lyrics, Android 12+), in [glowColor]. */
+    var glowOn = false
+    var glowColor = 0xFFFFFFFF.toInt()
+
+    /** Draws the glow's letters: [painter]'s colour is the lines' own. */
+    val glowPainter = SweepPainter()
+
     /** A wide pane: the line is held in the middle, with the wide falloff. */
     var wide = false
 

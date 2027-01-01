@@ -96,6 +96,11 @@ class LyricsSettingsTest {
         blur.performClick()
         assertFalse(settings[Keys.LYRICS_BLUR])
 
+        val glow = f.row("lyrics_glow") as TwoStatePreference
+        assertFalse("off as it comes", glow.isChecked)
+        glow.performClick()
+        assertTrue(settings[Keys.LYRICS_GLOW])
+
         val timing = f.row("lyrics_offset") as SeekBarPreferencePro
         assertEquals(50, timing.value)
         settings[Keys.LYRICS_OFFSET_MS] = -1_200

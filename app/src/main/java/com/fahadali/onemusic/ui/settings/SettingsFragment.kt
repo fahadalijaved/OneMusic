@@ -159,9 +159,11 @@ class SettingsFragment : SettingsPageFragment() {
         }
         switch("player_rounded", Keys.PLAYER_ROUNDED)
         switch("player_large_cover", Keys.PLAYER_LARGE_COVER)
+        switch("song_light", Keys.SONG_LIGHT)
         for (key in Keys.playerSwitches) switch(key.name, key)
         val lyrics = destination("lyrics", Page.LYRICS)
         switch("mini_now_bar", Keys.MINI_NOW_BAR)
+        switch("mini_light", Keys.MINI_LIGHT)
         switch("bar_matches_song", Keys.BAR_MATCHES_SONG)
         switch("lock_screen", Keys.LOCK_SCREEN_CONTROLS)
         watch { settings.flow(Keys.LYRICS_SOURCES).collect { lyrics.summary = LyricsSettingsFragment.sourcesSummary(requireContext(), it) } }
