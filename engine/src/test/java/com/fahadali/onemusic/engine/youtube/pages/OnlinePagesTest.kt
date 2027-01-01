@@ -82,6 +82,8 @@ class OnlinePagesTest {
         val broken = fetchers(songs = { Result.success(page(1)) }, more = { if (it == "7") Result.failure(IOException()) else Result.success(page(it.toInt())) })
         assertTrue(OnlinePages(broken, cache(), accountKey = { "a" }).whole("VLPL1").isFailure)
         assertTrue(OnlinePages(fetch, cache(), accountKey = { "a" }, online = { false }).whole("VLPL1").isFailure)
+        val gone = fetchers(songs = { Result.success(page(1)) }, more = { Result.success(if (it == "7") SongPage(emptyList(), "8") else page(it.toInt())) })
+        assertEquals("a page whose songs are all gone is not the end", 22, OnlinePages(gone, cache(), accountKey = { "a" }).whole("VLPL1").getOrThrow().size)
     }
 
     @Test

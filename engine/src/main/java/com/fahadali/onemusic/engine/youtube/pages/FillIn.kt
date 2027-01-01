@@ -36,8 +36,9 @@ data class FilledPage(
  * Waits [FILL_IN_START_DELAY_MS] first, so the first page is drawn before the second is asked for. Each page is fetched through
  * [more] with [retryingOrNull] over [retries]; one that never comes ends the walk with what is there. Rows are merged by
  * [contextEntryKey] (a playlist may hold a song twice, as two entries), suggestions by video id and apart from the songs. A page
- * that adds nothing ends the walk too: the feed has looped back rather than run dry with a token still attached. Rows with no art
- * take [artworkFallback].
+ * of known rows alone ends the walk too: the feed has looped back rather than run dry with a token still attached. One without any
+ * row does not (a hundred songs in a row may be gone from YouTube), until [EMPTY_PAGES] of them come together. Rows with no art take
+ * [artworkFallback].
  */
 fun fillIn(
     first: FilledPage,
@@ -47,6 +48,7 @@ fun fillIn(
 ): Flow<FilledPage> = flow {
     var page = first
     var next = first.continuation ?: return@flow
+    var empty = 0
     delay(FILL_IN_START_DELAY_MS)
     while (true) {
         val token = next
@@ -58,9 +60,20 @@ fun fillIn(
         val addedSuggested = fetched.suggested
             .filter { it.videoId !in knownVideoIds && knownSuggested.add(it.videoId) }
             .withArtwork(artworkFallback)
-        if (added.isEmpty() && addedSuggested.isEmpty()) return@flow
+        if (added.isEmpty() && addedSuggested.isEmpty()) {
+            if (!fetched.isEmpty || ++empty == EMPTY_PAGES) return@flow
+            next = fetched.continuation ?: return@flow
+            continue
+        }
+        empty = 0
         page = FilledPage(page.songs + added, page.suggested + addedSuggested, fetched.continuation)
         emit(page)
         next = fetched.continuation ?: return@flow
     }
 }
+
+/** So many pages without a row, one after the other, are the end of a list. */
+internal const val EMPTY_PAGES = 5
+
+/** Nothing on it can be shown: its songs are gone from YouTube. */
+internal val OnlineMusic.SongPage.isEmpty: Boolean get() = songs.isEmpty() && suggested.isEmpty()

@@ -140,11 +140,13 @@ class OnlinePages(
         val known = HashSet<String>()
         val songs = first.songs.filterTo(ArrayList()) { known.add(it.contextEntryKey()) }
         var next = first.continuation
+        var empty = 0
         while (next != null) {
             val token = next
             val page = retryingOrNull(retries) { fetch.more(token).getOrNull() } ?: return Result.failure(IOException("a page after ${songs.size} songs is missing"))
-            // Nothing new: the feed has looped back.
-            if (!songs.addAll(page.songs.filter { known.add(it.contextEntryKey()) })) break
+            // Nothing new: the feed has looped back, unless the page's songs are all gone from YouTube.
+            if (songs.addAll(page.songs.filter { known.add(it.contextEntryKey()) })) empty = 0
+            else if (page.songs.isNotEmpty() || ++empty == EMPTY_PAGES) break
             next = page.continuation
         }
         return Result.success(songs.withArtwork(artworkFallback))
