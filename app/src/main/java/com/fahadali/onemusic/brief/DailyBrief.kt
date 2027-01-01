@@ -16,7 +16,6 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
-import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
@@ -271,7 +270,6 @@ object DailyBrief {
     }
 
     /** Plays [kind]; what was made for the card is kept, so this needs no network. What to say if it does not play, or null. */
-    @StringRes
     internal suspend fun play(context: Context, kind: Soundtrack, mood: Mood): Int? {
         val graph = context.graph
         // Made to its end even if the caller can't wait for it: the next tap then has it.
