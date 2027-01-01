@@ -16,7 +16,7 @@ import com.fahadali.onemusic.ui.player.lyrics.LyricsSourceSheet
 
 /**
  * Settings > Lyrics > Sources: which lyrics sources are asked, and in what order. A switch per source (on = asked), a handle to drag
- * it up or down; each change is stored at once ([Keys.LYRICS_SOURCES]: the sources on, in the order shown). The rows keep their place
+ * it up or down; save on drop or toggle ([Keys.LYRICS_SOURCES]: the sources on, in the order shown). The rows keep their place
  * while the page is open, so a source turned off stays where it was until the page opens again (then the ones off come last).
  */
 class LyricsSourcesFragment : Fragment(R.layout.fragment_lyrics_sources) {

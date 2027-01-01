@@ -52,6 +52,19 @@ internal class ReorderSwitches<T : Enum<T>>(
 
         override fun canDropOver(rv: RecyclerView, current: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) = target is RowHolder
 
+        private var beforeDrag: List<T>? = null
+
+        override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+            super.onSelectedChanged(viewHolder, actionState)
+            if (actionState == ItemTouchHelper.ACTION_STATE_DRAG) {
+                beforeDrag = order.toList()
+            } else if (actionState == ItemTouchHelper.ACTION_STATE_IDLE) {
+                val original = beforeDrag
+                beforeDrag = null
+                if (original != null && original != order) store(order, enabled)
+            }
+        }
+
         override fun onMove(rv: RecyclerView, vh: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) =
             move(vh.bindingAdapterPosition, target.bindingAdapterPosition)
 
@@ -69,7 +82,6 @@ internal class ReorderSwitches<T : Enum<T>>(
         order.add(to, order.removeAt(from))
         notifyItemMoved(from, to)
         notifyItemRangeChanged(minOf(from, to), kotlin.math.abs(to - from) + 1, "position")
-        store(order, enabled)
         return true
     }
 
@@ -88,7 +100,7 @@ internal class ReorderSwitches<T : Enum<T>>(
         val item = order[position]
         holder.bind(nameOf(item), captionOf?.invoke(item), item in enabled, position, order.lastIndex) { by ->
             val at = order.indexOf(item)
-            move(at, at + by)
+            move(at, at + by).also { moved -> if (moved) store(order, enabled) }
         }
         holder.itemView.setOnClickListener {
             if (!enabled.remove(item)) enabled += item
