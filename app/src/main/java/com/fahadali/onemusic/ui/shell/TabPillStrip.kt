@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.RippleDrawable
+import android.text.TextPaint
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.Gravity
@@ -24,9 +25,11 @@ import android.view.animation.PathInterpolator
 import android.widget.HorizontalScrollView
 import android.widget.TextView
 import androidx.annotation.VisibleForTesting
+import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 import kotlin.math.abs
 import kotlin.math.max
@@ -128,6 +131,9 @@ class TabPillStrip @JvmOverloads constructor(
 
     /** Where the pill is drawn, in the row's own coordinates. */
     @VisibleForTesting internal val pillBounds: RectF get() = RectF(row.pill)
+
+    /** Whether the word of the tab at [position] is written semi-bold. */
+    @VisibleForTesting internal fun isSemiBold(position: Int): Boolean = (row.getChildAt(position) as Tab).let { it.brush === it.paint }
 
     @VisibleForTesting internal fun labelAt(index: Int): TextView? = row.getChildAt(index) as? TextView
 
@@ -481,11 +487,16 @@ class TabPillStrip @JvmOverloads constructor(
         }
     }
 
-    /** One tab: its word. The open one's is a little heavier, drawn so (its width never changes, so nothing moves). */
+    /** One tab: its word. The open one's is semi-bold, and every word has the room it needs then, so nothing moves as it changes. */
     private inner class Tab(context: Context) : TextView(context) {
         private var shown = -1f
+        private val plain = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = OneUiFont.of(OneUiFont.REGULAR) }
+
+        /** What the word is written with now. */
+        val brush: TextPaint get() = if (shown >= 0.5f) paint else plain
 
         init {
+            typeface = OneUiFont.of(OneUiFont.SEMI_BOLD)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
             maxLines = 1
             isSingleLine = true
@@ -539,9 +550,17 @@ class TabPillStrip @JvmOverloads constructor(
 
         private fun recolour() {
             val w = shown.coerceIn(0f, 1f)
-            paint.style = Paint.Style.FILL_AND_STROKE
-            paint.strokeWidth = textSize * HEAVIER * w
             setTextColor(if (isEnabled) argb.evaluate(w, secondaryColor, primaryColor) as Int else disabledColor)
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val brush = brush
+            brush.textSize = textSize
+            brush.color = currentTextColor
+            // A single line stands far into the view's own scrolling: back to what shows of it.
+            canvas.withTranslation(scrollX.toFloat(), scrollY.toFloat()) {
+                drawText(text, 0, text.length, (width - brush.measureText(text, 0, text.length)) / 2, baseline.toFloat(), brush)
+            }
         }
 
         override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
@@ -566,8 +585,6 @@ class TabPillStrip @JvmOverloads constructor(
         const val SIDE_DP = 15f
         const val MIN_DP = 48f
 
-        /** The open word's extra weight, as a part of its size. */
-        private const val HEAVIER = 0.035f
 
         /** How far in from each side the words fade out, when the row goes on past that side (no more than half the row). */
         const val FADE_DP = 52f

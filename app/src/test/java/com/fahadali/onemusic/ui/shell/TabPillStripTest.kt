@@ -1,6 +1,9 @@
 package com.fahadali.onemusic.ui.shell
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.view.View
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -72,7 +75,22 @@ class TabPillStripTest {
             assertEquals("height on tab $i", height, strip.height)
             assertEquals("no tab changes its width", widths, (0 until strip.tabCount).map { strip.tabAt(it)!!.width })
             for (j in MainTab.entries.indices) assertEquals("tab $j selected on tab $i", j == i, strip.tabAt(j)!!.isSelected)
+            for (j in MainTab.entries.indices) assertEquals("tab $j semi-bold on tab $i", j == i, strip.isSemiBold(j))
             assertEquals(MainTab.entries[i], a.currentTab)
+        }
+    }
+
+    @Test
+    fun everyWordStandsInTheMiddleOfItsTab() = launch { a ->
+        val strip = a.strip()
+        for (i in 0 until strip.tabCount) {
+            val tab = strip.tabAt(i)!!
+            val picture = Bitmap.createBitmap(tab.width, tab.height, Bitmap.Config.ARGB_8888)
+            // As the row draws it: less the scrolling a single line has in its own view.
+            tab.draw(Canvas(picture).apply { translate(-tab.scrollX.toFloat(), -tab.scrollY.toFloat()) })
+            val inked = (0 until tab.width).filter { x -> (0 until tab.height).any { y -> Color.alpha(picture.getPixel(x, y)) > 128 } }
+            assertTrue("tab $i has its word", inked.size > tab.width / 5)
+            assertEquals("tab $i", tab.width / 2f, (inked.first() + inked.last()) / 2f, 4f)
         }
     }
 
