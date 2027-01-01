@@ -120,10 +120,20 @@ class LyricsRepository(
         if (!force) {
             when (val entry = cache.read(key)) {
                 is LyricsCache.Entry.Found -> if (entry.result.source in enabled) {
-                    return if (entry.result.sync == LyricsSync.NONE && fileLines != null) {
+                    val cached = entry.result
+                    val missing = enabled.filter { it.wordSynced && it !in cached.others && it != cached.source }
+                    // Ask only newly enabled word sources. Keep the cached lyrics even if that request fails.
+                    var best = cached
+                    if (cached.sync != LyricsSync.WORD && missing.isNotEmpty() && !offline()) {
+                        val lookup = race(asked, missing)
+                        val upgrade = lookup.best?.takeIf { it.sync == LyricsSync.WORD || cached.sync == LyricsSync.NONE && it.sync == LyricsSync.LINE }
+                        best = (upgrade ?: cached).copy(others = cached.others + lookup.states)
+                        if (lookup.best != null || lookup.definitive) cache.write(key, best)
+                    }
+                    return if (best.sync == LyricsSync.NONE && fileLines != null) {
                         LyricsResult.Found(LyricsSource.EMBEDDED, fileLines)
                     } else {
-                        entry.result
+                        best
                     }
                 }
                 is LyricsCache.Entry.NotFound -> if (entry.tried.containsAll(enabled)) {

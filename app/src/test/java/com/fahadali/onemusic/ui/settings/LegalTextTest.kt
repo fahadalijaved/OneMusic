@@ -49,6 +49,8 @@ class LegalTextTest {
         assertEquals("list items lose their dash", emptyList<String>(), rows.filter { it.startsWith("- ") || "\n- " in it })
         assertTrue(rows.any { it.startsWith("AndroidX (Android Jetpack) libraries") && it.endsWith("Apache License 2.0.") })
         assertTrue(rows.any { it.startsWith("Roboto Bold") })
+        assertTrue(rows.any { it.startsWith("One UI Sans Flex") && "OneUISansFlex" in it })
+        assertTrue(rows.any { it.startsWith("oneui-icons") && "thatjoshguy67/oneui-icons" in it })
     }
 
     @Test

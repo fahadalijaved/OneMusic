@@ -17,7 +17,6 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SeslProgressBar
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
@@ -27,6 +26,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.onemusic.ui.common.pageBottom
 import com.fahadali.onemusic.BuildConfig
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.settings.DeviceKeys
@@ -92,7 +92,7 @@ class UpdateFragment : Fragment(R.layout.fragment_update) {
         looked = savedInstanceState?.getBoolean(STATE_LOOKED) == true
         activity?.findViewById<ToolbarLayout>(R.id.settings_frame)?.let(::dressBar)
         ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
-            navigation = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            navigation = insets.pageBottom
             place(view)
             insets
         }
@@ -260,7 +260,7 @@ class UpdateFragment : Fragment(R.layout.fragment_update) {
         view.findViewById<View>(R.id.update_quiet).isVisible = newer == null
         details.isVisible = newer != null
         if (newer == null) showQuiet(view, state) else showUpdate(view, newer)
-        navigation = ViewCompat.getRootWindowInsets(view)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        navigation = ViewCompat.getRootWindowInsets(view)?.pageBottom ?: 0
         place(view)
         placePicture(view)
         // Not laid out yet, and the bar may still find its place.

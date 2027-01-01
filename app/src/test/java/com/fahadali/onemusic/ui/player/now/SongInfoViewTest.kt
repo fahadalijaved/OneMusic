@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.ui.player.now
 
+import android.graphics.Typeface
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.TextView
@@ -39,6 +40,13 @@ class SongInfoViewTest {
         for (line in listOf(v.title, v.artist)) assertEquals(500f, (line.left + line.right) / 2f, 1f)
         v.setColor(0xFFFAFAFF.toInt())
         assertEquals(v.title.currentTextColor, v.artist.currentTextColor)
+    }
+
+    @Test
+    fun theDefaultSongTitleAndArtistAreNotBold() {
+        val v = view()
+        assertTrue((v.title.typeface ?: Typeface.DEFAULT).weight < 700)
+        assertTrue((v.artist.typeface ?: Typeface.DEFAULT).weight < 700)
     }
 
     @Test

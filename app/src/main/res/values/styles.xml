@@ -208,7 +208,7 @@
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
-    <!-- Now Playing: the song's title and the artist under it, both as heavy and in one colour; it is set from the page. -->
+    <!-- Now Playing: the page sets the title weight and the colour of both lines. -->
     <style name="TextAppearance.OneMusic.PlayerTitle" parent="TextAppearance.AppCompat.Large">
         <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">@dimen/now_playing_title</item>

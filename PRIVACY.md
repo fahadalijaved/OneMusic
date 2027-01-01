@@ -6,10 +6,11 @@ playlists, your settings and your searches are kept on your phone. The services 
 | Service | When | What it gets |
 |---|---|---|
 | YouTube Music (Google) | Always, for its tab, search, songs and pictures | Your requests, as from any YouTube Music app; for Music for today, some of the songs you play most, to find ones like them. Signed in: with your account, and the songs you play go into your YouTube history (the account's page in Settings turns that off) |
-| LRCLIB; lrc.red and KuGou if you turn them on | When lyrics are looked for (Settings > Lyrics > Sources) | The song's title, artist, album and length |
+| LRCLIB, plus lrc.red and KuGou if you turn them on | When lyrics are looked for (Settings > Player > Lyrics > Sources) | Song details, which can include the title, artist, album, length and recording code (ISRC) |
+| NetEase Cloud Music | When you enable it under Lyrics > Sources and look up lyrics | The title and artist, then the matching NetEase song ID |
 | Google Translate | Only while translation or pronunciation is on | The lines of the lyrics |
 | ListenBrainz, Last.fm | Only after you sign in to them | The songs you play |
-| GitHub | Once a day (Settings > App update > More options > Auto download > Check automatically turns it off), and when a song's player changes | A plain request for the newest version or for the player's list. Nothing about you |
+| GitHub | Once a day (Settings > Notifications and updates > Check automatically turns it off), and when a song's player changes | A plain request for the newest version or for the player's list. Nothing about you |
 | A Listen together server | Only while you are in a session | Your name in the session, the queue and what is playing |
 
 - Your YouTube Music sign-in is kept encrypted on your phone. It is not in backups and not in problem reports.

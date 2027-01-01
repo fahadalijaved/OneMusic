@@ -9,12 +9,14 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.animation.DecelerateInterpolator
 import androidx.appcompat.animation.SeslRecoilAnimator
@@ -95,6 +97,9 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
     var listener: Listener? = null
 
     private val row: View
+    private val content: LinearLayout
+    private val transport: LinearLayout
+    private val wave: NowBarWave
     private val title: TextView
     private val subtitle: TextView
     private val art: ImageView
@@ -115,6 +120,8 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
     private val status: StatusLineView
     private val statusText = StreamStatusText(context)
     private val playGlyph = PlayPauseDrawable(context)
+
+    private val standardTitleSize: Float
 
     /** The bar's drags (track swipe, pull into the full player). */
     val gestures = MiniPlayerGestures(
@@ -178,6 +185,9 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         minimumHeight = resources.getDimensionPixelSize(R.dimen.mini_player_height)
         LayoutInflater.from(context).inflate(R.layout.view_mini_player, this, true)
         row = findViewById(R.id.mini_row)
+        content = findViewById(R.id.mini_content)
+        transport = findViewById(R.id.mini_transport)
+        wave = findViewById(R.id.mini_wave)
         title = findViewById(R.id.mini_title)
         subtitle = findViewById(R.id.mini_subtitle)
         art = findViewById(R.id.mini_art)
@@ -190,6 +200,7 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         spinner = findViewById(R.id.mini_spinner)
         progress = findViewById(R.id.mini_progress)
         status = findViewById(R.id.mini_status)
+        standardTitleSize = title.textSize
         themeWords = title.textColors
         status.color = themeWords.defaultColor
         themeIcons = queue.imageTintList
@@ -210,6 +221,57 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         sayWords()
         applyAccent()
     }
+
+    /** Both layouts use the same buttons, cover, swipe gestures and transition into Now Playing. */
+    var nowBar = false
+        set(value) {
+            if (field == value) return
+            field = value
+            val dp = resources.displayMetrics.density
+            fun px(size: Int) = (size * dp + 0.5f).toInt()
+            fun dimen(id: Int) = resources.getDimensionPixelSize(id)
+            val full = LayoutParams.MATCH_PARENT
+            val wrap = LayoutParams.WRAP_CONTENT
+            content.orientation = if (value) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+            // Use the search FAB's height. The controls take the space left below one line of text.
+            content.layoutParams = LinearLayout.LayoutParams(0, if (value) dimen(R.dimen.mini_player_height) else wrap, 1f)
+            if (value) content.setPaddingRelative(px(6), px(4), px(4), px(6)) else content.setPadding(0, 0, 0, 0)
+            val artSize = if (value) px(34) else dimen(R.dimen.mini_player_cover)
+            cover.layoutParams = LinearLayout.LayoutParams(artSize, artSize)
+            row.setPaddingRelative(if (value) px(14) else dimen(R.dimen.mini_player_start), 0, dimen(R.dimen.mini_player_end), 0)
+            words.layoutParams = if (value) LinearLayout.LayoutParams(full, wrap) else LinearLayout.LayoutParams(0, wrap, 1f).apply {
+                marginStart = dimen(R.dimen.mini_player_words_start)
+                marginEnd = dimen(R.dimen.mini_player_words_end)
+            }
+            title.textAlignment = if (value) TEXT_ALIGNMENT_CENTER else TEXT_ALIGNMENT_VIEW_START
+            val compactSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13.5f, resources.displayMetrics)
+            title.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (value) minOf(compactSize, px(17).toFloat()) else standardTitleSize)
+            transport.layoutParams = if (value) LinearLayout.LayoutParams(full, 0, 1f) else LinearLayout.LayoutParams(wrap, wrap)
+            for (i in 0 until transport.childCount) {
+                val child = transport.getChildAt(i)
+                child.layoutParams = if (value) LinearLayout.LayoutParams(0, full, 1f) else {
+                    LinearLayout.LayoutParams(dimen(R.dimen.mini_player_button), dimen(R.dimen.mini_player_height)).apply {
+                        if (child == play.parent) {
+                            marginStart = dimen(R.dimen.mini_player_button_gap)
+                            marginEnd = marginStart
+                        }
+                    }
+                }
+            }
+            for (button in listOf(previous, play, next)) {
+                button.setBackgroundResource(if (value) R.drawable.now_bar_button else R.drawable.mini_player_button)
+                val padding = when {
+                    value -> px(4)
+                    button == play -> dimen(R.dimen.mini_player_play_padding)
+                    else -> dimen(R.dimen.mini_player_skip_padding)
+                }
+                button.setPadding(padding, padding, padding, padding)
+            }
+            applyAccent()
+            render(state)
+            sayWords()
+            requestLayout()
+        }
 
     /** Shows [state]. Another song's words and cover fade in when the bar is on screen and animations are on. */
     fun bind(state: MiniPlayerState) {
@@ -311,12 +373,14 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         contentDescription =
             if (state.idle) context.getString(R.string.mini_player_idle)
             else context.getString(R.string.mini_player_now_playing, state.title, state.artist)
-        progress.visibility = if (state.idle || state.durationMs <= 0) INVISIBLE else VISIBLE
+        wave.visibility = if (nowBar && !state.idle) VISIBLE else GONE
+        wave.running = state.playing && !state.buffering && !state.error && !lent
+        progress.visibility = if (nowBar || state.idle || state.durationMs <= 0) INVISIBLE else VISIBLE
         updateProgress()
         updateStatusLine()
     }
 
-    /** The two lines say what [state] is now. */
+    /** Keep long metadata in a single marquee in Now bar mode. */
     private fun sayWords() {
         wordsWaiting = false
         if (state.idle) {
@@ -324,10 +388,11 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
             subtitle.visibility = GONE
             status.visibility = GONE
         } else {
-            say(title, state.title)
-            say(subtitle, if (state.error) context.getString(R.string.mini_player_error) else state.artist)
-            subtitle.visibility = VISIBLE
-            status.visibility = VISIBLE
+            val second = if (state.error) context.getString(R.string.mini_player_error) else state.artist
+            say(title, if (nowBar && second.isNotBlank()) context.getString(R.string.mini_player_song_artist, state.title, second) else state.title)
+            say(subtitle, second)
+            subtitle.visibility = if (nowBar) GONE else VISIBLE
+            status.visibility = if (nowBar) GONE else VISIBLE
         }
         runWords()
     }
@@ -429,7 +494,7 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
      */
     private fun updateStatusLine() {
         timer.removeCallbacks(statusDue)
-        val line = if (state.idle || !state.playing || state.error) null else statusText.short(stream)
+        val line = if (nowBar || state.idle || !state.playing || state.error) null else statusText.short(stream)
         val now = SystemClock.uptimeMillis()
         val show = when {
             line == null -> {
@@ -537,7 +602,8 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
     }
 
     private fun applyAccent() {
-        val accent = palette?.accent ?: accent
+        wave.accent = palette?.accent
+        val accent = if (nowBar) palette?.icon ?: themeWords.defaultColor else palette?.accent ?: accent
         progress.setColors(
             played = accent,
             loaded = ColorUtils.setAlphaComponent(accent, LOADED_ALPHA),
@@ -665,6 +731,7 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         set(value) {
             if (field == value) return
             field = value
+            wave.running = state.playing && !state.buffering && !state.error && !value
             runWords()
             invalidate()
         }
@@ -686,8 +753,15 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-        val width = widthIn(MeasureSpec.getSize(widthMeasureSpec), resources)
-        giveWay(width)
+        val room = MeasureSpec.getSize(widthMeasureSpec)
+        val width = if (nowBar) {
+            minOf(room, resources.getDimensionPixelSize(R.dimen.now_bar_max_width))
+        } else widthIn(room, resources)
+        if (nowBar) {
+            previous.visibility = VISIBLE
+            next.visibility = VISIBLE
+            queue.visibility = GONE
+        } else giveWay(width)
         super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
     }
 

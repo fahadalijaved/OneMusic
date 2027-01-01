@@ -7,6 +7,7 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
+import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.util.AttributeSet
 import android.util.FloatProperty
@@ -85,7 +86,10 @@ class PlayerButton @JvmOverloads constructor(context: Context, attrs: AttributeS
 
         /** The pressed shade of a player's button on a [dark] or a light page. */
         fun shade(button: View, dark: Boolean) {
-            (button.background as? RippleDrawable)?.setColor(ColorStateList.valueOf(if (dark) ON_DARK else ON_LIGHT))
+            val ripple = button.background as? RippleDrawable ?: return
+            val shade = if (dark) ON_DARK else ON_LIGHT
+            ripple.setColor(ColorStateList.valueOf(shade))
+            (ripple.findDrawableByLayerId(R.id.player_transport_disc) as? GradientDrawable)?.setColor(shade)
         }
 
         /** 12 % of white or black. */

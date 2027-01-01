@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A mini player button pressed: a 42dp disc in the middle of a button as high as the bar. From Android 10 on it is the design
-     library's own (drawable-v29), which gives way with the button. -->
+<!-- Standard mini player: centre a 42dp disc in the tall button. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/mini_player_press_disc"
     android:insetTop="@dimen/mini_player_press_inset"
-    android:insetBottom="@dimen/mini_player_press_inset">
-    <ripple android:color="@color/mini_player_press">
-        <item android:id="@android:id/mask">
-            <shape android:shape="oval">
-                <solid android:color="@android:color/white" />
-            </shape>
-        </item>
-    </ripple>
-</inset>
+    android:insetBottom="@dimen/mini_player_press_inset" />

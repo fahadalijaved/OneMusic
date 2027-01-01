@@ -77,6 +77,34 @@ class SearchMotionTest {
     }
 
     @Test
+    @Config(qualifiers = "w475dp-h750dp-port-night-420dpi")
+    fun resultsStayAboveBothPillsWithTheKeyboardOnTheCoverScreen() = screen(atBottom = true) { a ->
+        val frame = a.findViewById<PageFrameLayout>(R.id.shell_frame)
+        val player = a.findViewById<View>(R.id.mini_player)
+        val dock = a.findViewById<View>(R.id.search_dock)
+        val density = a.resources.displayMetrics.density
+        fun View.at() = IntArray(2).also(::getLocationInWindow)
+        for (style in listOf(false, true)) {
+            a.graph.settings[Keys.MINI_NOW_BAR] = style
+            Screens.settle(400)
+            a.findViewById<View>(R.id.search_circle).performClick()
+            Screens.settle(800)
+            val results = a.findViewById<View>(R.id.search_host).findViewById<View>(R.id.library_list)
+            for (ime in listOf(0, 190, 365, 0)) {
+                val height = (ime * density).toInt()
+                keyboard(frame, height, (20 * density).toInt())
+                assertEquals(player.at()[0] + player.width / 2f, dock.at()[0] + dock.width / 2f, 1f)
+                assertEquals(if (style) a.resources.getDimensionPixelSize(R.dimen.now_bar_max_width) else dock.width, player.width)
+                assertTrue(results.height > 0 && results.at()[1] + results.height <= player.at()[1])
+                assertTrue(player.at()[1] + player.height < dock.at()[1])
+                assertTrue(dock.at()[1] + dock.height <= frame.rootView.height - height)
+            }
+            a.onBackPressedDispatcher.onBackPressed()
+            Screens.settle(800)
+        }
+    }
+
+    @Test
     fun theBarsStandOnTheKeyboardAtEveryMomentOfItsMovement() = screen { a ->
         a.startSearch()
         Screens.settle(800)

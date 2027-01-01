@@ -9,11 +9,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
+import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.Artwork
 import com.fahadali.onemusic.ui.common.SubPageActivity
@@ -43,10 +41,7 @@ class SongDetailsActivity : SubPageActivity() {
             isVisible = !text.isNullOrBlank()
         }
         fill(findViewById(R.id.details_rows), intent.getIntArrayExtra(EXTRA_LABELS) ?: IntArray(0), intent.getStringArrayExtra(EXTRA_VALUES).orEmpty())
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.details_scroll)) { v, insets ->
-            v.updatePadding(bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
-            insets
-        }
+        findViewById<View>(R.id.details_scroll).leaveBottomRoom()
         place()
     }
 

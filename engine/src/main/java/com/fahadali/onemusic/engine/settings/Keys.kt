@@ -44,6 +44,9 @@ object Keys {
     /** Seconds one song fades into the next; 0 is off (Settings > Crossfade between tracks). */
     val CROSSFADE_SECONDS = IntKey("crossfade_seconds", 0, 0..12)
 
+    /** Choose the overlap from the sound of each transition, leaving the manual setting intact. */
+    val AUTO_MIX = BooleanKey("auto_mix", false)
+
     /** Skip silent stretches between songs. */
     val SKIP_SILENCE = BooleanKey("skip_silence", false)
 
@@ -222,9 +225,30 @@ object Keys {
 
     /** The floating mini player takes the playing song's colour (Settings > Bottom bar matches the song); off, it is neutral glass. */
     val BAR_MATCHES_SONG = BooleanKey("bar_matches_song", true)
+    val MINI_NOW_BAR = BooleanKey("mini_now_bar", false)
 
     /** The cover's colours drift slowly behind Now Playing (Settings > Moving background); off, its frost holds still. */
     val MOVING_BACKGROUND = BooleanKey("moving_background", true)
+
+    val PLAYER_ROUNDED = BooleanKey("player_rounded", false)
+    val PLAYER_ORDER = StringListKey("player_order", emptyList())
+    val PLAYER_TITLE = BooleanKey("player_title", true)
+    val PLAYER_INFO = BooleanKey("player_info", true)
+    val PLAYER_SHORTCUTS = StringListKey("player_shortcuts", listOf("queue", "lyrics", "favourite", "output", "add"))
+    val PLAYER_MENU_HIDDEN = StringListKey("player_menu_hidden", listOf("related", "details", "settings"))
+    val PLAYER_ACTIONS = BooleanKey("player_actions", true)
+    val PLAYER_PROGRESS = BooleanKey("player_progress", true)
+    val PLAYER_PLAYBACK = BooleanKey("player_playback", true)
+    val PLAYER_VOLUME = BooleanKey("player_volume", true)
+    val PLAYER_FORMAT = BooleanKey("player_format", true)
+    val PLAYER_STREAM = BooleanKey("player_stream", true)
+    val PLAYER_FAVOURITE = BooleanKey("player_favourite", true)
+    val PLAYER_MODES = BooleanKey("player_modes", true)
+    val PLAYER_VIDEO = BooleanKey("player_video", true)
+    val PLAYER_GESTURES = BooleanKey("player_gestures", true)
+
+    val playerSwitches = listOf(PLAYER_FORMAT, PLAYER_STREAM, PLAYER_MODES, PLAYER_VIDEO, MOVING_BACKGROUND, PLAYER_GESTURES)
+    val playerOptions = listOf(PLAYER_ROUNDED, PLAYER_TITLE, PLAYER_INFO, PLAYER_FAVOURITE, PLAYER_ACTIONS, PLAYER_PROGRESS, PLAYER_PLAYBACK, PLAYER_VOLUME) + playerSwitches
 
     /** Search is a round button beside the mini player (on a narrow screen in place of its queue button), and not at the top. */
     val SEARCH_AT_BOTTOM = BooleanKey("search_at_bottom", false)
@@ -240,6 +264,8 @@ object Keys {
 
     /** The lyric lines around the one being sung are blurred, more the further they are (Settings > Lyrics; Android 12 and later). */
     val LYRICS_BLUR = BooleanKey("lyrics_blur", true)
+    val LYRICS_FLEX = BooleanKey("lyrics_flex", false)
+    val LYRICS_CURRENT_WORD_ONLY = BooleanKey("lyrics_current_word_only", false)
 
     /**
      * The words being sung show live outside the app, on the lock screen, in One UI's Now Bar and in the status bar: "controls", where the
@@ -305,7 +331,7 @@ object Keys {
     /** All keys, for checks over the whole set. */
     val all: List<Key<*>> = listOf(
         THEME_MODE, TAB_ORDER, HIDDEN_TABS,
-        PLAY_SPEED, CROSSFADE_SECONDS, SKIP_SILENCE, DIRECT_OUTPUT, DIRECT_CONVERT, DIRECT_FIXED_VOLUME, BLUETOOTH_STARTS_MUSIC, LOCK_SCREEN_CONTROLS, QUEUE_ON_TAP, NO_DUPLICATES_IN_QUEUE,
+        PLAY_SPEED, CROSSFADE_SECONDS, AUTO_MIX, SKIP_SILENCE, DIRECT_OUTPUT, DIRECT_CONVERT, DIRECT_FIXED_VOLUME, BLUETOOTH_STARTS_MUSIC, LOCK_SCREEN_CONTROLS, QUEUE_ON_TAP, NO_DUPLICATES_IN_QUEUE,
         SHUFFLE_ENABLED, REPEAT_MODE, SWIPE_TO_PLAY_NEXT, SHOW_QUEUE_HISTORY, SLEEP_TIMER_FADE_OUT, STOP_ON_TASK_REMOVED,
         FILTER_SHORT_AUDIO, HIDDEN_FOLDERS,
         TRACKS_SORT, TRACKS_DESCENDING, ALBUMS_SORT, ALBUMS_DESCENDING, ALBUMS_AS_GRID, ARTISTS_SORT, ARTISTS_DESCENDING,
@@ -316,8 +342,8 @@ object Keys {
         PREFER_AUDIO_VERSIONS, HOME_SHOW_VIDEOS, PINS, CHARTS_COUNTRY, SEARCH_FILTER,
         DOWNLOAD_QUALITY, DOWNLOAD_WIFI_ONLY, DOWNLOAD_LOCATION, DOWNLOADS_SORT,
         SMART_DOWNLOADS, SMART_DOWNLOADS_LIMIT, SMART_DOWNLOADS_SOURCES, RELEASE_ALERTS, DAILY_BRIEF, UPDATE_CHECK, UPDATE_ON_WIFI,
-        BAR_MATCHES_SONG, MOVING_BACKGROUND, SEARCH_AT_BOTTOM,
-        LYRICS_SOURCES, LYRICS_OFFSET_MS, LYRICS_BLUR, LYRICS_LIVE, LYRICS_IN_DOWNLOADS,
+        BAR_MATCHES_SONG, MINI_NOW_BAR, PLAYER_ORDER, PLAYER_SHORTCUTS, PLAYER_MENU_HIDDEN, *playerOptions.toTypedArray(), SEARCH_AT_BOTTOM,
+        LYRICS_SOURCES, LYRICS_OFFSET_MS, LYRICS_BLUR, LYRICS_FLEX, LYRICS_CURRENT_WORD_ONLY, LYRICS_LIVE, LYRICS_IN_DOWNLOADS,
         LYRICS_TRANSLATE, LYRICS_TRANSLATION_LANGUAGE, LYRICS_HINDI, LYRICS_ROMANIZE, LYRICS_CARD_STYLE, LYRICS_CARD_LOGO,
         SOUND_ON, SOUND_PRESET, SOUND_BANDS, SOUND_BASS, SOUND_TREBLE, SOUND_WIDTH, EVEN_VOLUME, PITCH, TIME_WHOLE_LENGTH, PAGE_SORTS,
         PARTY_NAME, PARTY_SERVER,

@@ -22,7 +22,6 @@
     <string name="ytm_empty_text">Play a few songs and this fills up.</string>
     <string name="ytm_not_available_offline">Not available offline</string>
     <string name="ytm_show_videos">Show music videos</string>
-    <string name="ytm_refresh">Refresh</string>
     <string name="ytm_loading">Loading</string>
     <string name="ytm_loading_more">Loading more</string>
     <string name="ytm_more_failed">Couldn\'t load more</string>

@@ -29,7 +29,7 @@ class WholeHeightLayout @JvmOverloads constructor(context: Context, attrs: Attri
 
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets {
         val all = WindowInsetsCompat.toWindowInsetsCompat(insets, this)
-        gestureBar = all.getInsets(Type.navigationBars()).bottom
+        gestureBar = all.pageBars.bottom
         val told = WindowInsetsCompat.Builder(all).apply {
             for (type in intArrayOf(Type.statusBars(), Type.navigationBars(), Type.captionBar(), Type.systemOverlays())) {
                 setInsets(type, all.getInsets(type).let { Insets.of(it.left, it.top, it.right, 0) })

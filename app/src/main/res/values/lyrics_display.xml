@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lyrics_flex_title">One UI Sans Flex</string>
+    <string name="lyrics_font">Lyrics font</string>
+    <string name="lyrics_font_system">System</string>
+    <string name="lyrics_word_title">Highlight only the current word</string>
+    <string name="lyrics_word_summary">Leave off to fill each line as it’s sung. For word timings, turn on lrc.red or NetEase Cloud Music in Sources.</string>
+    <string name="lyrics_source_netease">NetEase Cloud Music</string>
+    <string name="lyrics_source_netease_caption">Word by word where available, otherwise line by line</string>
+</resources>

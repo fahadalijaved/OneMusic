@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Its value: what is on. -->
+    <Preference
+        android:key="sound"
+        android:title="@string/sound_title" />
+    <SwitchPreferenceCompat
+        android:key="auto_mix"
+        android:disableDependentsState="true"
+        android:summary="@string/auto_mix_summary"
+        android:title="@string/auto_mix" />
+    <com.fahadali.onemusic.ui.settings.SliderRowPreference
+        android:key="crossfade"
+        android:dependency="auto_mix"
+        android:title="@string/settings_crossfade" />
+    <SwitchPreferenceCompat
+        android:key="skip_silence"
+        android:title="@string/settings_skip_silence" />
+    <com.fahadali.onemusic.ui.settings.HeadingCategory android:title="@string/settings_audio_quality">
+        <com.fahadali.onemusic.ui.settings.ChoicePreference
+            android:key="quality_wifi"
+            android:title="@string/audio_quality_wifi" />
+        <com.fahadali.onemusic.ui.settings.ChoicePreference
+            android:key="quality_mobile"
+            android:title="@string/audio_quality_mobile" />
+        <SwitchPreferenceCompat
+            android:key="prefetch_mobile"
+            android:summary="@string/audio_quality_prefetch_mobile_summary"
+            android:title="@string/audio_quality_prefetch_mobile" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+    <androidx.preference.SeslPreferenceCaption
+        android:key="premium_footer"
+        android:title="@string/audio_quality_footer" />
+</PreferenceScreen>

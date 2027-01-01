@@ -23,9 +23,22 @@ class StreamStatusText(private val context: Context) {
     private fun joined(): String = parts.joinToString(sep).also { parts.clear() }
 
     /** Now Playing's status line, or null when there is nothing worth saying. */
-    fun line(st: StreamStatus): String? = when (st.phase) {
+    fun line(st: StreamStatus, format: Boolean = true, streaming: Boolean = true): String? {
+        if (!streaming) {
+            when (st.phase) {
+                StreamPhase.WAITING_OFFLINE, StreamPhase.RETRYING, StreamPhase.FAILED -> Unit
+                StreamPhase.LOCAL -> return if (format) formatLine(st) else null
+                StreamPhase.STREAMING, StreamPhase.SAVED, StreamPhase.DOWNLOADED, StreamPhase.FROM_CACHE ->
+                    return if (format) codecAndRate(st) else null
+                else -> return null
+            }
+        }
+        return streamLine(st, format)
+    }
+
+    private fun streamLine(st: StreamStatus, format: Boolean): String? = when (st.phase) {
         StreamPhase.NONE -> null
-        StreamPhase.LOCAL -> formatLine(st)
+        StreamPhase.LOCAL -> if (format) formatLine(st) else null
         StreamPhase.FINDING -> finding(st)
         StreamPhase.CONNECTING -> s(R.string.stream_connecting)
         StreamPhase.BUFFERING -> {
@@ -46,7 +59,7 @@ class StreamStatusText(private val context: Context) {
         StreamPhase.STREAMING -> {
             parts += s(R.string.stream_streaming)
             picture(st)?.let { parts += it }
-            codecAndRate(st)?.let { parts += it }
+            if (format) codecAndRate(st)?.let { parts += it }
             if (st.transferring && st.throughputBps > 0 && !st.loadedToEnd) parts += speed(st.throughputBps)
             parts += if (st.loadedToEnd) s(R.string.stream_all_loaded) else s(R.string.stream_ahead, duration(st.aheadMs))
             joined()
@@ -60,13 +73,13 @@ class StreamStatusText(private val context: Context) {
         StreamPhase.SAVED -> {
             parts += s(R.string.stream_saved)
             picture(st)?.let { parts += it }
-            codecAndRate(st)?.let { parts += it }
+            if (format) codecAndRate(st)?.let { parts += it }
             joined()
         }
         StreamPhase.DOWNLOADED -> {
             parts += s(R.string.stream_downloaded)
             picture(st)?.let { parts += it }
-            codecAndRate(st)?.let { parts += it }
+            if (format) codecAndRate(st)?.let { parts += it }
             joined()
         }
         StreamPhase.WAITING_OFFLINE -> s(R.string.stream_waiting)

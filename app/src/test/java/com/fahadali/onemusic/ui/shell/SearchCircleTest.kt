@@ -41,6 +41,73 @@ class SearchCircleTest {
     private fun View.at(): IntArray = IntArray(2).also(::getLocationInWindow)
 
     @Test
+    @Config(qualifiers = "w475dp-h750dp-port-night-420dpi")
+    fun bottomSearchOnWideCover() = checkNowBarSearch()
+
+    @Test
+    @Config(qualifiers = Screens.UNFOLDED)
+    fun bottomSearchOnInnerScreen() = checkNowBarSearch()
+
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-port-xxhdpi")
+    fun bottomSearchOnNarrowPhone() = checkNowBarSearch()
+
+    @Test
+    fun bottomSearchOnPhone() = checkNowBarSearch()
+
+    private fun checkNowBarSearch() = onMain { a ->
+        settings[Keys.SEARCH_AT_BOTTOM] = true
+        val player = a.findViewById<View>(R.id.mini_player)
+        val dock = a.findViewById<View>(R.id.search_dock)
+        for (nowBar in listOf(true, false)) {
+            settings[Keys.MINI_NOW_BAR] = nowBar
+            Screens.settle(700)
+            val fab = a.findViewById<View>(R.id.search_circle)
+            val compactWidth = a.resources.getDimensionPixelSize(R.dimen.now_bar_max_width)
+            fun aligned() {
+                if (nowBar) {
+                    val floating = a.findViewById<View>(R.id.floating_bottom)
+                    val room = floating.width - floating.paddingLeft - floating.paddingRight
+                    assertEquals(minOf(room, compactWidth), player.width)
+                }
+                assertTrue(fab.isShown)
+                assertTrue(fab.at()[0] > player.at()[0] + player.width)
+                assertTrue(fab.at()[0] + fab.width <= a.window.decorView.width)
+                assertEquals(fab.height, player.height)
+                assertEquals(fab.at()[1], player.at()[1])
+            }
+            aligned()
+            if (nowBar && System.getProperty("screens.out") != null) Screens.shot(a, "now-bar-search-button")
+            fab.performClick()
+            Screens.settle(800)
+            assertTrue(a.searching && dock.isShown)
+            assertEquals(player.at()[0] + player.width / 2f, dock.at()[0] + dock.width / 2f, 1f)
+            assertEquals(if (nowBar) compactWidth else dock.width, player.width)
+            if (nowBar) assertTrue(dock.width > player.width)
+            assertTrue(player.at()[1] + player.height < dock.at()[1])
+            val results = a.findViewById<View>(R.id.search_host).findViewById<View>(R.id.library_list)
+            assertTrue(results.height > 0 && results.at()[1] + results.height <= player.at()[1])
+            if (nowBar && System.getProperty("screens.out") != null) Screens.shot(a, "now-bar-search-expanded")
+            a.onBackPressedDispatcher.onBackPressed()
+            Screens.settle(800)
+            aligned()
+        }
+        settings[Keys.MINI_NOW_BAR] = true
+        settings[Keys.SEARCH_AT_BOTTOM] = false
+        Screens.settle(700)
+        assertEquals(a.resources.getDimensionPixelSize(R.dimen.now_bar_max_width), player.width)
+        if (a.findViewById<View?>(R.id.side_menu) == null) {
+            a.startSearch()
+            Screens.settle(800)
+            assertEquals(a.resources.getDimensionPixelSize(R.dimen.now_bar_max_width), player.width)
+            assertEquals(player.at()[0] + player.width / 2f, dock.at()[0] + dock.width / 2f, 1f)
+            a.onBackPressedDispatcher.onBackPressed()
+            Screens.settle(800)
+            assertEquals(a.resources.getDimensionPixelSize(R.dimen.now_bar_max_width), player.width)
+        }
+    }
+
+    @Test
     fun `it takes the place of the header's and of the queue button, and gives it back`() = onMain { a ->
         val bar = a.findViewById<ViewGroup>(R.id.floating_bottom)
         val player = a.findViewById<View>(R.id.mini_player)

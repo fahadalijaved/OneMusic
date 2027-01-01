@@ -59,7 +59,7 @@
         android:id="@+id/search_dock"
         android:layout_width="match_parent"
         android:layout_height="@dimen/search_dock_height"
-        android:layout_gravity="bottom"
+        android:layout_gravity="bottom|center_horizontal"
         android:layout_marginHorizontal="@dimen/floating_side_padding"
         app:layout_location="root" />
 

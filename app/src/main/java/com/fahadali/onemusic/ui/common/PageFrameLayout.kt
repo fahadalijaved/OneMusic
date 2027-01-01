@@ -43,8 +43,7 @@ class PageFrameLayout @JvmOverloads constructor(context: Context, attrs: Attribu
 
     override fun applyWindowInsets(insets: WindowInsetsCompat) {
         if (inside) {
-            val top = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()).top
-            if (paddingTop != top) setPadding(0, top, 0, 0)
+            setPadding(0, insets.pageBars.top, 0, 0)
             return
         }
         super.applyWindowInsets(insets)

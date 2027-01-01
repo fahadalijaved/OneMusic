@@ -36,6 +36,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -172,6 +173,8 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private val tapSlop = ViewConfiguration.get(context).scaledTouchSlop * LyricsMotion.TAP_SLOP_FACTOR
     private var lifecycleOwner: LifecycleOwner? = null
     private var settingsJob: Job? = null
+    private var lighterLyrics = false
+    private var lyricsFace: android.graphics.Typeface? = null
 
     // The hand-over in flight: the rows' settle and the list's follow scroll, both read off one animator's time.
     /** When the running settle and scroll started (frame time, ms); [IDLE] when none, [NEXT_FRAME] until the next frame dates it. */
@@ -885,7 +888,7 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         val top = if (centred) h / 2 else dp(LyricsMotion.PHONE_TOP_DP).roundToInt()
         val bottom = (h * LyricsMotion.BOTTOM_SHARE).roundToInt()
         if (list.paddingTop != top || list.paddingBottom != bottom) list.setPadding(0, top, 0, bottom)
-        if (layouts.size > 0) layouts.request(w, LyricsStyle.of(resources, frame.synced, gutterPx))
+        if (layouts.size > 0) layouts.request(w, LyricsStyle.of(resources, frame.synced, gutterPx, lighterLyrics).copy(face = lyricsFace))
     }
 
     private fun onLayoutsReady() {
@@ -928,7 +931,31 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         }
         layouts.retry()
         settingsJob = scope.launch {
-            context.graph.settings.flow(Keys.LYRICS_BLUR).collect { on ->
+            val settings = context.graph.settings
+            launch {
+                settings.flow(Keys.PLAYER_ROUNDED).collect { lighter ->
+                    if (lighter != lighterLyrics) {
+                        lighterLyrics = lighter
+                        requestLayouts()
+                    }
+                }
+            }
+            launch {
+                settings.flow(Keys.LYRICS_FLEX).collectLatest { on ->
+                    val face = if (on) LyricsFont.load(context) else null
+                    if (face != lyricsFace) {
+                        lyricsFace = face
+                        requestLayouts()
+                    }
+                }
+            }
+            launch {
+                settings.flow(Keys.LYRICS_CURRENT_WORD_ONLY).collect { on ->
+                    frame.currentWordOnly = on
+                    for (i in 0 until list.childCount) list.getChildAt(i).invalidate()
+                }
+            }
+            settings.flow(Keys.LYRICS_BLUR).collect { on ->
                 frame.blurOn = on && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 retarget(animate = false)
             }

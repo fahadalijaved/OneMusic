@@ -7,7 +7,6 @@ import android.widget.FrameLayout
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -15,6 +14,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.fahadali.onemusic.ui.common.pageBars
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.common.FloatingGlass
@@ -76,7 +76,7 @@ class PlayerFoot(
         // As on the main screen: the gesture bar's room goes as the keyboard takes it, not all at once when it is up.
         (frame as? PageFrameLayout)?.onKeyboardRoom = { if ((gestureBar - frame.paddingBottom).coerceAtLeast(0) != navRoom) place() }
         ViewCompat.setOnApplyWindowInsetsListener(floating) { _, insets ->
-            gestureBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            gestureBar = insets.pageBars.bottom
             place()
             insets
         }

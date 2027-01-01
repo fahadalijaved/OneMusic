@@ -251,7 +251,7 @@ class NowPlayingQueue(
         val v = LayoutInflater.from(activity).inflate(R.layout.view_now_playing_queue, slot, false)
         val list = v.findViewById<RecyclerView>(R.id.np_queue_list)
         val rows = QueueList(activity, list, viewModel, topLine = false, divided = false)
-        rows.undoOver = root.findViewById(R.id.np_options)
+        rows.undoOver = root.findViewById(R.id.np_controls)
         endSoftly(list)
         GoToTop.on(list)
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {

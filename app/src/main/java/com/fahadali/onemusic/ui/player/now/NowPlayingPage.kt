@@ -133,8 +133,13 @@ class NowPlayingPage(
     private val volume: NowPlayingVolume? =
         if (resources.getBoolean(R.bool.now_playing_volume)) NowPlayingVolume(activity, volumeBar) else null
 
-    /** The time at the end of the bar is the song's whole length, not what is left. */
-    private var wholeLength = activity.graph.settings[Keys.TIME_WHOLE_LENGTH]
+    private val settings = activity.graph.settings
+    private var shown = false
+    private var showFormat = settings[Keys.PLAYER_FORMAT]
+    private var showStreaming = settings[Keys.PLAYER_STREAM]
+
+    /** Whether the end of the bar shows the whole length or the time left. */
+    private var wholeLength = settings[Keys.TIME_WHOLE_LENGTH]
 
     private val letGo = ViewTreeObserver.OnWindowFocusChangeListener { focused -> if (!focused) releasePresses() }
 
@@ -149,9 +154,10 @@ class NowPlayingPage(
     private val barButtons: List<ImageButton> = listOf(root.findViewById(R.id.np_close), partyButton, root.findViewById(R.id.np_sound), root.findViewById(R.id.np_more))
 
     /** All that are pressed the full player's way. */
+    private val shortcuts = PlayerAction.menuActions.map { root.findViewById<ImageButton>(it.id) }
     private val pageButtons: List<View> =
-        listOf(root.findViewById(R.id.np_queue), lyricsButton, heart, outputButton, add, shuffle, previous, play, next, repeat)
-    private val plainButtons: List<ImageButton> = barButtons + listOf(heart, lyricsButton, outputButton, add, root.findViewById(R.id.np_queue), shuffle, previous, next, repeat)
+        shortcuts + listOf(root.findViewById(R.id.np_queue), lyricsButton, heart, outputButton, add, shuffle, previous, play, next, repeat)
+    private val plainButtons: List<ImageButton> = barButtons + shortcuts + listOf(heart, lyricsButton, outputButton, add, root.findViewById(R.id.np_queue), shuffle, previous, next, repeat)
 
     private val artLoader: PlayerArtLoader
 
@@ -220,12 +226,17 @@ class NowPlayingPage(
     private fun placeWords() {
         val places = page.places ?: return
         val taken = covers.taken
-        info.translationY = (places.infoPaused.top - places.info.top) * pausing.value
+        // In the wide layout only the lyrics need space for artwork above the title.
+        val beside = places.headed == 0f && page.large && places.info.top < minOf(
+            places.options.top, places.transport.top, places.seek.top, places.status.top, places.volume?.top ?: Float.MAX_VALUE,
+        )
+        val lift = if (beside) (places.info.top - places.bar.bottom) * 0.5f * (1f - taken) else 0f
+        info.translationY = (places.infoPaused.top - places.info.top) * pausing.value - lift
         // Sideways they stand higher than over the seek bar, and make way for the lyrics as those come.
         val rest = (places.optionsPaused.top - places.options.top) * pausing.value
         options.translationY = rest + (places.optionsLow - places.options.top - rest) * taken * places.headed
         info.alpha = (1f - PlayerSheetPose.smoothstep(0f, INFO_GONE, taken) * places.headed) * (1f - titleTaken * places.headed) * pageOpen
-        info.visibility = if (info.alpha > 0f) View.VISIBLE else View.INVISIBLE
+        info.visibility = if (info.alpha > 0f && settings[Keys.PLAYER_TITLE]) View.VISIBLE else View.INVISIBLE
         head.alpha = PlayerSheetPose.smoothstep(HEAD_FROM, 1f, taken) * places.headed * pageOpen
         head.visibility = if (head.alpha > 0f) View.VISIBLE else View.INVISIBLE
         // A long name runs through once it is there.
@@ -382,10 +393,9 @@ class NowPlayingPage(
         }
         root.background = frost
         volumeBar.quietly = true
-        page.withVolume = volume != null
+        page.applyControls(settings)
         page.onPlaced = ::onPlaced
         applyInsets()
-        if (volume == null) volumeBar.visibility = View.GONE
         setupButtons()
         setupSeek()
         setupStatus()
@@ -399,7 +409,7 @@ class NowPlayingPage(
         CoverTaps(
             root.findViewById(R.id.np_art_slot), artBox,
             // Taken with no corner to go to, the cover is gone, and lies under what has its place.
-            enabled = { posedOpen && !videoShown && covers.hidden == 0f && (covers.taken == 0f || covers.hasCorner) },
+            enabled = { settings[Keys.PLAYER_GESTURES] && posedOpen && !videoShown && covers.hidden == 0f && (covers.taken == 0f || covers.hasCorner) },
             jumps = { !lyrics.on && state.durationMs > 0 },
             tap = { if (lyrics.on) showCover() else lyrics.toggle() },
         ) { by ->
@@ -423,7 +433,13 @@ class NowPlayingPage(
                     }
                 }
                 launch { viewModel.stream.collect(::renderStream) }
-                launch { activity.graph.party.state.map { if (it.inParty) it.members.size else 0 }.distinctUntilChanged().collect(::renderParty) }
+                launch { activity.graph.downloadsPort.snapshot.collect { menu.updateShortcuts(playing()) } }
+                launch {
+                    activity.graph.party.state.map { if (it.inParty) it.members.size else 0 }.distinctUntilChanged().collect {
+                        renderParty(it)
+                        menu.updateShortcuts(playing())
+                    }
+                }
                 launch {
                     combine(viewModel.sleepTimer.deadline, viewModel.sleepTimer.tracksLeft, viewModel.sleepTimer.afterQueue) { at, _, _ -> at }.collectLatest { at ->
                         renderStatus(animate())
@@ -435,14 +451,30 @@ class NowPlayingPage(
                     }
                 }
                 launch { activity.graph.playbackClient.snapshot.map { it.current }.distinctUntilChanged().collect(::renderLinks) }
-                launch { activity.graph.runtime.flow(SoundRuntime.OUTPUT).collect { showOutput() } }
+                // The Nearby devices prompt can return without an audio route change.
+                launch {
+                    activity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        activity.graph.runtime.flow(SoundRuntime.OUTPUT).collect { showOutput() }
+                    }
+                }
                 launch {
                     activity.graph.cast.state.collect {
+                        menu.updateShortcuts(playing())
                         showOutput()
                         renderStatus(animate())
                     }
                 }
-                launch { activity.graph.settings.flow(Keys.MOVING_BACKGROUND).collect { frost.livingEnabled = it } }
+                launch {
+                    combine(Keys.playerOptions.map { settings.flow(it) } + settings.flow(Keys.PLAYER_ORDER) + settings.flow(Keys.PLAYER_SHORTCUTS)) { Unit }.collect {
+                        page.applyControls(settings, colors.dark)
+                        menu.updateShortcuts(playing())
+                        if (shown && page.withVolume) volume?.start() else volume?.stop()
+                        frost.livingEnabled = settings[Keys.MOVING_BACKGROUND]
+                        showFormat = settings[Keys.PLAYER_INFO] && settings[Keys.PLAYER_FORMAT]
+                        showStreaming = settings[Keys.PLAYER_INFO] && settings[Keys.PLAYER_STREAM]
+                        renderStatus(animate = false)
+                    }
+                }
                 launch {
                     val graph = activity.graph
                     graph.userLists.load()
@@ -466,6 +498,7 @@ class NowPlayingPage(
         root.findViewById<View>(R.id.np_sound).setOnClickListener { SettingsActivity.open(activity, SettingsActivity.Page.SOUND, SubPages.Place.END) }
         root.findViewById<View>(R.id.np_more).setOnClickListener(::openMenu)
         partyButton.setOnClickListener { SettingsActivity.open(activity, SettingsActivity.Page.LISTEN_TOGETHER, SubPages.Place.MIDDLE) }
+        for (button in shortcuts) button.setOnClickListener { menu.pickShortcut(button.id, playing()) }
         outputButton.setOnClickListener { OutputSheet.show(activity) }
         heart.setOnClickListener { toggleFavourite() }
         add.setOnClickListener { playing()?.let { AddToPlaylistActivity.open(activity, listOf(it)) } }
@@ -504,10 +537,7 @@ class NowPlayingPage(
 
     /** The output button wears what the music plays on: the phone, earbuds, a speaker, a TV. */
     private fun showOutput() {
-        val away = (activity.graph.cast.state.value as? CastState.There)?.device
-        val now = if (away == null) outputs.current() ?: return else null
-        outputButton.setImageResource((away?.kind ?: now!!.kind).icon)
-        outputButton.contentDescription = activity.getString(R.string.output_button, away?.name ?: now!!.name)
+        outputs.indicator(activity.graph.cast.state.value).show(outputButton)
     }
 
     /** Animations run: the page is on screen and the phone's animations are on. */
@@ -521,7 +551,8 @@ class NowPlayingPage(
 
     /** The page came on screen (the panel started to open): the seek bar catches up with the playhead. */
     fun onShown() {
-        volume?.start()
+        shown = true
+        if (page.withVolume) volume?.start()
         outputs.watch(::showOutput)
         queue.onShown()
         lastShownSecond = -1
@@ -565,7 +596,7 @@ class NowPlayingPage(
         remaining.background = ThemeColors.roundedRipple(activity, LINK_RADIUS_DP)
         remaining.setOnClickListener {
             wholeLength = !wholeLength
-            activity.graph.settings[Keys.TIME_WHOLE_LENGTH] = wholeLength
+            settings[Keys.TIME_WHOLE_LENGTH] = wholeLength
             lastShownSecond = -1
             updateSeek()
         }
@@ -666,6 +697,7 @@ class NowPlayingPage(
     }
 
     fun stop() {
+        shown = false
         frost.setLiving(false)
         seek.running = false
         held.up()
@@ -685,6 +717,7 @@ class NowPlayingPage(
     /** Whether a sideways drag that began at ([x], [y]) in the page is the cover's: level with it, in its own column. */
     fun canSwipe(x: Float, y: Float): Boolean {
         // Nor while the lyrics or the queue have its place, or it is still on its way to another song.
+        if (!settings[Keys.PLAYER_GESTURES]) return false
         if (covers.taken > 0f || covers.hidden > 0f || covers.landing || leftByKey != null) return false
         val places = page.places ?: return false
         val cover = if (pausing.value >= 0.5f) places.coverPaused else places.cover
@@ -892,7 +925,7 @@ class NowPlayingPage(
         status.removeCallbacks(speedOver)
         // Only once a rest has begun: while a part comes, its end is told.
         if (!stream.transferring) steadySpeed.leftMs(now).let { if (it > 0) status.postDelayed(speedOver, it) }
-        val told = streamText.line(st)
+        val told = streamText.line(st, showFormat, showStreaming)
         val failed = st.phase == StreamPhase.FAILED || state.error
         val place = placeNote()
         val waits = tellsVideo()
@@ -900,13 +933,15 @@ class NowPlayingPage(
             failed -> activity.getString(R.string.now_playing_failed, told ?: activity.getString(R.string.now_playing_error))
             place != null -> listOfNotNull(place, sleepNote()).joinToString(activity.getString(R.string.stream_separator))
             waits -> activity.getString(R.string.now_playing_video_loading)
-            st.phase.loading -> told
+            st.phase.loading && told != null -> told
             else -> listOfNotNull(speedNote(), sleepNote(), told).joinToString(activity.getString(R.string.stream_separator)).ifEmpty { null }
         }
+        // Keep the default layout steady during transitions. Reclaim the row when its details are switched off.
+        page.showStatus(failed || (settings[Keys.PLAYER_INFO] && line != null) || (showFormat && showStreaming && settings[Keys.PLAYER_PROGRESS]))
         status.setText(line, if (failed) FAILED_KEY else if (place != null) PLACE_KEY else if (waits) VIDEO_KEY else StreamStatusText.keyOf(st), animate)
         status.contentDescription = if (waits || place != null && !failed) line else spokenPhase
         sayTap(if (failed) R.string.ytm_try_again else if (place != null) R.string.output_choose else R.string.stream_a11y_open_details)
-        val known = st.phase != StreamPhase.NONE || failed || place != null
+        val known = line != null && (st.phase != StreamPhase.NONE || failed || place != null)
         status.isClickable = known
         status.isFocusable = known
         status.importantForAccessibility = if (known || waits) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -973,11 +1008,14 @@ class NowPlayingPage(
         val moves = heartTapped && on != favourite && animate()
         heartTapped = false
         favourite = on
-        heart.setImageResource(if (on) dev.oneuiproject.oneui.R.drawable.ic_oui_heart else dev.oneuiproject.oneui.R.drawable.ic_oui_heart_outline)
+        heart.setImageResource(if (on) dev.oneuiproject.oneui.R.drawable.ic_oui_heart else PlayerAction.FAVOURITE.icon)
         heart.contentDescription = activity.getString(if (on) R.string.now_playing_unfavourite else R.string.now_playing_favourite)
         if (!moves) return
         heart.dip(fades = on)
-        if (on) hearts.rise()
+        if (on && heart.isShown) {
+            hearts.translationX = heart.x + heart.width / 2f - hearts.width / 2f
+            hearts.rise()
+        }
     }
 
     private fun playing(): Song? = activity.graph.playbackClient.snapshot.value.current
@@ -999,6 +1037,7 @@ class NowPlayingPage(
 
     /** The title leads to the album and the artist's name to the artist, where the song has them; and what can go into a playlist. */
     private fun renderLinks(song: Song?) {
+        menu.updateShortcuts(song)
         val pages = song?.let(::SongPages)
         info.setLinks(
             title = if (pages?.hasAlbum == true) View.OnClickListener { openPage { album(activity) } } else null,

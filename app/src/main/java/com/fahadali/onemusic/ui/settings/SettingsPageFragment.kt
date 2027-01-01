@@ -13,7 +13,6 @@ import android.widget.TextView
 import androidx.appcompat.util.SeslRoundedCorner
 import androidx.appcompat.widget.SeslSwitchBar
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePaddingRelative
 import androidx.core.widget.doAfterTextChanged
 import androidx.preference.Preference
@@ -27,6 +26,7 @@ import androidx.preference.PreferenceViewHolder
 import androidx.preference.SeslPreferenceCaption
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.ui.common.dissolveAtEnds
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.ThemeColors
@@ -131,15 +131,9 @@ abstract class SettingsPageFragment : PreferenceFragmentCompat() {
         })
         // Edge to edge: the list reaches the bottom of the screen; its end stays clear of the gesture bar.
         list.clipToPadding = false
-        val basePadding = list.paddingBottom
-        ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
-            val nav = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, basePadding + (nav - ime).coerceAtLeast(0))
-            insets
-        }
-        ViewCompat.requestApplyInsets(view)
+        // The widget editor has its own AnswerPill, which manages the list's bottom padding.
         activity?.findViewById<ToolbarLayout>(R.id.settings_frame)?.let { frame ->
+            list.leaveBottomRoom(host = view)
             FloatingPageBar(frame, list, pageColor = page, setTopRoom = list::leaveTopRoom)
         }
         activity?.findViewById<ToolbarLayout>(R.id.settings_frame)?.opensClosed(list)

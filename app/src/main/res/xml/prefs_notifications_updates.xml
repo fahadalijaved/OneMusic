@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+    <SwitchPreferenceCompat
+        android:key="release_alerts"
+        android:summary="@string/releases_summary"
+        android:title="@string/releases_title" />
+    <SwitchPreferenceCompat
+        android:key="daily_brief"
+        android:summary="@string/brief_summary"
+        android:title="@string/brief_title" />
+    <!-- Its value: the version, or that there is a newer one. -->
+    <Preference
+        android:key="app_update"
+        android:title="@string/update_title" />
+    <com.fahadali.onemusic.ui.settings.HeadingCategory android:title="@string/update_auto">
+        <SwitchPreferenceCompat
+            android:key="update_wifi"
+            android:summary="@string/update_wifi_summary"
+            android:title="@string/update_wifi" />
+        <SwitchPreferenceCompat
+            android:key="update_daily"
+            android:summary="@string/update_daily_summary"
+            android:title="@string/update_daily" />
+    </com.fahadali.onemusic.ui.settings.HeadingCategory>
+</PreferenceScreen>

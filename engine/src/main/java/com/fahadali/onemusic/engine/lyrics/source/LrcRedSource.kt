@@ -14,8 +14,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * lrc.red: word-timed TTML, syllable by syllable, filed by ISRC. The only word-synced source OneMusic asks; off until the listener
- * turns it on.
+ * lrc.red: word-timed TTML, syllable by syllable, filed by ISRC. Off until the listener turns it on.
  *
  * Every document lives at `https://lrc.red/s/{ISRC}.ttml`, so a song whose recording is known (a file's own ISRC tag) costs one
  * request and cannot come back as the wrong edit. Without one, lrc.red's own search (`/search.json?q=`) is asked with the title and

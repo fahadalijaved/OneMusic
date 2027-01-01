@@ -24,6 +24,20 @@ class StreamStatusTextTest {
     private val text = StreamStatusText(ApplicationProvider.getApplicationContext())
 
     @Test
+    fun formatAndStreamingAreIndependentAndProblemsAlwaysShow() {
+        val sample = StreamStatus(phase = StreamPhase.STREAMING, codecMime = "audio/opus", kbps = 160, aheadMs = 24000)
+        assertEquals("Opus 160 kbps", text.line(sample, streaming = false))
+        assertFalse(text.line(sample, format = false)!!.contains("Opus"))
+        assertNull(text.line(sample, format = false, streaming = false))
+        assertNull(text.line(sample.copy(phase = StreamPhase.LOCAL), format = false))
+        assertNull(text.line(sample.copy(phase = StreamPhase.BUFFERING), streaming = false))
+        for (phase in listOf(StreamPhase.WAITING_OFFLINE, StreamPhase.RETRYING, StreamPhase.FAILED)) {
+            val problem = sample.copy(phase = phase, problem = StreamProblem.OFFLINE)
+            assertEquals(text.line(problem), text.line(problem, format = false, streaming = false))
+        }
+    }
+
+    @Test
     fun speedsAndSizesReadAsPeopleSayThem() {
         assertEquals("640 B/s", text.speed(640))
         assertEquals("840 KB/s", text.speed(840_000))

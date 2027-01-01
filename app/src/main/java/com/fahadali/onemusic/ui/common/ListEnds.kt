@@ -3,7 +3,6 @@ package com.fahadali.onemusic.ui.common
 import android.annotation.SuppressLint
 import android.view.View
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.onemusic.R
@@ -34,7 +33,7 @@ fun RecyclerView.dissolveUnder(bar: Boolean) {
 
 /** Whether what covers the list's foot, [px] high, is a floating bar and not the phone's gesture bar alone. */
 fun RecyclerView.barFloats(px: Int): Boolean {
-    val gestures = ViewCompat.getRootWindowInsets(this)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+    val gestures = ViewCompat.getRootWindowInsets(this)?.pageBars?.bottom ?: 0
     return px - gestures > ThemeColors.dp(context, LOWEST_BAR_DP)
 }
 

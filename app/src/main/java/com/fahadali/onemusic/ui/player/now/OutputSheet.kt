@@ -75,6 +75,7 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
         val line: String?,
         val playing: Boolean,
         val busy: Boolean = false,
+        val icon: Int = kind.icon,
         val tap: (View) -> Unit,
     )
 
@@ -173,19 +174,22 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
         return all.map { output ->
             val playing = output == now
             // The way it plays can be asked for with a tap, but not while a TV is about to take over: the tap keeps the music here then.
-            val asks = playing && output.device?.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP && away == CastState.Phone
+            val here = playing && away == CastState.Phone
+            val asks = here && output.bluetooth && !codecs.allowed && answered == null
+            val classic = output.device?.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
             val line = when {
-                asks -> codecs.codec.value?.let(::line) ?: getString(answered ?: if (codecs.allowed) R.string.output_playing_here else R.string.output_show_codec)
+                asks -> getString(if (classic) R.string.output_show_codec else R.string.output_identify_device)
+                here && classic -> codecs.codec.value?.let(::line) ?: getString(answered ?: R.string.output_playing_here)
                 playing -> getString(R.string.output_playing_here)
                 output.bluetooth && tvs.any { it.name.equals(output.name, ignoreCase = true) } -> getString(R.string.output_over_bluetooth)
                 else -> null
             }
-            Place("here-${output.id}-${output.name}", output.kind, output.name, line, playing) {
+            Place("here-${output.id}-${output.name}", output.kind, output.name, line, playing, icon = output.icon) {
                 val home = cast.state.value == CastState.Phone
                 cast.playHere()
                 if (home && output.id == devices.current()?.id) {
                     // The one playing: a tap asks to see how it plays.
-                    if (asks && !codecs.allowed && answered == null) BluetoothCodecs.PERMISSION?.let(askNearby::launch)
+                    if (asks) BluetoothCodecs.PERMISSION?.let(askNearby::launch)
                 } else {
                     Haptics.tick(it)
                     devices.choose(output)
@@ -225,7 +229,7 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
     }
 
     private fun bind(row: View, place: Place) {
-        row.findViewById<ImageView>(R.id.output_icon).setImageResource(place.kind.icon)
+        row.findViewById<ImageView>(R.id.output_icon).setImageResource(place.icon)
         row.findViewById<TextView>(R.id.output_name).apply {
             text = place.name
             contentDescription = spoken(place)

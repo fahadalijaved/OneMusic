@@ -6,10 +6,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Space
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.children
 import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.RecyclerView
+import com.fahadali.onemusic.ui.common.pageBottom
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.EmptyStateView
 import com.fahadali.onemusic.ui.common.standBetween
@@ -156,7 +156,7 @@ class PageChrome(private val frame: ToolbarLayout, private val floor: View) {
      * the gesture bar, and the floating bar begins where its column ends.
      */
     fun setBottomRoom() {
-        val gestures = ViewCompat.getRootWindowInsets(frame)?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+        val gestures = ViewCompat.getRootWindowInsets(frame)?.pageBottom ?: 0
         frame.findViewById<View>(R.id.detail_pane)?.updatePadding(bottom = gestures)
     }
 

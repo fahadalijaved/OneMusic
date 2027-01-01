@@ -29,6 +29,10 @@
     <com.fahadali.onemusic.ui.settings.HeadingCategory
         android:key="group_playlists"
         android:title="@string/queue_settings_group_playlists">
+        <Preference
+            android:key="manage_playlists"
+            android:summary="@string/settings_manage_playlists_summary"
+            android:title="@string/settings_manage_playlists" />
         <SwitchPreferenceCompat
             android:key="playlist_duplicates"
             android:title="@string/queue_settings_playlist_duplicates" />

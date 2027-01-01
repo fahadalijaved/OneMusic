@@ -90,6 +90,7 @@ class LyricsSourceSheet : OneSheet(R.layout.sheet_lyrics_source) {
             LyricsSource.LRCLIB -> R.string.lyrics_source_lrclib
             LyricsSource.LRC_RED -> R.string.lyrics_source_lrc_red
             LyricsSource.KUGOU -> R.string.lyrics_source_kugou
+            LyricsSource.NETEASE -> R.string.lyrics_source_netease
         }
 
         /** How [source] fared for the song: the timing of the lyrics shown when they are its, else whether it has any. */

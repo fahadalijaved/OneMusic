@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.fahadali.onemusic.engine.playback.queue.isAtQueueEnd
 import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
+import com.fahadali.onemusic.engine.sound.DeckSound
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -46,6 +47,7 @@ class Crossfade(
     /** Moves the session, its listeners and audio focus from the first player to the second. */
     private val handOver: (outgoing: ExoPlayer, incoming: ExoPlayer) -> Unit,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
+    private val sound: DeckSound? = null,
 ) : TransitionState {
 
     private var spare: ExoPlayer? = null
@@ -73,11 +75,17 @@ class Crossfade(
     override fun cancelVisual() = Unit
 
     fun start() {
-        scope.launch { settings.flow(Keys.CROSSFADE_SECONDS).collect { look() } }
+        scope.launch {
+            combine(settings.flow(Keys.CROSSFADE_SECONDS), settings.flow(Keys.AUTO_MIX)) { _, auto -> auto }.collect { auto ->
+                if (armed != null) sound?.measureMix(auto)
+                look()
+            }
+        }
         sleepTimer?.let { timer -> scope.launch { combine(timer.deadline, timer.afterTrack, timer.afterQueue) { _, _, _ -> }.collect { look() } } }
     }
 
     fun release() {
+        sound?.measureMix(false)
         watch?.cancel()
         blend?.cancel()
         tail?.release()
@@ -112,19 +120,23 @@ class Crossfade(
     private suspend fun follow() {
         while (true) {
             val player = deck() ?: return
-            val next = nextOf(player)
+            val auto = settings[Keys.AUTO_MIX]
+            val next = nextOf(player, auto)
             val duration = player.duration.takeIf { it != C.TIME_UNSET } ?: 0L
-            val nextMs = spare?.takeIf { armed != null }?.duration?.takeIf { it != C.TIME_UNSET && it > 0 }
-            val fade = CrossfadePlan.fadeMs(settings[Keys.CROSSFADE_SECONDS], duration, nextMs)
-            if (next == null || fade == 0L || !roomBeforeSleep(fade)) {
+            val nextMs = spare?.takeIf { next != null && same(armed, next) }?.duration?.takeIf { it > 0 }
+            val speed = player.playbackParameters.speed
+            // Use a stable window for loading. Recalculating the lead from a changing level would unload the spare again.
+            val window = if (auto) AutoMix.windowMs(CrossfadePlan.leftMs(duration, 0, speed))
+            else CrossfadePlan.fadeMs(settings[Keys.CROSSFADE_SECONDS], duration, nextMs)
+            if (next == null || window == 0L || !roomBeforeSleep(window)) {
                 disarm()
                 return
             }
             if (!same(refused, next)) refused = null
             // Paused or loading: whatever ends that comes back here.
             if (!player.isPlaying) return
-            val left = CrossfadePlan.leftMs(duration, player.currentPosition, player.playbackParameters.speed)
-            val lead = left - fade - CrossfadePlan.ARM_LEAD_MS
+            val left = CrossfadePlan.leftMs(duration, player.currentPosition, speed)
+            val lead = left - window - CrossfadePlan.ARM_LEAD_MS
             if (lead > 0) {
                 disarm()
                 delay(lead)
@@ -140,18 +152,29 @@ class Crossfade(
                 continue
             }
             if (!same(armed, next)) {
-                arm(player, next)
+                arm(player, next, auto)
                 continue
             }
             val into = spare ?: return
+            val endingDb = if (auto) sound?.mixDb(player) else null
+            val overlap = if (auto) {
+                val limit = AutoMix.windowMs(CrossfadePlan.leftMs(duration, 0, speed), nextMs?.let { CrossfadePlan.leftMs(it, 0, speed) })
+                AutoMix.overlapMs(limit, endingDb, sound?.mixDb(into))
+            } else window
             when {
                 into.playerError != null -> {
                     refused = next
                     disarm()
                     return
                 }
-                left > fade -> delay((left - fade).coerceAtMost(CHECK_MS))
+                overlap == 0L -> {
+                    disarm()
+                    return
+                }
+                left > window -> delay((left - window).coerceAtMost(CHECK_MS))
+                left > overlap -> delay((left - overlap).coerceAtMost(WAIT_MS))
                 into.playbackState == Player.STATE_READY -> {
+                    val fade = if (auto) AutoMix.fadeMs(overlap, endingDb) else overlap
                     begin(player, into, minOf(fade, left))
                     return
                 }
@@ -161,14 +184,15 @@ class Crossfade(
     }
 
     /** The song that follows by itself, if the two may be blended. */
-    private fun nextOf(player: ExoPlayer): MediaItem? {
-        if (settings[Keys.CROSSFADE_SECONDS] <= 0) return null
+    private fun nextOf(player: ExoPlayer, auto: Boolean): MediaItem? {
+        if (!auto && settings[Keys.CROSSFADE_SECONDS] <= 0) return null
         if (player.repeatMode == Player.REPEAT_MODE_ONE || sleepTimer?.afterTrack?.value == true) return null
         if (sleepTimer?.afterQueue?.value == true && player.isAtQueueEnd()) return null
         val index = player.nextMediaItemIndex
         if (index == C.INDEX_UNSET || index == player.currentMediaItemIndex || index !in 0 until player.mediaItemCount) return null
         val current = player.currentMediaItem ?: return null
         val next = player.getMediaItemAt(index)
+        if (auto && (current.mediaId == next.mediaId || current.isVideoOrigin || next.isVideoOrigin || current.sharesAlbumWith(next))) return null
         return next.takeIf { blends(current) && blends(next) }
     }
 
@@ -183,8 +207,9 @@ class Crossfade(
 
     // ---- The second player ----
 
-    private fun arm(player: ExoPlayer, next: MediaItem) {
+    private fun arm(player: ExoPlayer, next: MediaItem, auto: Boolean) {
         val into = spare ?: buildSpare().also { spare = it }
+        sound?.measureMix(auto)
         // One audio session for both, so the phone's sound effects hold through the change.
         if (into.audioSessionId != player.audioSessionId) into.audioSessionId = player.audioSessionId
         takeSettings(player, into)
@@ -204,6 +229,7 @@ class Crossfade(
 
     private fun disarm() {
         if (armed == null) return
+        sound?.measureMix(false)
         armed = null
         spare?.let(::empty)
     }
@@ -218,6 +244,7 @@ class Crossfade(
     // ---- The fade ----
 
     private fun begin(out: ExoPlayer, into: ExoPlayer, fadeMs: Long) {
+        sound?.measureMix(false)
         val at = out.nextMediaItemIndex
         takeSettings(out, into)
         into.play()

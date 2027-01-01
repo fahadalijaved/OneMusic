@@ -20,6 +20,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import com.fahadali.onemusic.ui.common.pageBars
 import com.fahadali.onemusic.open.FileDrop
 import com.fahadali.onemusic.ui.common.MenuValue
 import com.fahadali.onemusic.ui.common.PageFrameLayout
@@ -686,7 +687,7 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
         }
         ViewCompat.setOnApplyWindowInsetsListener(floating) { v, insets ->
             // Beside the side menu the frame is not told of the bar (WholeHeightLayout).
-            gestureBar = whole?.gestureBar ?: insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            gestureBar = whole?.gestureBar ?: insets.pageBars.bottom
             room(gestureBar)
             placePages()
             insets
@@ -778,11 +779,6 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
     /** What a toolbar item, or the same item of the header's More options, does. */
     private fun onMenu(id: Int): Boolean {
         when (id) {
-            R.id.action_show_videos -> {
-                graph.settings[Keys.HOME_SHOW_VIDEOS] = !graph.settings[Keys.HOME_SHOW_VIDEOS]
-                updateTabMenu()
-            }
-            R.id.action_refresh -> graph.onlineHome.refresh()
             R.id.action_search -> startSearch()
             R.id.action_new_playlist ->
                 (supportFragmentManager.findFragmentByTag(TabPagerAdapter.fragmentTag(MainTab.PLAYLISTS)) as? LibraryPageFragment)?.onNewPlaylist()
@@ -792,10 +788,8 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
             }
             R.id.action_account -> SettingsActivity.open(this, SettingsActivity.Page.YOUTUBE_ACCOUNT, SubPages.Place.END)
             R.id.action_downloads -> openDownloads()
-            R.id.action_listening -> ListeningFragment.open(this)
             R.id.action_listen_together -> SettingsActivity.open(this, SettingsActivity.Page.LISTEN_TOGETHER, SubPages.Place.END)
             R.id.action_offline_mode -> graph.device[DeviceKeys.OFFLINE_MODE] = !graph.device[DeviceKeys.OFFLINE_MODE]
-            R.id.action_manage_tabs -> openManageTabs()
             R.id.action_settings -> openSettings()
             else -> return false
         }
@@ -1011,11 +1005,6 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
         menu.findItem(R.id.action_offline_mode)?.isChecked = graph.device[DeviceKeys.OFFLINE_MODE]
         if (hasSideMenu) menu.findItem(R.id.action_search)?.isVisible = !searchAtBottom
         val youtube = currentTab == MainTab.YOUTUBE_MUSIC
-        menu.findItem(R.id.action_show_videos)?.apply {
-            isVisible = youtube
-            isChecked = graph.settings[Keys.HOME_SHOW_VIDEOS]
-        }
-        menu.findItem(R.id.action_refresh)?.isVisible = youtube
         menu.findItem(R.id.action_account)?.isVisible = youtube && graph.accounts.state.value is AccountState.SignedIn
     }
 

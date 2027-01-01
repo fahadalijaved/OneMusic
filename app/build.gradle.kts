@@ -149,7 +149,7 @@ kotlin {
 
 // oneui-design brings Google's ML Kit barcode scanner (closed source, with Play services and Firebase parts) for its QR
 // scanner screen, which OneMusic never opens (it has its own, ScanInviteActivity). Left out, so no closed-source library code goes into the APK (Settings > About >
-// Open-source licences lists what is in it). Libraries can also bring files with licences of their own: two fonts that may not be
+// Third-party licences lists what is in it). Libraries can also bring files with licences of their own: two fonts that may not be
 // redistributed are replaced by open ones of the same name in the app (NOTICE, tools/fonts/build_fonts.py), and CI checks every
 // font in the APK (tools/font-licence-check.py).
 configurations.configureEach {
@@ -198,7 +198,7 @@ dependencies {
 }
 
 // The third-party modules the debug APK is built from ("group:name", one per line), for OpenSourceLibrariesTest: Settings > About >
-// Open-source licences must cover every one of them, and nothing else.
+// Third-party licences must cover every one of them, and nothing else.
 abstract class RuntimeModulesTask : DefaultTask() {
     @get:Input
     abstract val root: Property<ResolvedComponentResult>

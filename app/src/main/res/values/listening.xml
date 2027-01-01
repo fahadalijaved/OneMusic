@@ -42,7 +42,7 @@
     <string name="listening_show_all">Show all</string>
     <string name="listening_show_less">Show less</string>
     <string name="listening_nothing_yet">No music in this time yet.</string>
-    <string name="listening_note">Counted on this phone and kept on it. You can pause or clear it in Settings, Storage and data.</string>
+    <string name="listening_note">Counted on this phone and kept on it. You can pause or clear it in Settings > Storage and data.</string>
     <string name="listening_empty_title">Nothing to show yet</string>
     <string name="listening_empty_text">Play some music to see what you listen to most.</string>
     <string name="listening_empty_short">Play some music to get started.</string>

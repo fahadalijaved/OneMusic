@@ -21,13 +21,14 @@ enum class LyricsSource(
     LRCLIB("lrclib", wordSynced = false),
     LRC_RED("lrc_red", wordSynced = true),
     KUGOU("kugou", wordSynced = false),
+    NETEASE("netease", wordSynced = true),
     ;
 
     companion object {
         /** The network sources a listener can turn on and order, in the order a fresh install lists them. */
-        val offered: List<LyricsSource> = listOf(YOUTUBE_MUSIC, LRCLIB, LRC_RED, KUGOU)
+        val offered: List<LyricsSource> = listOf(YOUTUBE_MUSIC, LRCLIB, LRC_RED, KUGOU, NETEASE)
 
-        /** What a fresh install asks: YouTube Music, then LRCLIB. lrc.red and KuGou are third-party sites the listener opts into. */
+        /** What a fresh install asks: YouTube Music, then LRCLIB. Other sources are opt-in. */
         val DEFAULT_WORDS: List<String> = listOf(YOUTUBE_MUSIC.word, LRCLIB.word)
 
         /** The source named [word]; null for a word this version does not know. */

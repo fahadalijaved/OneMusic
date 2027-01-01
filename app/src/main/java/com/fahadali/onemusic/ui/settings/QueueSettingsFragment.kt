@@ -14,6 +14,9 @@ import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.QueueOnTap
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.ui.shell.MainActivity
+import com.fahadali.onemusic.ui.shell.MainTab
+import com.fahadali.onemusic.ui.shell.TabSettings
 import kotlinx.coroutines.launch
 
 /**
@@ -36,6 +39,10 @@ class QueueSettingsFragment : SettingsPageFragment() {
         bind("show_history", Keys.SHOW_QUEUE_HISTORY)
         bind("no_duplicates", Keys.NO_DUPLICATES_IN_QUEUE)
         bind("playlist_duplicates", Keys.NO_DUPLICATES_IN_PLAYLIST)
+        requireNotNull(findPreference<androidx.preference.Preference>("manage_playlists")).setOnPreferenceClickListener {
+            startActivity(MainActivity.managePlaylists(requireContext()))
+            true
+        }
         preferenceScreen.addBottomInset()
     }
 
@@ -43,6 +50,10 @@ class QueueSettingsFragment : SettingsPageFragment() {
         super.onViewCreated(view, savedInstanceState)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    val manage = requireNotNull(findPreference<androidx.preference.Preference>("manage_playlists"))
+                    TabSettings(settings).flow.collect { manage.isVisible = MainTab.PLAYLISTS in it.visible }
+                }
                 launch { settings.flow(Keys.QUEUE_ON_TAP).collect(onTap::mark) }
                 for ((row, key) in switches) launch { settings.flow(key).collect { row.isChecked = it } }
             }

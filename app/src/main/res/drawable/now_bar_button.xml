@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep the feedback circular without shrinking the button's touch area to the disc. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="28dp"
+        android:height="28dp"
+        android:drawable="@drawable/mini_player_press_disc"
+        android:gravity="center" />
+</layer-list>

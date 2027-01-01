@@ -89,6 +89,46 @@ class MiniPlayerViewTest {
     }
 
     @Test
+    fun nowBarKeepsTransportOnNarrowScreensAndRestoresTheStandardLayout() {
+        val (view, calls) = view()
+        view.bind(playing)
+        view.nowBar = true
+        for (width in listOf(184, 200, 262, 280, 311, 720)) {
+            view.fit(width)
+            assertEquals(minOf(width, 280), view.widthDp())
+            assertEquals("Blue • Someone", view.title)
+            assertFalse(view.shows(R.id.mini_subtitle))
+            assertFalse(view.shows(R.id.mini_queue))
+            assertFalse(view.shows(R.id.mini_progress))
+            assertTrue(view.shows(R.id.mini_wave))
+            val words = view.findViewById<View>(R.id.mini_words)
+            val buttons = view.findViewById<View>(R.id.mini_transport)
+            assertEquals(view.resources.getDimensionPixelSize(R.dimen.mini_player_height), view.height)
+            assertTrue(buttons.height > 0 && words.bottom <= buttons.top)
+            for (id in listOf(R.id.mini_previous, R.id.mini_play, R.id.mini_next)) {
+                assertTrue(view.shows(id))
+                val button = view.findViewById<View>(id)
+                assertEquals(buttons.width / 3f, button.width.toFloat(), 1f)
+                assertTrue(button.width > 0)
+            }
+        }
+        for (id in listOf(R.id.mini_previous, R.id.mini_play, R.id.mini_next)) view.findViewById<View>(id).performClick()
+        assertEquals(listOf("previous", "playPause", "next"), calls.log)
+        view.bind(playing.copy(artist = "", playing = false))
+        assertEquals("Blue", view.title)
+        assertFalse(view.findViewById<NowBarWave>(R.id.mini_wave).running)
+        view.bind(MiniPlayerState())
+        assertFalse(view.shows(R.id.mini_wave))
+        view.nowBar = false
+        view.bind(playing)
+        view.fit(361)
+        assertEquals("Blue", view.title)
+        assertTrue(view.shows(R.id.mini_subtitle))
+        assertTrue(view.shows(R.id.mini_progress))
+        assertTrue(view.shows(R.id.mini_queue))
+    }
+
+    @Test
     fun aSongShowsItsTitleArtistAndPause() {
         val (view, calls) = view()
         view.bind(playing)

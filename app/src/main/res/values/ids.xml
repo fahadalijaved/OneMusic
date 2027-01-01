@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Built-in actions inflated alongside shortcuts from the player menu. -->
+    <item name="np_queue" type="id" />
+    <item name="np_lyrics" type="id" />
+    <item name="np_favourite" type="id" />
+    <item name="np_output" type="id" />
+    <item name="np_add" type="id" />
     <!-- View tag: the memory-cache key of the cover an ImageView shows (Artwork.load keeps it on screen until the next one loads). -->
     <item name="art_cache_key" type="id" />
     <!-- Whether a list dissolves the longer way at its foot, under a floating bar (ListEnds.kt). -->

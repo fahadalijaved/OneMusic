@@ -78,21 +78,15 @@ class NowPlayingMenu(
     fun fill(menu: Menu, song: Song?, only: Group? = null): DownloadMenus.Item? {
         val download = song?.let { DownloadMenus.forSong(it, activity.graph.downloadsPort.snapshot.value) }
         fun show(id: Int, shown: Boolean) = menu.findItem(id).setVisible(shown)
-        val ours = song != null && (song.localUri != null || song.isOnline())
         val pages = song?.let(::SongPages)
-        show(R.id.np_menu_radio, ours)
-        show(R.id.np_menu_related, song?.isOnline() == true)
         show(R.id.np_menu_album, pages?.hasAlbum == true)
         show(R.id.np_menu_artist, pages?.hasArtist == true)
         show(R.id.np_menu_source, pages?.source() != null)
         value(menu, R.id.np_menu_source, song?.playbackSource)
-        show(R.id.np_menu_download, download != null)
         download?.let { menu.findItem(R.id.np_menu_download).setTitle(it.title) }
         show(R.id.np_menu_delete, song?.localUri != null)
         show(R.id.np_menu_set_as, song != null && SetAsActivity.takes(song))
-        show(R.id.np_menu_share, ours)
         show(R.id.np_menu_edit, song != null && EditSongActivity.takes(song))
-        show(R.id.np_menu_details, ours)
 
         val timer = viewModel.sleepTimer
         val left = timer.remainingMs()
@@ -108,7 +102,6 @@ class NowPlayingMenu(
         )
         val party = activity.graph.party.state.value
         // Everyone in a session hears it at the same speed, and a TV plays songs at their own.
-        show(R.id.np_menu_play_speed, !party.inParty && !activity.graph.cast.away)
         if (party.inParty) value(menu, R.id.np_menu_together, activity.resources.getQuantityString(R.plurals.listen_together_people, party.members.size, party.members.size))
         value(menu, R.id.np_menu_play_speed, viewModel.speed.value.takeIf { it != 1f }?.let { PlaySpeedSheet.label(activity, it) })
 
@@ -117,6 +110,19 @@ class NowPlayingMenu(
         value(menu, R.id.np_menu_lyrics_translate, if (activity.graph.settings[Keys.LYRICS_TRANSLATE]) activity.getString(R.string.menu_value_on) else null)
         menu.setGroupVisible(R.id.np_menu_group_queue, queue.on)
         menu.findItem(R.id.np_menu_queue_clear).isEnabled = queue.canClear
+        val settings = activity.graph.settings
+        val pinned = if (settings[Keys.PLAYER_ACTIONS]) PlayerAction.buttons(settings) else emptyList()
+        val hidden = settings[Keys.PLAYER_MENU_HIDDEN]
+        for (action in PlayerAction.entries) {
+            val shown = action !in pinned && action.key !in hidden
+            if (action.fromMenu) {
+                show(action.id, shown && available(action.id, song, download))
+            } else if (shown && only == null) {
+                val button = page.findViewById<View>(action.id)
+                menu.add(Menu.NONE, action.id, Menu.NONE, button.contentDescription ?: activity.getString(action.title))
+                    .isEnabled = button.isEnabled
+            }
+        }
         gather(menu, only)
         return download
     }
@@ -137,9 +143,35 @@ class NowPlayingMenu(
         item.title = MenuValue.title(activity, item.title ?: return, value)
     }
 
+    private fun available(id: Int, song: Song?, download: DownloadMenus.Item?) = when (id) {
+        R.id.np_menu_radio, R.id.np_menu_details, R.id.np_menu_share -> song != null && (song.localUri != null || song.isOnline())
+        R.id.np_menu_related -> song?.isOnline() == true
+        R.id.np_menu_download -> download != null
+        R.id.np_menu_play_speed -> !activity.graph.party.state.value.inParty && !activity.graph.cast.away
+        else -> true
+    }
+
+    fun updateShortcuts(song: Song?) {
+        val download = song?.let { DownloadMenus.forSong(it, activity.graph.downloadsPort.snapshot.value) }
+        for (action in PlayerAction.menuActions) {
+            val button = page.findViewById<View>(action.id)
+            if (button.visibility != View.VISIBLE) continue
+            button.isEnabled = available(action.id, song, download)
+            button.alpha = if (button.isEnabled) 1f else 0.38f
+            if (action == PlayerAction.DOWNLOAD) button.contentDescription = activity.getString(download?.title ?: action.title)
+        }
+    }
+
+    fun pickShortcut(id: Int, song: Song?) {
+        val download = song?.let { DownloadMenus.forSong(it, activity.graph.downloadsPort.snapshot.value) }
+        if (available(id, song, download)) pick(id, song, download)
+    }
+
     private fun pick(item: Int, song: Song?, download: DownloadMenus.Item?) {
         val sheets = activity.supportFragmentManager
         when (item) {
+            R.id.np_menu_customise -> SettingsActivity.open(activity, SettingsActivity.Page.PLAYER, SubPages.Place.END)
+            R.id.np_queue, R.id.np_lyrics, R.id.np_favourite, R.id.np_output, R.id.np_add -> page.findViewById<View>(item).performClick()
             R.id.np_menu_lyrics_timing -> LyricsOffsetSheet().show(sheets, LyricsOffsetSheet.TAG)
             R.id.np_menu_lyrics_source -> LyricsSourceSheet().show(sheets, LyricsSourceSheet.TAG)
             R.id.np_menu_lyrics_translate -> lyrics.toggleTranslation()

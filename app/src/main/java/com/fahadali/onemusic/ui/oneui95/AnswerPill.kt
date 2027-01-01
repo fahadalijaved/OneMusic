@@ -16,6 +16,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import com.fahadali.onemusic.ui.common.pageBars
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.CanvasBlur
 import com.fahadali.onemusic.ui.common.EdgeLight
@@ -68,7 +69,7 @@ class AnswerPill(
         FloatingGlass(pill, Glass().apply { rearm() })
         scroll.clipToPadding = false
         ViewCompat.setOnApplyWindowInsetsListener(stage) { _, insets ->
-            covered = max(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
+            covered = max(insets.pageBars.bottom, insets.getInsets(WindowInsetsCompat.Type.ime()).bottom)
             stage.post { clear(); reveal() }
             insets
         }

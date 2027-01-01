@@ -3,6 +3,7 @@ package com.fahadali.onemusic.ui.player.now
 import android.content.Intent
 import android.os.Looper
 import android.view.View
+import androidx.core.view.drawToBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -98,6 +99,59 @@ class SongColourTest {
     private fun MainActivity.expected(): BarTint.Palette? {
         val text = ThemeColors.textPrimary(this)
         return BarTint.of(panel.page.frostShown!!, CanvasBlur.night(this), text, text)
+    }
+
+    @Test
+    fun nowBarFollowsTheStyleAndColourSettingsIndependently() = checkNowBar()
+
+    @Test
+    @Config(qualifiers = "w411dp-h960dp-port-night-420dpi")
+    fun nowBarOnCoverScreen() = checkNowBar()
+
+    @Test
+    @Config(qualifiers = Screens.UNFOLDED)
+    fun nowBarUnfolded() = checkNowBar()
+
+    private fun checkNowBar() = launch { _, a ->
+        val bar = a.mini()
+        val settings = a.graph.settings
+        assertFalse(bar.nowBar)
+        settings[Keys.MINI_NOW_BAR] = true
+        Screens.settle(500)
+        assertTrue(bar.nowBar)
+        val wave = bar.findViewById<com.fahadali.onemusic.ui.player.NowBarWave>(R.id.mini_wave)
+        assertEquals(a.expected()?.accent, wave.accent)
+        assertTrue(wave.isShown)
+        assertEquals(bar.height, wave.height)
+        assertEquals(bar.findViewById<View>(R.id.mini_row).height, bar.height)
+        assertEquals(a.resources.getDimensionPixelSize(R.dimen.mini_player_height), bar.height)
+        assertEquals(a.resources.getDimensionPixelSize(R.dimen.now_bar_max_width), bar.width)
+        if (System.getProperty("screens.out") != null) Screens.shot(a, "mini-now-bar")
+        for (id in listOf(R.id.mini_previous, R.id.mini_play, R.id.mini_next)) {
+            val button = bar.findViewById<View>(id)
+            button.isPressed = true
+            Screens.settle(180)
+            // The background gets its bounds on first draw, even when screenshots are disabled.
+            button.drawToBitmap().recycle()
+            val disc = (button.background as android.graphics.drawable.LayerDrawable).getDrawable(0).bounds
+            assertTrue(disc.width() > 0 && disc.width() < button.width)
+            assertEquals(disc.width(), disc.height())
+            assertEquals(button.width / 2f, disc.exactCenterX(), 1f)
+            assertEquals(button.height / 2f, disc.exactCenterY(), 1f)
+            if (id == R.id.mini_play && System.getProperty("screens.out") != null) Screens.shot(a, "mini-now-bar-pressed")
+            button.isPressed = false
+        }
+        settings[Keys.BAR_MATCHES_SONG] = false
+        Screens.settle(500)
+        assertNull(bar.palette)
+        assertNull(wave.accent)
+        assertTrue(bar.nowBar)
+        if (System.getProperty("screens.out") != null) Screens.shot(a, "mini-now-bar-neutral")
+        settings[Keys.MINI_NOW_BAR] = false
+        Screens.settle(300)
+        assertFalse(bar.nowBar)
+        assertFalse(wave.isShown)
+        assertNull(bar.palette)
     }
 
     @Test

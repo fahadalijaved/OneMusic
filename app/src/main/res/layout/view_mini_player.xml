@@ -8,6 +8,13 @@
 <merge xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <com.fahadali.onemusic.ui.player.NowBarWave
+        android:id="@+id/mini_wave"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:visibility="gone" />
+
     <LinearLayout
         android:id="@+id/mini_row"
         android:layout_width="match_parent"
@@ -58,35 +65,26 @@
         </FrameLayout>
 
         <LinearLayout
-            android:id="@+id/mini_words"
+            android:id="@+id/mini_content"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/mini_player_words_start"
-            android:layout_marginEnd="@dimen/mini_player_words_end"
             android:layout_weight="1"
-            android:importantForAccessibility="no"
-            android:orientation="vertical">
+            android:baselineAligned="false"
+            android:gravity="center"
+            android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/mini_title"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:id="@+id/mini_words"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:ellipsize="marquee"
+                android:layout_marginStart="@dimen/mini_player_words_start"
+                android:layout_marginEnd="@dimen/mini_player_words_end"
+                android:layout_weight="1"
                 android:importantForAccessibility="no"
-                android:includeFontPadding="false"
-                android:marqueeRepeatLimit="marquee_forever"
-                android:singleLine="true"
-                android:textAlignment="viewStart"
-                android:textAppearance="@style/TextAppearance.OneMusic.MiniTitle" />
-
-            <!-- The artist; while a song is slow to load, the stream status crossfades over it for a while. -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:importantForAccessibility="no">
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/mini_subtitle"
+                    android:id="@+id/mini_title"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:ellipsize="marquee"
@@ -95,71 +93,91 @@
                     android:marqueeRepeatLimit="marquee_forever"
                     android:singleLine="true"
                     android:textAlignment="viewStart"
-                    android:textAppearance="@style/TextAppearance.OneMusic.MiniSubtitle"
-                    android:visibility="gone" />
+                    android:textAppearance="@style/TextAppearance.OneMusic.MiniTitle" />
 
-                <com.fahadali.onemusic.ui.player.now.StatusLineView
-                    android:id="@+id/mini_status"
+                <!-- The artist; while a song is slow to load, the stream status crossfades over it for a while. -->
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:alpha="0"
-                    android:gravity="start"
-                    android:importantForAccessibility="no"
-                    android:textAppearance="@style/TextAppearance.OneMusic.MiniSubtitle"
-                    android:visibility="gone" />
-            </FrameLayout>
-        </LinearLayout>
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="no">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layoutDirection="ltr"
-            android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/mini_subtitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="marquee"
+                        android:importantForAccessibility="no"
+                        android:includeFontPadding="false"
+                        android:marqueeRepeatLimit="marquee_forever"
+                        android:singleLine="true"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.OneMusic.MiniSubtitle"
+                        android:visibility="gone" />
 
-            <ImageButton
-                android:id="@+id/mini_previous"
-                android:layout_width="@dimen/mini_player_button"
-                android:layout_height="@dimen/mini_player_height"
-                android:background="@drawable/mini_player_button"
-                android:contentDescription="@string/mini_player_previous"
-                android:padding="@dimen/mini_player_skip_padding"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_player_previous"
-                app:tint="@color/control_icon_tint" />
+                    <com.fahadali.onemusic.ui.player.now.StatusLineView
+                        android:id="@+id/mini_status"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:alpha="0"
+                        android:gravity="start"
+                        android:importantForAccessibility="no"
+                        android:textAppearance="@style/TextAppearance.OneMusic.MiniSubtitle"
+                        android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
 
-            <FrameLayout
-                android:layout_width="@dimen/mini_player_button"
-                android:layout_height="@dimen/mini_player_height"
-                android:layout_marginHorizontal="@dimen/mini_player_button_gap">
-
-                <com.fahadali.onemusic.ui.player.ProgressRingView
-                    android:id="@+id/mini_progress"
-                    android:layout_width="@dimen/mini_player_ring"
-                    android:layout_height="@dimen/mini_player_ring"
-                    android:layout_gravity="center"
-                    android:visibility="invisible" />
+            <LinearLayout
+                android:id="@+id/mini_transport"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layoutDirection="ltr"
+                android:orientation="horizontal">
 
                 <ImageButton
-                    android:id="@+id/mini_play"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:id="@+id/mini_previous"
+                    android:layout_width="@dimen/mini_player_button"
+                    android:layout_height="@dimen/mini_player_height"
                     android:background="@drawable/mini_player_button"
-                    android:contentDescription="@string/mini_player_play"
-                    android:padding="@dimen/mini_player_play_padding"
+                    android:contentDescription="@string/mini_player_previous"
+                    android:padding="@dimen/mini_player_skip_padding"
                     android:scaleType="fitCenter"
+                    android:src="@drawable/ic_player_previous"
                     app:tint="@color/control_icon_tint" />
-            </FrameLayout>
 
-            <ImageButton
-                android:id="@+id/mini_next"
-                android:layout_width="@dimen/mini_player_button"
-                android:layout_height="@dimen/mini_player_height"
-                android:background="@drawable/mini_player_button"
-                android:contentDescription="@string/mini_player_next"
-                android:padding="@dimen/mini_player_skip_padding"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_player_next"
-                app:tint="@color/control_icon_tint" />
+                <FrameLayout
+                    android:layout_width="@dimen/mini_player_button"
+                    android:layout_height="@dimen/mini_player_height"
+                    android:layout_marginHorizontal="@dimen/mini_player_button_gap">
+
+                    <com.fahadali.onemusic.ui.player.ProgressRingView
+                        android:id="@+id/mini_progress"
+                        android:layout_width="@dimen/mini_player_ring"
+                        android:layout_height="@dimen/mini_player_ring"
+                        android:layout_gravity="center"
+                        android:visibility="invisible" />
+
+                    <ImageButton
+                        android:id="@+id/mini_play"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/mini_player_button"
+                        android:contentDescription="@string/mini_player_play"
+                        android:padding="@dimen/mini_player_play_padding"
+                        android:scaleType="fitCenter"
+                        app:tint="@color/control_icon_tint" />
+                </FrameLayout>
+
+                <ImageButton
+                    android:id="@+id/mini_next"
+                    android:layout_width="@dimen/mini_player_button"
+                    android:layout_height="@dimen/mini_player_height"
+                    android:background="@drawable/mini_player_button"
+                    android:contentDescription="@string/mini_player_next"
+                    android:padding="@dimen/mini_player_skip_padding"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_player_next"
+                    app:tint="@color/control_icon_tint" />
+            </LinearLayout>
         </LinearLayout>
 
         <ImageButton

@@ -19,7 +19,7 @@ import com.fahadali.onemusic.ui.sound.SoundFragment
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 
 /**
- * The settings pages: Settings itself and the pages under it (About, Credits, Open-source licences, one licence's text). One
+ * The settings pages: Settings itself and the pages under it (About, Credits, Third-party licences, one licence's text). One
  * [Page] per Activity, chosen by [EXTRA_PAGE]; each opens with [SubPages.open], so as a pop-over on a large screen.
  */
 class SettingsActivity : SubPageActivity() {
@@ -35,7 +35,13 @@ class SettingsActivity : SubPageActivity() {
 
     /** The pages. The name travels in the Intent: entries may be added anywhere but never renamed. */
     enum class Page(@param:StringRes val titleRes: Int, val create: () -> Fragment) {
-        SETTINGS(R.string.settings_title, ::SettingsFragment),
+        SETTINGS(R.string.settings_title, ::SettingsHomeFragment),
+        PLAYBACK(R.string.settings_group_playback, ::SettingsFragment),
+        AUDIO(R.string.settings_group_audio, ::SettingsFragment),
+        PLAYER(R.string.settings_group_player, ::SettingsFragment),
+        PLAYLISTS(R.string.settings_group_playlists, ::QueueSettingsFragment),
+        DISPLAY(R.string.settings_group_look, ::SettingsFragment),
+        NOTIFICATIONS_UPDATES(R.string.settings_group_general, ::SettingsFragment),
         ABOUT(R.string.settings_about, ::AboutFragment),
         UPDATE(R.string.update_title, ::UpdateFragment),
         UPDATE_AUTO(R.string.update_auto, ::UpdateAutoFragment),
@@ -62,7 +68,10 @@ class SettingsActivity : SubPageActivity() {
     }
 
     val page: Page
-        get() = intent.getStringExtra(EXTRA_PAGE)?.let { name -> Page.entries.firstOrNull { it.name == name } } ?: Page.SETTINGS
+        get() = when (val name = intent.getStringExtra(EXTRA_PAGE)) {
+            "PLAYER_OPTIONS" -> Page.PLAYER // A window opened before the two player pages were combined.
+            else -> Page.entries.firstOrNull { it.name == name } ?: Page.SETTINGS
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // A page of its own kind: no groups on it, so no other colour behind them.

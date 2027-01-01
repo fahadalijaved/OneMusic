@@ -330,8 +330,12 @@ class NowPlayingLyricsTest {
             val info = a.panel.sheet.findViewById<View>(R.id.np_info)
             assertEquals("the song's name is beside it", 1f, head.alpha)
             assertEquals("and no longer over the seek bar", View.INVISIBLE, info.visibility)
+            val density = a.resources.displayMetrics.density
+            val actions = drawn(a.panel.sheet.findViewById(R.id.np_options))
             val seek = drawn(a.panel.sheet.findViewById(R.id.np_seek)).top
-            assertEquals("the lyrics reach down to 42dp over that", seek - 42 * a.resources.displayMetrics.density, drawn(a.lyrics.view!!).top + a.lyrics.view!!.clipBounds!!.bottom, 1.5f)
+            assertEquals("gap between actions and seek bar", 4 * density, seek - actions.bottom, 1.5f)
+            val lyrics = a.lyrics.view!!
+            assertEquals("lyrics end above the action row's lower edge", actions.bottom - 42 * density, drawn(lyrics).top + lyrics.clipBounds!!.bottom, 1.5f)
 
             tap(a.artBox)
             assertFalse("and back at once", a.lyrics.on)
@@ -457,6 +461,7 @@ class NowPlayingLyricsTest {
             assertEquals(1f, a.artBox.alpha)
             assertEquals("over the middle of the title", title.centerX(), cover.centerX(), 1.5f)
             assertTrue("and over it", cover.bottom <= title.top)
+            if (System.getProperty("screens.out") != null) Screens.shot(a, "unfolded-lyrics-cover")
             assertEquals("which stays", 1f, a.panel.sheet.findViewById<View>(R.id.np_info).alpha)
         }
         sc.onActivity { a ->

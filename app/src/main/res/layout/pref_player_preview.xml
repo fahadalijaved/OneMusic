@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.fahadali.onemusic.ui.settings.PlayerPreview xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="282dp"
+    android:descendantFocusability="blocksDescendants"
+    android:importantForAccessibility="noHideDescendants"
+    android:padding="12dp" />

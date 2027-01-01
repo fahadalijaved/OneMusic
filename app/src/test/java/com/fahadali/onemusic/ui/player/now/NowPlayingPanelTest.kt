@@ -12,6 +12,7 @@ import androidx.activity.BackEventCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.screens.LibraryScreens
 import com.fahadali.onemusic.screens.Screens
@@ -111,6 +112,78 @@ class NowPlayingPanelTest {
         val status = androidx.core.view.ViewCompat.getRootWindowInsets(sheet())!!
             .getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top
         return (a[1] - b[1] - status - panel.page.barHeight).toFloat()
+    }
+
+    @Test
+    fun reorderedActionsShareEqualSlotsAndLineUpWithPlayback() = launch { sc ->
+        sc.onActivity { a ->
+            val settings = a.graph.settings
+            settings[Keys.PLAYER_ORDER] = listOf("progress", "playback", "actions", "volume")
+            settings[Keys.PLAYER_VOLUME] = false
+            a.mini().performClick()
+            Screens.settle(500)
+            val page = a.sheet().findViewById<PlayerPageLayout>(R.id.np_column)
+            val row = page.findViewById<View>(R.id.np_options)
+            val transport = listOf(R.id.np_shuffle, R.id.np_previous, R.id.np_play, R.id.np_next, R.id.np_repeat)
+            val actions = listOf(PlayerAction.LYRICS, PlayerAction.DOWNLOAD, PlayerAction.OUTPUT, PlayerAction.QUEUE, PlayerAction.FAVOURITE, PlayerAction.ADD)
+            for (count in 1..PlayerAction.LIMIT) {
+                val selected = actions.take(count)
+                settings[Keys.PLAYER_SHORTCUTS] = selected.map { it.key }
+                Screens.settle(300)
+                val slot = row.width.toFloat() / count
+                assertTrue(slot > 0)
+                selected.forEachIndexed { index, action ->
+                    val button = page.findViewById<PlayerButton>(action.id)
+                    assertEquals(View.VISIBLE, button.visibility)
+                    if (action == PlayerAction.ADD) {
+                        assertEquals(dev.oneuiproject.oneui.R.drawable.ic_oui_list_add, shadowOf(button.drawable).createdFromResId)
+                    }
+                    assertEquals(slot, button.width.toFloat(), 1f)
+                    val centre = button.x + button.width / 2f
+                    assertEquals(slot * (index + 0.5f), centre, 2f)
+                    if (count == transport.size) {
+                        val above = page.findViewById<View>(transport[index])
+                        assertEquals(above.x + above.width / 2f, centre, 0.5f)
+                    }
+                }
+                if (count == transport.size && System.getProperty("screens.out") != null) Screens.shot(a, "player-actions-aligned")
+            }
+        }
+    }
+
+    @Test
+    fun customisationUpdatesTheOpenPlayerAndCanBeUndone() = launch { sc ->
+        sc.onActivity { a ->
+            a.mini().performClick()
+            Screens.settle(500)
+            val page = a.sheet().findViewById<PlayerPageLayout>(R.id.np_column)
+            val settings = a.graph.settings
+            assertFalse(settings[Keys.PLAYER_ROUNDED])
+            for (on in listOf(false, true, false)) {
+                settings[Keys.PLAYER_ROUNDED] = on
+                settings[Keys.PLAYER_ORDER] = if (on) emptyList() else listOf("progress", "playback", "actions", "volume")
+                for (key in Keys.playerSwitches + Keys.PLAYER_VOLUME + Keys.PLAYER_FAVOURITE) settings[key] = on
+                Screens.settle(300)
+                for (id in listOf(R.id.info_title, R.id.np_head_title)) {
+                    val face = page.findViewById<android.widget.TextView>(id).typeface ?: android.graphics.Typeface.DEFAULT
+                    assertEquals(if (on) 700 else 400, face.weight)
+                }
+                assertEquals(on, page.withVolume)
+                assertEquals(on, page.places!!.options.top < page.places!!.transport.top)
+                for (id in listOf(R.id.np_favourite, R.id.np_shuffle, R.id.np_repeat, R.id.np_switch_slot)) {
+                    assertEquals(on, page.findViewById<View>(id).visibility == View.VISIBLE)
+                }
+                for (id in listOf(R.id.np_previous, R.id.np_play, R.id.np_next, R.id.np_shuffle, R.id.np_repeat)) {
+                    val ripple = page.findViewById<View>(id).background as android.graphics.drawable.RippleDrawable
+                    val disc = ripple.findDrawableByLayerId(R.id.player_transport_disc)
+                    assertEquals(on && id != R.id.np_shuffle && id != R.id.np_repeat, disc != null)
+                }
+                val play = page.findViewById<View>(R.id.np_play)
+                assertEquals((play.parent as View).width / 2f, play.x + play.width / 2f, 2f)
+                if (!on) assertEquals(View.GONE, page.findViewById<View>(R.id.np_volume).visibility)
+                if (System.getProperty("screens.out") != null) Screens.shot(a, "player-controls-$on")
+            }
+        }
     }
 
     @Test
@@ -328,6 +401,18 @@ class NowPlayingPanelTest {
             }
             fun shown(menu: android.view.Menu) = (0 until menu.size()).map(menu::getItem).filter { it.isVisible }.map { it.itemId }
             var menu = menu()
+            assertTrue(R.id.np_menu_customise in shown(menu))
+            assertFalse(R.id.np_menu_settings in shown(menu))
+            assertFalse(R.id.np_menu_details in shown(menu))
+            a.graph.settings[Keys.PLAYER_SHORTCUTS] = listOf("settings", "timer", "settings", "unknown")
+            Screens.settle(250)
+            val selected = shown(menu())
+            assertFalse(R.id.np_menu_sleep_timer in selected)
+            assertTrue(R.id.np_queue in selected)
+            assertTrue(R.id.np_favourite in selected)
+            assertTrue(a.sheet().findViewById<View>(R.id.np_menu_settings).isShown)
+            a.graph.settings.reset(Keys.PLAYER_SHORTCUTS)
+            Screens.settle(250)
             assertTrue(menu.findItem(R.id.np_menu_sleep_timer).isVisible)
             assertEquals("nothing set, nothing said", a.getString(R.string.menu_sleep_timer), menu.findItem(R.id.np_menu_sleep_timer).title.toString())
             assertFalse(menu.findItem(R.id.np_menu_lyrics_timing).isVisible)

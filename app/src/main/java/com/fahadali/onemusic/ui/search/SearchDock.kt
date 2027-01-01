@@ -434,7 +434,7 @@ class SearchDock @JvmOverloads constructor(context: Context, attrs: AttributeSet
         }
     }
 
-    /** As wide as the mini player over it, on a large screen too. */
+    /** Keep the standard field width even when the compact Now bar is above it. */
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val room = MeasureSpec.getSize(widthMeasureSpec)
         val width = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) room else MiniPlayerView.widthIn(room, resources)

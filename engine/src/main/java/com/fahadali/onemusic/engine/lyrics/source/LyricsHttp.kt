@@ -7,6 +7,7 @@ import com.fahadali.onemusic.engine.net.Http
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.Call
 import okhttp3.Callback
+import okhttp3.FormBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -28,7 +29,7 @@ interface LyricsSourceClient {
 }
 
 /**
- * The lyrics sources' HTTP: GETs through the app's shared client ([Http.client], so Offline mode stops them like every other request),
+ * The lyrics sources' HTTP: requests through the app's shared client ([Http.client], so Offline mode stops them like every other request),
  * each naming OneMusic with [USER_AGENT] (LRCLIB asks clients to say who they are), with a deadline far shorter than a stream's: a
  * lyric that arrives after the second chorus is no use, and the other sources are the better answer.
  *
@@ -48,6 +49,18 @@ class LyricsHttp(private val client: OkHttpClient = shared) {
             .header("User-Agent", USER_AGENT)
             .header("Accept", accept)
             .build()
+        return execute(request)
+    }
+
+    suspend fun post(url: String, form: FormBody, referer: String): String? = execute(
+        Request.Builder().url(url).post(form)
+            .header("User-Agent", USER_AGENT)
+            .header("Accept", "application/json")
+            .header("Referer", referer)
+            .build(),
+    )
+
+    private suspend fun execute(request: Request): String? {
         val call = client.newCall(request)
         return suspendCancellableCoroutine { continuation ->
             continuation.invokeOnCancellation { call.cancel() }
