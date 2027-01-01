@@ -35,7 +35,7 @@ class AppUpdatesTest {
 
     private val base get() = server.url("/").toString().trimEnd('/')
 
-    private fun updates(current: String) = AppUpdates(OkHttpClient(), current, site = base, files = "$base/files/")
+    private fun updates(current: String, tests: Boolean = false) = AppUpdates(OkHttpClient(), current, site = base, files = "$base/files/", tests = { tests })
 
     private fun release(tag: String, file: String = "$base/files/OneMusic.apk", digest: String? = "sha256:$sum", extra: String = "") = MockResponse().setBody(
         """{"tag_name":"$tag","name":"x","body":" Fixes ","draft":false,"prerelease":false$extra,
@@ -98,6 +98,36 @@ class AppUpdatesTest {
         assertEquals(Answer.Newest, look("1.0.0", MockResponse().setResponseCode(404)))
         assertEquals(Answer.Newest, look("0.9", release("v1.0.0", file = "https://example.com/OneMusic.apk")))
         assertEquals(Answer.Newest, look("0.9", MockResponse().setBody("""{"tag_name":"v1.0.0"}""")))
+    }
+
+    private fun releases(vararg each: Pair<String, Boolean>) = MockResponse().setBody(
+        each.joinToString(",", "[", "]") { (tag, test) ->
+            """{"tag_name":"$tag","body":"$tag","prerelease":$test,"assets":[{"name":"OneMusic.apk","browser_download_url":"$base/files/$tag/OneMusic.apk","size":1}]}"""
+        },
+    )
+
+    private fun tester(current: String, answer: MockResponse): String? {
+        server.enqueue(answer)
+        return (runBlocking { updates(current, tests = true).look() } as? Answer.Newer)?.update?.version
+    }
+
+    @Test
+    fun `a tester is offered the newest of all, whatever the order`() {
+        assertEquals("1.0.0-alpha2.5", tester("1.0.0-alpha2.4", releases("v1.0.0-alpha2.4" to true, "v1.0.0-alpha2.5" to true, "v1.0.0-beta" to false)))
+        assertEquals("/repos/fahadalijaved/OneMusic/releases?per_page=10", server.takeRequest().path)
+        assertEquals("the beta it led to", "1.0.0-beta2", tester("1.0.0-alpha2.5", releases("v1.0.0-beta2" to false, "v1.0.0-alpha2.6" to true)))
+        assertEquals("the alpha after it", "1.0.0-alpha3.1", tester("1.0.0-beta2", releases("v1.0.0-alpha3.1" to true, "v1.0.0-beta2" to false)))
+        assertNull(tester("1.0.0-alpha2.5", releases("v1.0.0-alpha2.5" to true, "v1.0.0-beta" to false)))
+        assertNull(tester("1.0.0-alpha2.5", MockResponse().setBody("[]")))
+    }
+
+    @Test
+    fun `nobody else is offered an alpha`() {
+        val alpha = MockResponse().setBody(
+            """{"tag_name":"v1.0.0-alpha2.5","prerelease":true,"assets":[{"name":"OneMusic.apk","browser_download_url":"$base/files/OneMusic.apk","size":1}]}""",
+        )
+        assertEquals(Answer.Newest, look("1.0.0-beta", alpha))
+        assertEquals("/repos/fahadalijaved/OneMusic/releases/latest", server.takeRequest().path)
     }
 
     @Test

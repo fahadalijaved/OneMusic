@@ -47,8 +47,14 @@ object DeviceKeys {
     /** The version Android was handed to install, until it is installed or was not. */
     val UPDATE_STARTED = TextKey("update_started", most = 40)
 
+    /** An alpha, a build for testers, has run here: [UPDATE_TESTS] counts, and its switch is there. */
+    val UPDATE_TESTER = BooleanKey("update_tester", false)
+
+    /** A tester is offered the next alphas as well, not only what comes out for everybody. */
+    val UPDATE_TESTS = BooleanKey("update_tests", true)
+
     /** All keys, for checks over the whole set. */
-    val all: List<Key<*>> = listOf(ONBOARDING_DONE, OFFLINE_MODE, DOWNLOAD_NOTIF_ASKED, SMART_LAST_RUN, LYRICS_OPEN, QUEUE_BESIDE, UPDATE_LOOKED, UPDATE_TOLD, UPDATE_STARTED) + MUSIC_ACCESS.keys + NOTIFICATIONS.keys
+    val all: List<Key<*>> = listOf(ONBOARDING_DONE, OFFLINE_MODE, DOWNLOAD_NOTIF_ASKED, SMART_LAST_RUN, LYRICS_OPEN, QUEUE_BESIDE, UPDATE_LOOKED, UPDATE_TOLD, UPDATE_STARTED, UPDATE_TESTER, UPDATE_TESTS) + MUSIC_ACCESS.keys + NOTIFICATIONS.keys
 }
 
 /**

@@ -734,7 +734,9 @@ class AppGraph(private val app: Application) {
 
     /** The app's own newer versions. */
     var updates: UpdateCenter by lazyVar {
-        UpdateCenter(app, appScope, settings, device, AppUpdates(Http.client, BuildConfig.VERSION_NAME), network = { runtime.network.value })
+        if (AppUpdates.isAlpha(BuildConfig.VERSION_NAME)) device[DeviceKeys.UPDATE_TESTER] = true
+        val updates = AppUpdates(Http.client, BuildConfig.VERSION_NAME, tests = { device[DeviceKeys.UPDATE_TESTER] && device[DeviceKeys.UPDATE_TESTS] })
+        UpdateCenter(app, appScope, settings, device, updates, network = { runtime.network.value })
     }
 
     /** Playlists that fill themselves by rules. */

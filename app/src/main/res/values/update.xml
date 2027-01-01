@@ -21,6 +21,9 @@
     <string name="update_wifi_summary">You choose when to install.</string>
     <string name="update_daily">Check automatically</string>
     <string name="update_daily_summary">Once a day, when you open OneMusic.</string>
+    <!-- Seen only by people who have had a build for testers. -->
+    <string name="update_tests">Test builds</string>
+    <string name="update_tests_summary">Get new versions before everybody else.</string>
     <string name="update_last">Last update</string>
     <!-- %1$s: a day and a time. -->
     <string name="update_installed">Installed %1$s</string>

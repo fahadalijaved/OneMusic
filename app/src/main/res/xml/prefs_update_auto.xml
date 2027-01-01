@@ -11,5 +11,9 @@
             android:key="update_daily"
             android:summary="@string/update_daily_summary"
             android:title="@string/update_daily" />
+        <SwitchPreferenceCompat
+            android:key="update_tests"
+            android:summary="@string/update_tests_summary"
+            android:title="@string/update_tests" />
     </PreferenceCategory>
 </PreferenceScreen>
