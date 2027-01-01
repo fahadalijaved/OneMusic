@@ -1,0 +1,134 @@
+package com.fahadali.onemusic.ui.spotify
+
+import android.content.Context
+import android.net.ConnectivityManager
+import java.io.File
+
+/**
+ * Where Soloist and its runtime live, and how it is started.
+ *
+ * The runtime is Debian's glibc (loader, libc and the few libraries Soloist
+ * links), adjusted for Android's app sandbox, with Square’s support libraries:
+ * libsqaudit (a SIGSYS net for any system call the sandbox still refuses) and
+ * libsqguard (keeps that net in place), and libpulse.so.0, which hands the
+ * audio to OneMusic. It ships in the APK as native libraries (`libsq*.so`),
+ * which the installer puts in the native library dir: the only place an app
+ * targeting API 29+ may run code from. `lib/` in the data dir holds links
+ * under the names glibc looks for. Soloist itself is Spotify's, downloaded
+ * from Spotify (see SoloistSetup), and run from a memfd by libsqlaunch,
+ * since the data dir is not executable. The CA bundle is Android's own.
+ *
+ * Adapted by OneMusic from Square (GPL-3.0), revision d4a624329d7c83d0f444a03d1c2f678595d9e5d8.
+ * Private no-backup directory only. No external staging or key handling.
+ */
+internal object SoloistRuntime {
+    fun home(context: Context) = File(context.noBackupFilesDir, "soloist")
+    fun binary(context: Context) = File(home(context), "soloist")
+
+    fun install(context: Context): File {
+        val dst = home(context).apply { mkdirs() }
+        linkLibraries(context, dst)
+        writeCertificates(dst)
+        writeResolver(context, dst)
+        File(dst, "data").mkdirs()
+        File(dst, "cache").mkdirs()
+        return dst
+    }
+
+    private fun native(context: Context) = File(context.applicationInfo.nativeLibraryDir)
+
+    /** Soloist is built for arm64 only: elsewhere the APK carries no runtime and it is not offered. */
+    fun isSupported(context: Context): Boolean = File(native(context), "libsqlaunch.so").exists()
+
+    /** glibc's names for the libraries the APK installs under its own. */
+    private val LINKS = linkedMapOf(
+        "ld-linux-aarch64.so.1" to "libsqld.so",
+        "libc.so.6" to "libsqc.so",
+        "libm.so.6" to "libsqm.so",
+        "libpthread.so.0" to "libsqpthread.so",
+        "libdl.so.2" to "libsqdl.so",
+        "librt.so.1" to "libsqrt.so",
+        "libgcc_s.so.1" to "libsqgcc.so",
+        "libatomic.so.1" to "libsqatomic.so",
+        "libpulse.so.0" to "libsqpulse.so",
+    )
+
+    /**
+     * `lib/` as glibc's loader looks for it: links to the native library dir,
+     * which moves with every install of the APK, so they are made again when
+     * it has. Mapping a library through a link maps the file it points to.
+     */
+    private fun linkLibraries(context: Context, dst: File) {
+        val native = native(context)
+        val marker = File(dst, "runtime.version")
+        val lib = File(dst, "lib")
+        if (marker.exists() && marker.readText() == native.path && File(lib, "libc.so.6").exists()) return
+        lib.deleteRecursively()
+        lib.mkdirs()
+        LINKS.forEach { (name, installed) ->
+            android.system.Os.symlink(File(native, installed).path, File(lib, name).path)
+        }
+        marker.writeText(native.path)
+    }
+
+    /**
+     * The phone's trusted roots, as the one bundle Soloist reads: Android's
+     * store is a directory of PEM files, kept up to date by the system.
+     */
+    private fun writeCertificates(dst: File) {
+        val out = File(dst, "ca.pem")
+        val dirs = listOf(File("/apex/com.android.conscrypt/cacerts"), File("/system/etc/security/cacerts"))
+        val source = dirs.firstOrNull { it.isDirectory && !it.list().isNullOrEmpty() } ?: return
+        val newest = source.listFiles().orEmpty().maxOfOrNull { it.lastModified() } ?: 0
+        if (out.exists() && out.length() > 0 && out.lastModified() >= newest) return
+        val pem = StringBuilder()
+        source.listFiles().orEmpty().sortedBy { it.name }.forEach { file ->
+            val text = runCatching { file.readText() }.getOrNull() ?: return@forEach
+            val begin = text.indexOf("-----BEGIN CERTIFICATE-----")
+            val end = text.indexOf("-----END CERTIFICATE-----")
+            if (begin >= 0 && end > begin) pem.append(text, begin, end + 25).append('\n')
+        }
+        if (pem.isNotEmpty()) out.writeText(pem.toString())
+    }
+
+    /**
+     * The line every run starts with: the launcher, which puts Soloist in a
+     * memfd, then glibc's loader on it.
+     */
+    fun command(context: Context, dir: File, executable: File): List<String> {
+        val native = native(context)
+        return listOf(
+            File(native, "libsqlaunch.so").path,
+            executable.path,
+            File(native, "libsqld.so").path,
+            "--library-path", File(dir, "lib").path,
+            "@BIN",
+        )
+    }
+
+    fun environment(context: Context, dir: File, env: MutableMap<String, String>) {
+        val native = native(context)
+        env["GLIBC_TUNABLES"] = "glibc.pthread.rseq=0"
+        // Renamed for the launcher, which runs under Android's linker and
+        // hands them to glibc's under their own names; see launch.c.
+        env["SQ_LD_AUDIT"] = File(native, "libsqaudit.so").path
+        env["SQ_LD_PRELOAD"] = File(native, "libsqguard.so").path
+        env["SSL_CERT_FILE"] = File(dir, "ca.pem").path
+        env["HOME"] = dir.path
+        env["TMPDIR"] = context.cacheDir.path
+    }
+
+    /**
+     * The name servers, where our libc looks for them: `r` in the working
+     * dir, its /etc/resolv.conf being a path Android does not have.
+     */
+    fun writeResolver(context: Context, dir: File) {
+        val connectivity = context.getSystemService(ConnectivityManager::class.java)
+        val servers = runCatching {
+            connectivity?.getLinkProperties(connectivity.activeNetwork)?.dnsServers
+                ?.mapNotNull { it.hostAddress?.substringBefore('%') }
+        }.getOrNull().orEmpty()
+        File(dir, "r").writeText(servers.joinToString("") { "nameserver $it\n" })
+    }
+
+}

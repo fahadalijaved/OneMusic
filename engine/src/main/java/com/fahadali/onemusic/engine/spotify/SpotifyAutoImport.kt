@@ -62,7 +62,8 @@ class SpotifyAutoImport(
     }
 
     companion object {
-        private suspend fun match(target: Target, search: suspend (String) -> List<Song>): Song? {
+        /** Use the same conservative recording check for live Connect metadata and imports. */
+        suspend fun match(target: Target, search: suspend (String) -> List<Song>): Song? {
             val core = TrackMatcher.parseTitle(target.title, target.artist).core
             if (core.isBlank() || target.artist.isBlank()) return null
             for (query in TrackMatcher.queries(target)) {
