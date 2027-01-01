@@ -78,6 +78,18 @@ class SettingsRowsTest {
     }
 
     @Test
+    fun dailyBriefFollowsNotificationSettings() = page(Page.NOTIFICATIONS_UPDATES) { _, f ->
+        val brief = f.row<TwoStatePreference>("daily_brief")
+        assertTrue(brief.isVisible)
+        assertFalse(brief.isChecked)
+        settings[Keys.DAILY_BRIEF] = true
+        Screens.settle(200)
+        assertTrue(brief.isChecked)
+        brief.performClick()
+        assertFalse(settings[Keys.DAILY_BRIEF])
+    }
+
+    @Test
     fun categoriesOpenTheirExistingSubpages() {
         fun opens(category: Page, key: String, target: Page) = page(category) { a, f ->
             f.row<Preference>(key).performClick()

@@ -230,6 +230,7 @@ object Keys {
     /** The cover's colours drift slowly behind Now Playing (Settings > Moving background); off, its frost holds still. */
     val MOVING_BACKGROUND = BooleanKey("moving_background", true)
 
+    val PLAYER_ROUNDED = BooleanKey("player_rounded", false)
     val PLAYER_ORDER = StringListKey("player_order", emptyList())
     val PLAYER_TITLE = BooleanKey("player_title", true)
     val PLAYER_INFO = BooleanKey("player_info", true)
@@ -247,7 +248,7 @@ object Keys {
     val PLAYER_GESTURES = BooleanKey("player_gestures", true)
 
     val playerSwitches = listOf(PLAYER_FORMAT, PLAYER_STREAM, PLAYER_MODES, PLAYER_VIDEO, MOVING_BACKGROUND, PLAYER_GESTURES)
-    val playerOptions = listOf(PLAYER_TITLE, PLAYER_INFO, PLAYER_FAVOURITE, PLAYER_ACTIONS, PLAYER_PROGRESS, PLAYER_PLAYBACK, PLAYER_VOLUME) + playerSwitches
+    val playerOptions = listOf(PLAYER_ROUNDED, PLAYER_TITLE, PLAYER_INFO, PLAYER_FAVOURITE, PLAYER_ACTIONS, PLAYER_PROGRESS, PLAYER_PLAYBACK, PLAYER_VOLUME) + playerSwitches
 
     /** Search is a round button beside the mini player (on a narrow screen in place of its queue button), and not at the top. */
     val SEARCH_AT_BOTTOM = BooleanKey("search_at_bottom", false)

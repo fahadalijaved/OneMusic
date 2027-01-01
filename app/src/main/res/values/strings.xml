@@ -162,7 +162,8 @@
     <string name="player_progress">Progress bar and times</string>
     <string name="player_transport">Playback controls</string>
     <string name="player_volume">Volume slider</string>
-    <string name="player_favourite">Favourite button</string>
+    <string name="player_rounded">Rounded player controls</string>
+    <string name="player_rounded_summary">Show circles behind the playback buttons, make the title bold and use lighter synced lyrics.</string>
     <string name="player_modes">Shuffle and repeat buttons</string>
     <string name="player_video">Song and video switch</string>
     <string name="player_video_summary">Show the switch when a music video is available.</string>
@@ -186,7 +187,6 @@
 
     <string name="settings_group_audio">Audio</string>
     <string name="settings_group_player">Player</string>
-    <string name="settings_group_kept">Downloads and storage</string>
     <string name="settings_group_look">Display</string>
     <string name="settings_group_general">Notifications and updates</string>
     <string name="settings_dark_mode">Dark mode</string>

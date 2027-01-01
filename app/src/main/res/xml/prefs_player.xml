@@ -27,6 +27,10 @@
 
     <com.fahadali.onemusic.ui.settings.HeadingCategory
         android:title="@string/player_controls">
+        <SwitchPreferenceCompat
+            android:key="player_rounded"
+            android:title="@string/player_rounded"
+            android:summary="@string/player_rounded_summary" />
         <Preference
             android:key="player_menu"
             android:title="@string/player_menu_items" />

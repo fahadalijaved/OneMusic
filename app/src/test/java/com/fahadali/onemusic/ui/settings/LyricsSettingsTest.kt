@@ -2,6 +2,9 @@ package com.fahadali.onemusic.ui.settings
 
 import android.app.job.JobScheduler
 import android.content.Context
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.TwoStatePreference
@@ -73,12 +76,13 @@ class LyricsSettingsTest {
         assertTrue(settings[Keys.LYRICS_CURRENT_WORD_ONLY])
         emphasis.performClick()
         assertFalse(settings[Keys.LYRICS_CURRENT_WORD_ONLY])
-        val flex = f.row("lyrics_flex") as TwoStatePreference
-        assertFalse(flex.isChecked)
-        flex.performClick()
-        assertTrue(flex.isChecked)
+        val font = f.row("lyrics_flex") as ChoicePreference
+        assertEquals("System", font.summary.toString())
+        assertTrue(font.callChangeListener("flex"))
+        Screens.settle(200)
+        assertEquals("One UI Sans Flex", font.summary.toString())
         assertTrue(settings[Keys.LYRICS_FLEX])
-        flex.performClick()
+        assertTrue(font.callChangeListener("system"))
         assertFalse(settings[Keys.LYRICS_FLEX])
 
         val blur = f.row("lyrics_blur") as TwoStatePreference
@@ -144,6 +148,40 @@ class LyricsSettingsTest {
             LyricsSettingsFragment.retagSummary(ctx, LyricsRetag.State.Finished(LyricsRetag.Counts(seen = 120, added = 97, notOwned = 4, failed = 8))),
         )
         assertEquals("Added to 1 song.", LyricsSettingsFragment.retagSummary(ctx, LyricsRetag.State.Finished(LyricsRetag.Counts(seen = 3, added = 1))))
+    }
+
+    @Test
+    fun aDragSavesTheFinalSourceOrderOnlyOnDrop() = page(SettingsActivity.Page.LYRICS_SOURCES) { a ->
+        val list = a.findViewById<RecyclerView>(R.id.lyrics_sources_list)
+        val first = requireNotNull(list.findViewHolderForAdapterPosition(0)).itemView
+        val handle = first.findViewById<View>(R.id.lyrics_sources_handle)
+        val x = handle.x + handle.width / 2f
+        val start = first.y + first.height / 2f
+        val down = SystemClock.uptimeMillis()
+        val original = settings[Keys.LYRICS_SOURCES]
+        fun touch(action: Int, y: Float) {
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, x, y, 0)
+            list.dispatchTouchEvent(event)
+            event.recycle()
+            Screens.stepFrames(2)
+        }
+        touch(MotionEvent.ACTION_DOWN, start)
+        for (step in 1..22) touch(MotionEvent.ACTION_MOVE, start + first.height * step / 10f)
+        assertTrue(list.getChildAdapterPosition(first) >= 1)
+        assertEquals(original, settings[Keys.LYRICS_SOURCES])
+        touch(MotionEvent.ACTION_UP, start + first.height * 2.2f)
+        Screens.settle(350)
+        assertEquals(original.reversed(), settings[Keys.LYRICS_SOURCES])
+    }
+
+    @Test
+    fun anAccessibilityMoveSavesWithoutWaitingForADrag() = page(SettingsActivity.Page.LYRICS_SOURCES) { a ->
+        val list = a.findViewById<RecyclerView>(R.id.lyrics_sources_list)
+        val first = requireNotNull(list.findViewHolderForAdapterPosition(0)).itemView
+        val move = first.createAccessibilityNodeInfo().actionList.first { it.label == a.getString(R.string.manage_tabs_move_down) }
+        val original = settings[Keys.LYRICS_SOURCES]
+        assertTrue(first.performAccessibilityAction(move.id, null))
+        assertEquals(original.reversed(), settings[Keys.LYRICS_SOURCES])
     }
 
     @Test

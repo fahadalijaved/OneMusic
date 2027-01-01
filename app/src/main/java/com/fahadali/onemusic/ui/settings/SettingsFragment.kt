@@ -157,6 +157,7 @@ class SettingsFragment : SettingsPageFragment() {
                 .show()
             true
         }
+        switch("player_rounded", Keys.PLAYER_ROUNDED)
         for (key in Keys.playerSwitches) switch(key.name, key)
         val lyrics = destination("lyrics", Page.LYRICS)
         switch("mini_now_bar", Keys.MINI_NOW_BAR)

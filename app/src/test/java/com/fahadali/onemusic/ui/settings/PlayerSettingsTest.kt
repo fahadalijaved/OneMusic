@@ -210,9 +210,14 @@ class PlayerSettingsTest {
                 assertEquals(1, layout.preferenceCount)
                 val controls = requireNotNull(fragment.findPreference<Preference>("player_modes")?.parent)
                 assertEquals(a.getString(R.string.player_controls), controls.title)
-                assertEquals(listOf("player_menu", "player_modes", "player_video"), (0 until controls.preferenceCount).map { controls.getPreference(it).key })
+                assertEquals(listOf("player_rounded", "player_menu", "player_modes", "player_video"), (0 until controls.preferenceCount).map { controls.getPreference(it).key })
                 val preview = a.findViewById<PlayerPageLayout>(R.id.np_column)
                 assertTrue(preview.width > 0 && preview.height > 0)
+                val rounded = requireNotNull(fragment.findPreference<TwoStatePreference>("player_rounded"))
+                assertTrue(!rounded.isChecked)
+                rounded.performClick()
+                Screens.settle(250)
+                assertEquals(700, preview.findViewById<android.widget.TextView>(R.id.info_title).typeface.weight)
                 val order = a.findViewById<ViewGroup>(R.id.settings_page).descendants.filterIsInstance<PlayerOrderView>().single()
                 assertTrue(preview.places!!.options.top < preview.places!!.seek.top)
                 if (System.getProperty("screens.out") != null) Screens.shot(a, "customise-player-order")
@@ -248,7 +253,10 @@ class PlayerSettingsTest {
                 }
                 val backup = settings.export()
                 assertTrue(Keys.PLAYER_ORDER.name in backup)
-                assertTrue(Keys.playerOptions.filterNot { it == Keys.PLAYER_FAVOURITE }.all { !settings[it] && it.name in backup })
+                for (key in Keys.playerOptions - Keys.PLAYER_FAVOURITE) {
+                    assertTrue(key.name, key.name in backup)
+                    assertEquals(key.name, key == Keys.PLAYER_ROUNDED, settings[key])
+                }
             }
             scenario.recreate()
             scenario.onActivity { a ->

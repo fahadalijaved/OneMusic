@@ -77,10 +77,11 @@ object LyricsMotion {
     /** Unsynced text: a blank line is a small gap, not a row. */
     const val UNSYNCED_SPACER_DP = 14f
 
-    /** Synced type: 34 / 41 sp, weight 700, tracking -0.7 / 34 em. Unsynced: 30 / 38 sp bold. */
+    /** Synced type: 34 / 41 sp, weight 800 or 700, tracking -0.7 / 34 em. Unsynced: 30 / 38 sp bold. */
     const val SYNCED_SIZE_SP = 34f
     const val SYNCED_LINE_HEIGHT_SP = 41f
-    const val SYNCED_WEIGHT = 700
+    const val SYNCED_WEIGHT = 800
+    const val LIGHTER_SYNCED_WEIGHT = 700
     const val SYNCED_TRACKING_EM = -0.7f / 34f
     const val UNSYNCED_SIZE_SP = 30f
     const val UNSYNCED_LINE_HEIGHT_SP = 38f

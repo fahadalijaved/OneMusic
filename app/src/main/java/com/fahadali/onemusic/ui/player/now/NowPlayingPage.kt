@@ -466,7 +466,7 @@ class NowPlayingPage(
                 }
                 launch {
                     combine(Keys.playerOptions.map { settings.flow(it) } + settings.flow(Keys.PLAYER_ORDER) + settings.flow(Keys.PLAYER_SHORTCUTS)) { Unit }.collect {
-                        page.applyControls(settings)
+                        page.applyControls(settings, colors.dark)
                         menu.updateShortcuts(playing())
                         if (shown && page.withVolume) volume?.start() else volume?.stop()
                         frost.livingEnabled = settings[Keys.MOVING_BACKGROUND]

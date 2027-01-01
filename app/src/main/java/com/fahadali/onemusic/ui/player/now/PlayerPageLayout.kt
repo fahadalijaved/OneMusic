@@ -7,6 +7,8 @@ import android.util.SparseArray
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
+import com.fahadali.onemusic.ui.common.OneUiFont
 import androidx.core.graphics.Insets
 import androidx.core.view.isVisible
 import com.fahadali.onemusic.engine.settings.Keys
@@ -36,12 +38,26 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         }
 
     private var buttons: List<PlayerAction>? = null
+    private var rounded = false
     private var withStatus = true
     private var withProgress = true
     private var order: List<PlayerRow> = PlayerRow.entries
 
     /** The preview and the real player use the same controls and sizing rules. */
-    fun applyControls(settings: SettingsStore) {
+    fun applyControls(settings: SettingsStore, dark: Boolean = true) {
+        val newStyle = settings[Keys.PLAYER_ROUNDED]
+        if (rounded != newStyle) {
+            rounded = newStyle
+            val face = OneUiFont.of(if (rounded) OneUiFont.BOLD else OneUiFont.REGULAR)
+            (part(R.id.info_title) as TextView).typeface = face
+            (part(R.id.np_head_title) as TextView).typeface = face
+            val background = if (rounded) R.drawable.player_transport_button else R.drawable.player_button
+            for (id in listOf(R.id.np_previous, R.id.np_play, R.id.np_next)) {
+                val button = part(id)
+                button.setBackgroundResource(background)
+                PlayerButton.shade(button, dark)
+            }
+        }
         val selected = PlayerAction.buttons(settings)
         val options = part(R.id.np_options) as LinearLayout
         if (selected != buttons) {

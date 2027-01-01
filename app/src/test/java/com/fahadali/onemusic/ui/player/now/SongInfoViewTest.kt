@@ -43,9 +43,9 @@ class SongInfoViewTest {
     }
 
     @Test
-    fun onlyTheSongTitleUsesWeight700() {
+    fun theDefaultSongTitleAndArtistAreNotBold() {
         val v = view()
-        assertEquals(700, v.title.typeface.weight)
+        assertTrue((v.title.typeface ?: Typeface.DEFAULT).weight < 700)
         assertTrue((v.artist.typeface ?: Typeface.DEFAULT).weight < 700)
     }
 

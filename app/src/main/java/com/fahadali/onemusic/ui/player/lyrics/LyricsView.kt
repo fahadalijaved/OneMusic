@@ -173,6 +173,7 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private val tapSlop = ViewConfiguration.get(context).scaledTouchSlop * LyricsMotion.TAP_SLOP_FACTOR
     private var lifecycleOwner: LifecycleOwner? = null
     private var settingsJob: Job? = null
+    private var lighterLyrics = false
     private var lyricsFace: android.graphics.Typeface? = null
 
     // The hand-over in flight: the rows' settle and the list's follow scroll, both read off one animator's time.
@@ -887,7 +888,7 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         val top = if (centred) h / 2 else dp(LyricsMotion.PHONE_TOP_DP).roundToInt()
         val bottom = (h * LyricsMotion.BOTTOM_SHARE).roundToInt()
         if (list.paddingTop != top || list.paddingBottom != bottom) list.setPadding(0, top, 0, bottom)
-        if (layouts.size > 0) layouts.request(w, LyricsStyle.of(resources, frame.synced, gutterPx).copy(face = lyricsFace))
+        if (layouts.size > 0) layouts.request(w, LyricsStyle.of(resources, frame.synced, gutterPx, lighterLyrics).copy(face = lyricsFace))
     }
 
     private fun onLayoutsReady() {
@@ -931,6 +932,14 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         layouts.retry()
         settingsJob = scope.launch {
             val settings = context.graph.settings
+            launch {
+                settings.flow(Keys.PLAYER_ROUNDED).collect { lighter ->
+                    if (lighter != lighterLyrics) {
+                        lighterLyrics = lighter
+                        requestLayouts()
+                    }
+                }
+            }
             launch {
                 settings.flow(Keys.LYRICS_FLEX).collectLatest { on ->
                     val face = if (on) LyricsFont.load(context) else null

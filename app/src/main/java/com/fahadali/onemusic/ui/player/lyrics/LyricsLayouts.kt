@@ -41,7 +41,7 @@ data class LyricsStyle(
     val face: Typeface? = null,
 ) {
     companion object {
-        fun of(resources: Resources, synced: Boolean, gutterPx: Int): LyricsStyle {
+        fun of(resources: Resources, synced: Boolean, gutterPx: Int, lighter: Boolean = false): LyricsStyle {
             val dm = resources.displayMetrics
             fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, dm)
             fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, dm)
@@ -49,7 +49,11 @@ data class LyricsStyle(
                 synced = synced,
                 textSizePx = sp(if (synced) LyricsMotion.SYNCED_SIZE_SP else LyricsMotion.UNSYNCED_SIZE_SP),
                 lineHeightPx = sp(if (synced) LyricsMotion.SYNCED_LINE_HEIGHT_SP else LyricsMotion.UNSYNCED_LINE_HEIGHT_SP),
-                weight = if (synced) LyricsMotion.SYNCED_WEIGHT else LyricsMotion.UNSYNCED_WEIGHT,
+                weight = when {
+                    !synced -> LyricsMotion.UNSYNCED_WEIGHT
+                    lighter -> LyricsMotion.LIGHTER_SYNCED_WEIGHT
+                    else -> LyricsMotion.SYNCED_WEIGHT
+                },
                 trackingEm = if (synced) LyricsMotion.SYNCED_TRACKING_EM else 0f,
                 backingSizePx = sp(LyricsMotion.BACKING_SIZE_SP),
                 backingLineHeightPx = sp(LyricsMotion.BACKING_LINE_HEIGHT_SP),

@@ -28,7 +28,6 @@
 
     <!-- Storage and data page (Settings > General). -->
     <string name="settings_storage">Storage and data</string>
-    <string name="storage_summary">Played songs, backup, history and hidden folders</string>
     <string name="storage_group_backup">Backup</string>
     <string name="storage_backup">Back up now</string>
     <string name="storage_backup_summary">Save your playlists, favourites, settings and history to a file.</string>

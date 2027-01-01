@@ -64,7 +64,8 @@ class LyricsLayoutsTest {
         val layout = requireNotNull(layouts.at(0)).main
         assertTrue(layout.lineCount >= 2)
         assertTrue(layout.getLineBottom(0) >= layout.getLineBaseline(0) + layout.paint.fontMetricsInt.descent)
-        assertEquals(700, style.weight)
+        assertEquals(800, style.weight)
+        assertEquals(700, LyricsStyle.of(context.resources, synced = true, gutterPx = 60, lighter = true).weight)
     }
 
     @Test

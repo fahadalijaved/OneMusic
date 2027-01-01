@@ -158,10 +158,16 @@ class NowPlayingPanelTest {
             Screens.settle(500)
             val page = a.sheet().findViewById<PlayerPageLayout>(R.id.np_column)
             val settings = a.graph.settings
-            for (on in listOf(false, true)) {
+            assertFalse(settings[Keys.PLAYER_ROUNDED])
+            for (on in listOf(false, true, false)) {
+                settings[Keys.PLAYER_ROUNDED] = on
                 settings[Keys.PLAYER_ORDER] = if (on) emptyList() else listOf("progress", "playback", "actions", "volume")
                 for (key in Keys.playerSwitches + Keys.PLAYER_VOLUME + Keys.PLAYER_FAVOURITE) settings[key] = on
                 Screens.settle(300)
+                for (id in listOf(R.id.info_title, R.id.np_head_title)) {
+                    val face = page.findViewById<android.widget.TextView>(id).typeface ?: android.graphics.Typeface.DEFAULT
+                    assertEquals(if (on) 700 else 400, face.weight)
+                }
                 assertEquals(on, page.withVolume)
                 assertEquals(on, page.places!!.options.top < page.places!!.transport.top)
                 for (id in listOf(R.id.np_favourite, R.id.np_shuffle, R.id.np_repeat, R.id.np_switch_slot)) {
@@ -170,7 +176,7 @@ class NowPlayingPanelTest {
                 for (id in listOf(R.id.np_previous, R.id.np_play, R.id.np_next, R.id.np_shuffle, R.id.np_repeat)) {
                     val ripple = page.findViewById<View>(id).background as android.graphics.drawable.RippleDrawable
                     val disc = ripple.findDrawableByLayerId(R.id.player_transport_disc)
-                    assertEquals(id != R.id.np_shuffle && id != R.id.np_repeat, disc != null)
+                    assertEquals(on && id != R.id.np_shuffle && id != R.id.np_repeat, disc != null)
                 }
                 val play = page.findViewById<View>(R.id.np_play)
                 assertEquals((play.parent as View).width / 2f, play.x + play.width / 2f, 2f)
