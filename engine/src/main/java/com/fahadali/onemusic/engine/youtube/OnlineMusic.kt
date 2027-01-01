@@ -525,7 +525,7 @@ object OnlineMusic {
             // liked without holding this page open behind the whole list —
             // see [syncLikedMusic] and MainViewModel's fetchLibrary.
             val liked = async { browseSongs(LIKED_MUSIC).getOrNull() }
-            val added = async { runCatching { songsPaged(LIBRARY_SONGS) }.getOrDefault(emptyList()) }
+            val added = async { runCatching { songsPaged(LIBRARY_SONGS, LIBRARY_PAGES) }.getOrDefault(emptyList()) }
             val shelves = LIBRARY_FEEDS
                 .map { (title, browseId) ->
                     async {
@@ -841,33 +841,30 @@ object OnlineMusic {
      * Every track behind a browse id, following continuations.
      *
      * A playlist page returns its first ~100 rows and a token for the rest, so
-     * a long list otherwise arrives silently truncated. Capped at
-     * [MAX_PAGES] so a runaway feed can't hold the UI open forever, and a
-     * failed page keeps whatever was already collected.
+     * a long list otherwise arrives silently truncated. Capped at [most]
+     * pages so a runaway feed can't hold the UI open forever, and a failed
+     * page keeps whatever was already collected.
      *
      * Holds its caller until the last page lands, so it belongs behind things
      * nobody is watching — the library sync, an artist's back catalogue. For
      * anything a screen is waiting on, use [browseSongs] and [moreSongs].
      */
-    private suspend fun songsPaged(browseId: String): List<Song> {
+    private suspend fun songsPaged(browseId: String, most: Int = MAX_PAGES): List<Song> {
         val out = LinkedHashMap<String, Song>()
         var response = Innertube.browse(browseId)
         if (browseId.startsWith("MPREb")) {
             val albumRows = InnertubeParser.collectSongsDeep(response).size
             albumPlaylistOf(response, albumRows)?.let { response = it }
         }
-        var page = 1
         // Named by the first page alone; see [InnertubeParser.podcastShow].
         val show = InnertubeParser.podcastShow(response)
-        while (true) {
+        followPages(response, most, { Innertube.browseContinuation(it) }) { page ->
             // Same shelf-scoping as pageOf: a playlist (Liked Music and the
             // Library Songs auto-playlist included) is read from its own
             // shelf so a trailing "Suggested tracks" shelf never joins in.
-            val shelf = InnertubeParser.parsePlaylistShelf(response)
-            (shelf?.songs ?: InnertubeParser.collectSongsDeep(response, show)).forEach { out[it.videoId] = it }
-            val token = shelf?.continuation ?: InnertubeParser.continuationToken(response)
-            if (token == null || page++ >= MAX_PAGES) break
-            response = runCatching { Innertube.browseContinuation(token) }.getOrNull() ?: break
+            val shelf = InnertubeParser.parsePlaylistShelf(page)
+            (shelf?.songs ?: InnertubeParser.collectSongsDeep(page, show)).forEach { out[it.videoId] = it }
+            shelf?.continuation ?: InnertubeParser.continuationToken(page)
         }
         return out.values.toList()
     }
@@ -881,26 +878,46 @@ object OnlineMusic {
      * so collecting the full bounded set before publishing is preferable to a
      * shelf that looks complete and silently is not.
      */
-    private suspend fun itemsPaged(browseId: String, params: String? = null): List<ShelfItem> {
+    private suspend fun itemsPaged(browseId: String, params: String? = null, most: Int = MAX_PAGES): List<ShelfItem> {
         val out = LinkedHashMap<String, ShelfItem>()
-        var response = Innertube.browse(browseId, params)
-        var page = 1
-        while (true) {
-            val parsed = InnertubeParser.parseLibraryItemPage(response)
+        followPages(Innertube.browse(browseId, params), most, { Innertube.browseContinuation(it) }) { page ->
+            val parsed = InnertubeParser.parseLibraryItemPage(page)
             parsed.items.forEach { item ->
                 val key = item.browseId ?: item.videoId ?: "${item.title}\n${item.subtitle}"
                 out.putIfAbsent(key, item)
             }
-            val token = parsed.continuation ?: break
-            if (page++ >= MAX_PAGES) break
-            response = runCatching { Innertube.browseContinuation(token) }.getOrNull() ?: break
+            parsed.continuation
         }
         return out.values.toList()
     }
 
-    private suspend fun libraryItemsPaged(browseId: String): List<ShelfItem> = itemsPaged(browseId, null)
+    /**
+     * Hands [first] and each page after it to [read], which says where the
+     * next one is. Ends with the list, after [most] pages, at a page that does
+     * not come, and at one that points back to a page already read.
+     */
+    internal suspend fun <T : Any> followPages(first: T, most: Int, load: suspend (String) -> T, read: (T) -> String?) {
+        val seen = HashSet<String>()
+        var page = first
+        while (true) {
+            val token = read(page) ?: return
+            if (seen.size + 1 >= most || !seen.add(token)) return
+            page = try {
+                load(token)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                return
+            }
+        }
+    }
+
+    private suspend fun libraryItemsPaged(browseId: String): List<ShelfItem> = itemsPaged(browseId, null, LIBRARY_PAGES)
 
     const val MAX_PAGES = 10
+
+    /** The listener's own library is read to its end (10,000 songs, 2,500 albums); this only stops a feed that has none. */
+    private const val LIBRARY_PAGES = 100
 
     /**
      * Liked Music: the `LM` auto-playlist, addressed as a playlist browse id.
