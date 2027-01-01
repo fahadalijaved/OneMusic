@@ -51,7 +51,7 @@ object PlaylistFiles {
 
     /** What [bytes], from a file called [fileName], hold; null when it is no playlist, or an empty one. */
     fun read(fileName: String, bytes: ByteArray): PlaylistFile? {
-        val text = decode(bytes).trimStart('﻿')
+        val text = decode(bytes).trimStart('\uFEFF')
         val base = fileName.substringAfterLast('/').substringBeforeLast('.').trim()
         val read = if (text.trimStart().startsWith("{")) readSmpl(text, base) else readM3u(text, base)
         return read?.takeIf { it.entries.isNotEmpty() }

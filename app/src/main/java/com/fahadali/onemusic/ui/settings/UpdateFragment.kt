@@ -1,14 +1,12 @@
 package com.fahadali.onemusic.ui.settings
 
 import android.animation.ValueAnimator
-import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Outline
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
-import android.text.format.DateUtils
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
@@ -169,17 +167,7 @@ class UpdateFragment : Fragment(R.layout.fragment_update) {
     }
 
     private fun onMenu(item: MenuItem): Boolean {
-        val ctx = requireContext()
-        if (item.itemId == R.id.update_menu_auto) {
-            SettingsActivity.open(requireActivity(), SettingsActivity.Page.UPDATE_AUTO)
-            return true
-        }
-        val looked = ctx.graph.device[DeviceKeys.UPDATE_LOOKED]
-        val lines = listOfNotNull(
-            getString(R.string.update_last_text, BuildConfig.VERSION_NAME, whenSaid(ctx, installedAt(ctx))),
-            if (looked > 0L) getString(R.string.update_checked, whenSaid(ctx, looked)) else null,
-        )
-        OneDialog(ctx).setTitle(R.string.update_last).setMessage(lines.joinToString("\n\n")).setPositiveButton(android.R.string.ok, null).show()
+        SettingsActivity.open(requireActivity(), if (item.itemId == R.id.update_menu_auto) SettingsActivity.Page.UPDATE_AUTO else SettingsActivity.Page.UPDATE_LAST)
         return true
     }
 
@@ -360,7 +348,7 @@ class UpdateFragment : Fragment(R.layout.fragment_update) {
         view.findViewById<View>(R.id.update_progress).isVisible = line != null
         view.findViewById<TextView>(R.id.update_line).run {
             // Not every percent aloud.
-            ViewCompat.setAccessibilityLiveRegion(this, if (fetching != null) View.ACCESSIBILITY_LIVE_REGION_NONE else View.ACCESSIBILITY_LIVE_REGION_POLITE)
+            ViewCompat.setAccessibilityLiveRegion(this, if (fetching != null) ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE else ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
             text = line
         }
         view.findViewById<TextView>(R.id.update_amount).run {
@@ -470,10 +458,5 @@ class UpdateFragment : Fragment(R.layout.fragment_update) {
         private val FOUND = PathInterpolator(0.7f, 0f, 0.83f, 0.83f)
 
         /** A day and a time, "31 Dec, 10:21". */
-        private fun whenSaid(context: Context, at: Long): String =
-            DateUtils.formatDateTime(context, at, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH)
-
-        private fun installedAt(context: Context): Long =
-            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
     }
 }

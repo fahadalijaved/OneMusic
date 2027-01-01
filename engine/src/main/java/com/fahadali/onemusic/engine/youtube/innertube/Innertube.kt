@@ -570,6 +570,9 @@ object Innertube {
             formData?.let { values -> putJsonObject("formData") { putJsonArray("selectedValues") { values.forEach { add(it) } } } }
         }
 
+    /** Where an address of music.youtube.com leads ([InnertubeParser.parseResolvedPage]). */
+    suspend fun resolve(url: String): JsonObject = postMusic("navigation/resolve_url") { put("url", url) }
+
     /**
      * The same page as [browse], asked as the Android Music client.
      *

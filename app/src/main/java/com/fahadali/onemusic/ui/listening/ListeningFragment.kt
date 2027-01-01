@@ -2,7 +2,6 @@ package com.fahadali.onemusic.ui.listening
 
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -20,7 +19,10 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.onemusic.R
@@ -29,6 +31,7 @@ import com.fahadali.onemusic.engine.library.resolveListened
 import com.fahadali.onemusic.engine.model.PlaybackSourceType
 import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.engine.playback.queue.QueueSource
+import com.fahadali.onemusic.engine.soundtrack.Mood
 import com.fahadali.onemusic.engine.stats.Heard
 import com.fahadali.onemusic.engine.stats.ListeningPeriod
 import com.fahadali.onemusic.engine.stats.ListeningSummary
@@ -36,24 +39,29 @@ import com.fahadali.onemusic.engine.stats.StoredBucket
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.share.ListeningCard
 import com.fahadali.onemusic.share.ShareFiles
+import com.fahadali.onemusic.ui.browse.BrowseKind
+import com.fahadali.onemusic.ui.browse.BrowsePageFragment
 import com.fahadali.onemusic.ui.common.Artwork
 import com.fahadali.onemusic.ui.common.Chips
-import com.fahadali.onemusic.ui.common.EmptyStateView
 import com.fahadali.onemusic.ui.common.Haptics
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
+import com.fahadali.onemusic.ui.common.aboveFloating
 import com.fahadali.onemusic.ui.common.dissolveAtEnds
 import com.fahadali.onemusic.ui.common.leaveTopRoom
-import com.fahadali.onemusic.ui.common.present
+import com.fahadali.onemusic.ui.common.lit
 import com.fahadali.onemusic.ui.common.seeThroughBar
 import com.fahadali.onemusic.ui.common.snack
 import com.fahadali.onemusic.ui.detail.OpenedPage
 import com.fahadali.onemusic.ui.detail.PageAddress
 import com.fahadali.onemusic.ui.library.SongPages
 import com.fahadali.onemusic.ui.shell.openPage
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.temporal.WeekFields
 import java.util.Locale
 
@@ -67,7 +75,6 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
     override val layout: Int get() = R.layout.activity_listening
 
     private var list: RecyclerView by ofView()
-    private var empty: EmptyStateView by ofView()
     private var words: ListeningText by ofView()
     private var adapter: Page by ofView()
     private var months: List<StoredBucket>? = null
@@ -83,13 +90,17 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
     private var rising: Float? = null
     private var riser: ValueAnimator? = null
 
+    /** Music for today is right under the headline and not at the end: the page was opened for it. */
+    private var musicFirst = false
+
+    private val maker: SoundtrackMaker by viewModels { SoundtrackMaker.Factory }
+
     override fun onPage(view: View, saved: Bundle?) {
         words = ListeningText(resources)
         adapter = Page()
-        period = saved?.getString(KEY_PERIOD)?.let(ListeningPeriod::valueOf) ?: ListeningPeriod.MONTH
+        period = (saved ?: arguments)?.getString(KEY_PERIOD)?.let(ListeningPeriod::valueOf) ?: ListeningPeriod.MONTH
         allSongs = saved?.getBoolean(KEY_ALL) ?: false
         callIt(getString(R.string.listening_title))
-        empty = view.findViewById(R.id.listening_empty)
         list = view.findViewById(R.id.listening_list)
         list.dissolveAtEnds(underBar = true)
         list.layoutManager = LinearLayoutManager(requireContext())
@@ -98,6 +109,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
             if (right - left != oldRight - oldLeft && summary != null && wide() != adapter.wide) v.post { if (this.view != null) show(animate = false) }
         }
         letThrough()
+        musicFirst = arguments?.getBoolean(KEY_MUSIC_FIRST) == true
         if (saved == null && ValueAnimator.areAnimatorsEnabled()) {
             telling = true
             rising = 0f
@@ -107,7 +119,12 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
             })
         }
         list.itemAnimator = null
-        chrome.keepInView(empty)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { maker.making.collect { SoundtrackCard.mark(list, it) } }
+                maker.made.collect(::tell)
+            }
+        }
         chrome.floatBar(list, setTopRoom = list::leaveTopRoom)
         onceBarIsSetUp {
             share = frame.toolbar.menu.add(Menu.NONE, R.id.menu_share, 0, R.string.menu_share).apply {
@@ -146,19 +163,12 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         val now = ListeningSummary.of(months, period, LocalDate.now(), WeekFields.of(Locale.getDefault()).firstDayOfWeek)
         summary = now
         val nothing = months.all { it.days.values.sum() < ListeningSummary.ENOUGH_MS }
-        empty.present(nothing)
-        list.present(!nothing)
         share?.isVisible = !now.empty
         playable = now.songs.isNotEmpty()
-        if (nothing) {
-            empty.bind(R.string.listening_empty_title, R.string.listening_empty_text)
-            requireContext().getColor(R.color.brief_fine).let { empty.tint(it, requireContext().getColor(R.color.brief_text), it) }
-            return
-        }
         val wide = wide()
         val side = resources.getDimensionPixelSize(if (wide) R.dimen.listening_side_wide else R.dimen.listening_side)
         list.setPadding(side, list.paddingTop, side, list.paddingBottom)
-        adapter.show(rowsOf(now, wide), wide, animate)
+        adapter.show(if (nothing) listOf(Row.First) + music(SoundtrackCard.AT_FIRST) else rowsOf(now, wide), wide, animate)
     }
 
     /** Room for two columns: unfolded, a tablet, a phone on its side. */
@@ -204,9 +214,11 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         add(Row.Periods)
         if (s.empty) {
             add(Row.Nothing)
+            addAll(music())
             return@buildList
         }
         add(Row.Hero(s))
+        if (musicFirst) addAll(music())
         val days = listOf(Row.Saying(words.best(s)), Row.Card(Row.Days(s)), Row.Card(Row.Figures(s)))
         val songs = if (s.songs.isEmpty()) emptyList() else {
             val action = if (s.songs.size > FEW) getString(if (allSongs) R.string.listening_show_less else R.string.listening_show_all) else null
@@ -226,13 +238,22 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
             Row.Card(Row.Heading(getString(R.string.listening_by_hour)), Row.Hours(s)),
         )
         if (wide) add(Row.Columns(days + artists + albums, songs + hours)) else addAll(days + songs + artists + albums + hours)
+        if (!musicFirst) addAll(music())
         add(Row.Note)
     }
+
+    private fun music(cards: List<SoundtrackCard> = SoundtrackCard.entries) = listOf(
+        Row.Saying(getString(R.string.soundtrack_says)),
+        Row.Card(Row.Heading(getString(R.string.soundtrack_title)), Row.Mixes(Mood.at(LocalTime.now().hour), cards)),
+    )
 
     /** What the page is made of. [loose]: it lies on the page itself, in line with what is on the cards. */
     private sealed class Row(val loose: Boolean = false) {
         data object Periods : Row()
         data object Nothing : Row(loose = true)
+
+        /** In place of the headline while nothing was ever played. */
+        data object First : Row(loose = true)
         data object Note : Row(loose = true)
         class Hero(val summary: ListeningSummary) : Row(loose = true)
 
@@ -250,6 +271,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         class Heading(val title: String, val action: String? = null) : Row()
         class Song(val index: Int, val heard: Heard) : Row()
         class Shelf(val heard: List<Heard>, val round: Boolean) : Row()
+        class Mixes(val mood: Mood, val cards: List<SoundtrackCard>) : Row()
     }
 
     private class Holder(view: View) : RecyclerView.ViewHolder(view)
@@ -279,9 +301,14 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
 
         override fun onBindViewHolder(holder: Holder, position: Int) = bind(holder.itemView, rows[position])
 
+        /** A row that was only out of sight comes back as it was: its ring may have stopped meanwhile. */
+        override fun onViewAttachedToWindow(holder: Holder) {
+            (holder.itemView as? ViewGroup)?.let { SoundtrackCard.mark(it, maker.making.value) }
+        }
+
         private fun kindOf(row: Row): Int = when (row) {
             Row.Periods -> R.layout.item_listening_periods
-            is Row.Hero -> R.layout.item_listening_hero
+            is Row.Hero, Row.First -> R.layout.item_listening_hero
             is Row.Saying -> R.layout.item_listening_saying
             is Row.Card -> CARD
             is Row.Columns -> COLUMNS
@@ -289,7 +316,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
             is Row.Days, is Row.Hours -> R.layout.item_listening_bars
             is Row.Heading -> R.layout.item_library_section_action
             is Row.Song -> R.layout.item_listening_song
-            is Row.Shelf -> R.layout.item_listening_shelf
+            is Row.Shelf, is Row.Mixes -> R.layout.item_listening_shelf
             Row.Nothing, Row.Note -> R.layout.item_library_caption
         }
 
@@ -333,6 +360,10 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
                     textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 }
                 is Row.Hero -> bindHero(view, row.summary)
+                Row.First -> {
+                    view.findViewById<TextView>(R.id.listening_total).setText(R.string.listening_empty_title)
+                    view.findViewById<TextView>(R.id.listening_compared).run { setText(R.string.listening_empty_text); isVisible = true }
+                }
                 is Row.Saying -> (view as TextView).text = row.words
                 is Row.Card -> fill(view as LinearLayout, row.rows)
                 is Row.Columns -> {
@@ -345,6 +376,10 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
                 is Row.Heading -> bindHeading(view, row)
                 is Row.Song -> bindSong(view, row)
                 is Row.Shelf -> bindShelf(view, row)
+                is Row.Mixes -> {
+                    val room = list.width - list.paddingLeft - list.paddingRight - 2 * resources.getDimensionPixelSize(R.dimen.brief_card_inner)
+                    SoundtrackCard.fill(view.findViewById(R.id.listening_shelf), row.cards, row.mood, maker.making.value, room) { play(it, row.mood) }
+                }
             }
         }
     }
@@ -425,7 +460,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         label.setPaddingRelative(0, 0, label.paddingEnd, 0)
         label.text = row.title
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE_SP)
-        label.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        label.typeface = OneUiFont.of(OneUiFont.SEMI_BOLD)
         label.setTextColor(view.context.getColor(R.color.brief_text))
         val apart = resources.getDimensionPixelSize(R.dimen.space_s)
         label.updateLayoutParams<LinearLayout.LayoutParams> {
@@ -504,6 +539,34 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         }
     }
 
+    private fun play(card: SoundtrackCard, mood: Mood) {
+        if (card.soundtrack == null) BrowsePageFragment.open(requireActivity(), BrowseKind.NEW_RELEASES, getString(BrowseKind.NEW_RELEASES.titleRes))
+        else maker.make(card, mood, getString(card.name(mood)))
+    }
+
+    /** What came of a tapped card; the listener may keep a mix that plays. */
+    private fun tell(made: SoundtrackMaker.Made) = when {
+        made.mix.songs.isEmpty() -> say(
+            when {
+                made.mix.missed -> R.string.soundtrack_failed
+                made.card == SoundtrackCard.YOUR_ARTISTS -> R.string.soundtrack_nothing_new
+                else -> R.string.soundtrack_too_early
+            },
+        )
+        !made.plays -> say(R.string.play_failed)
+        else -> Snackbar.make(list, getString(R.string.soundtrack_playing, made.name), Snackbar.LENGTH_LONG)
+            .setAction(R.string.soundtrack_save) { keep(made.name, made.mix.songs) }.aboveFloating(list).lit().show()
+    }
+
+    /** The mix as one of the listener's playlists, with its day: tomorrow's is another one. */
+    private fun keep(name: String, songs: List<Song>) {
+        val title = getString(R.string.soundtrack_saved_name, name, words.date(LocalDate.now()))
+        viewLifecycleOwner.lifecycleScope.launch {
+            val saved = requireContext().graph.playlists.create(title, songs) != null
+            say(if (saved) R.string.soundtrack_saved else R.string.soundtrack_save_failed)
+        }
+    }
+
     /** An artist's or album's page, found through the song of theirs heard most. */
     private fun open(heard: Heard, artist: Boolean) {
         val activity = requireActivity()
@@ -536,8 +599,12 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
     private fun say(text: Int) = list.snack(text)
 
     companion object {
-        private const val KEY_PERIOD = "listening:period"
+        /** Also an argument: the period the page opens with. */
+        const val KEY_PERIOD = "listening:period"
         private const val KEY_ALL = "listening:all"
+
+        /** An argument: Music for today comes first. */
+        const val KEY_MUSIC_FIRST = "listening:music_first"
 
         /** The rows that are made here and not from a layout. */
         private const val CARD = 1

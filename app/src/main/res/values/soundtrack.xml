@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music for today: the cards on Your listening that make a mix at a tap, and the daily brief outside the app. -->
+<resources>
+    <string name="soundtrack_says">What would you like to hear?</string>
+    <string name="soundtrack_title">Music for today</string>
+    <!-- On the cards, three short lines at most; each is also what the mix is called in the player and as a playlist. -->
+    <string name="soundtrack_new_to_you">Songs new to you</string>
+    <string name="soundtrack_long_mix">A long mix to sink into</string>
+    <string name="soundtrack_your_artists">New from your artists</string>
+    <string name="soundtrack_new_albums">New albums and singles</string>
+    <string name="soundtrack_mood_wake">Music to wake up to</string>
+    <string name="soundtrack_mood_focus">Music to help you focus</string>
+    <string name="soundtrack_mood_relax">Music to unwind to</string>
+    <string name="soundtrack_mood_sleep">Music to fall asleep to</string>
+    <!-- TalkBack, while a mix is being made. -->
+    <string name="soundtrack_making">Making it</string>
+    <string name="soundtrack_nothing_new">Nothing new from your artists right now.</string>
+    <string name="soundtrack_too_early">Play some more music first, then try again.</string>
+    <!-- TalkBack: what a tap on the card of new albums does. -->
+    <string name="soundtrack_open">Open</string>
+    <!-- %1$s: one of the cards above. -->
+    <string name="soundtrack_playing">Playing: %1$s</string>
+    <string name="soundtrack_save">Save</string>
+    <string name="soundtrack_failed">Couldn\'t get this music. Check your connection and try again.</string>
+    <!-- What a saved mix is called. %1$s: one of the cards above, %2$s: a day, "1 Jan". -->
+    <string name="soundtrack_saved_name">%1$s, %2$s</string>
+    <string name="soundtrack_saved">Saved to your playlists</string>
+    <string name="soundtrack_save_failed">Couldn\'t save it</string>
+
+    <!-- The daily brief: a card on the lock screen in the morning and in the evening. -->
+    <string name="brief_title">Daily brief</string>
+    <string name="brief_summary">On your lock screen: music for the day every morning, and your listening time every evening.</string>
+    <!-- The card's title: at most about 14 letters are shown. -->
+    <string name="brief_morning">Good morning</string>
+    <!-- Under the title when the card is opened. -->
+    <string name="brief_day_new_to_you">Songs new to you, like the ones you play most.</string>
+    <string name="brief_day_long_mix">A long mix made from the songs you play most.</string>
+    <string name="brief_day_your_artists">The newest songs from the artists you play most.</string>
+    <string name="brief_day_mood">A playlist for this time of day.</string>
+    <!-- On the first morning of a week. %1$s: 12 h 40 min. -->
+    <string name="brief_last_week">Last week you listened for %1$s.</string>
+    <!-- Under the time in the evening. -->
+    <string name="brief_evening_line">Your music today</string>
+    <!-- %1$s: 1 h 12 min. -->
+    <string name="brief_evening">You listened for %1$s today.</string>
+    <string name="brief_play">Play</string>
+    <string name="brief_play_relax">Play music to unwind to</string>
+
+    <dimen name="soundtrack_tile">140dp</dimen>
+    <dimen name="soundtrack_tile_gap">8dp</dimen>
+    <dimen name="soundtrack_tile_inner">14dp</dimen>
+    <dimen name="soundtrack_tile_corner">18dp</dimen>
+</resources>

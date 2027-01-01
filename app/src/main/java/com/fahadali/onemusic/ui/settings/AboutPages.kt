@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import androidx.annotation.LayoutRes
 import androidx.core.view.updatePadding
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
@@ -62,8 +63,8 @@ class LicencesFragment : SettingsPageFragment() {
     }
 }
 
-/** A long text to read, straight on the page (layout fragment_licence); it can be selected and copied. */
-abstract class ReadingFragment : Fragment(R.layout.fragment_licence) {
+/** A long text to read, straight on the page ([layout]: one that scrolls); it can be selected and copied. */
+abstract class ReadingFragment(@LayoutRes layout: Int = R.layout.fragment_licence) : Fragment(layout) {
 
     protected fun show(text: CharSequence) {
         view?.findViewById<TextView>(R.id.licence_text)?.text = text

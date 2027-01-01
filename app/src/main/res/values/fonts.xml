@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One UI's own font, by the name the phone knows it by (see OneUiFont). Elsewhere the phone's default font shows. -->
+    <string name="one_ui_font" translatable="false">sec-roboto-light</string>
+</resources>

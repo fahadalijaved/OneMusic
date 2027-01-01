@@ -66,6 +66,16 @@ class PlaylistStoreTest {
     }
 
     @Test
+    fun aSavedPlaylistKeepsItsOwnCoverAndOlderFilesHaveNone() = runBlocking {
+        val first = store()
+        val id = first.create("Saved", listOf(song("a")), source = "VLPLabc", cover = "https://yt3.googleusercontent.com/c")!!
+        assertTrue(first.flush())
+        assertEquals("https://yt3.googleusercontent.com/c", store().get(id)!!.cover)
+        file.writeText(file.readText().replace(Regex(""","cover":"[^"]*""""), ""))
+        assertEquals(listOf("VLPLabc", null), store().get(id)!!.let { listOf(it.source, it.cover) })
+    }
+
+    @Test
     fun addCountsSongsAlreadyThereUnlessDuplicatesAreAllowed() = runBlocking {
         val store = store()
         val id = store.create("Mix", listOf(song("a")))!!

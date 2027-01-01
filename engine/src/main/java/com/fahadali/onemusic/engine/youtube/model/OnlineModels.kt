@@ -205,6 +205,8 @@ data class LibraryPage(
      * [com.fahadali.onemusic.engine.youtube.LikeState]; never stored as page state.
      */
     val likedContinuation: String? = null,
+    /** [librarySongs] or [shelves] go on beyond what a quick look takes. */
+    val cut: Boolean = false,
 ) {
     val isEmpty: Boolean
         get() = likedSongs.isEmpty() && librarySongs.isEmpty() && shelves.isEmpty()

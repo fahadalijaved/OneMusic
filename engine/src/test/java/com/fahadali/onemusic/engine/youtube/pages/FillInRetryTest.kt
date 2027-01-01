@@ -61,6 +61,21 @@ class FillInRetryTest {
     }
 
     @Test
+    fun aPageWhoseSongsAreAllGoneDoesNotEndTheWalk() = runTest {
+        val pages = mapOf("t1" to SongPage(emptyList(), "t2"), "t2" to SongPage(listOf(song("b")), null))
+        val grown = fillIn(FilledPage(listOf(song("a")), continuation = "t1"), null, { pages[it] }).toList()
+        assertEquals(listOf("a", "b"), grown.single().songs.map { it.videoId })
+    }
+
+    @Test
+    fun aFeedOfEmptyPagesEnds() = runTest {
+        var calls = 0
+        val grown = fillIn(FilledPage(listOf(song("a")), continuation = "t0"), null, { calls++; SongPage(emptyList(), "t$calls") }).toList()
+        assertEquals(emptyList<FilledPage>(), grown)
+        assertEquals(EMPTY_PAGES, calls)
+    }
+
+    @Test
     fun suggestionsGrowApartFromTheSongs() = runTest {
         val first = FilledPage(listOf(song("a")), continuation = "t1")
         val grown = fillIn(first, null, { SongPage(emptyList(), null, suggested = listOf(song("a"), song("s"))) }).toList()

@@ -1,8 +1,8 @@
 package com.fahadali.onemusic.ui.player.lyrics
 
+import android.annotation.SuppressLint
 import android.content.res.Resources
 import android.graphics.Typeface
-import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
@@ -11,6 +11,7 @@ import android.util.TypedValue
 import com.fahadali.onemusic.engine.lyrics.LyricAlignment
 import com.fahadali.onemusic.engine.lyrics.LyricLine
 import com.fahadali.onemusic.engine.lyrics.isSectionHeader
+import com.fahadali.onemusic.ui.common.OneUiFont
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -214,11 +215,7 @@ class LyricsLayouts(private val scope: CoroutineScope, var worker: CoroutineDisp
                     typeface = face
                     setFontVariationSettings("'wght' $weight")
                 } else {
-                    typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                        Typeface.create(Typeface.DEFAULT, weight, false)
-                    } else {
-                        Typeface.DEFAULT_BOLD
-                    }
+                    typeface = OneUiFont.of(weight)
                 }
             }
             val main = paint(style.textSizePx, style.weight, style.trackingEm)
@@ -269,6 +266,7 @@ class LyricsLayouts(private val scope: CoroutineScope, var worker: CoroutineDisp
         }
 
         /** Lays [text] out [width] wide, [lineHeightPx] a row, flush with the right edge when [right]. */
+        @SuppressLint("WrongConstant") // The same number under its name from before Android 10.
         private fun layout(text: String, paint: TextPaint, width: Int, lineHeightPx: Float, right: Boolean): StaticLayout {
             val rtl = isRtl(text)
             val alignment = if (right == rtl) Layout.Alignment.ALIGN_NORMAL else Layout.Alignment.ALIGN_OPPOSITE

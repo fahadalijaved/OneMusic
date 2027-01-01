@@ -156,7 +156,7 @@ class AddToPlaylistActivity : AppCompatActivity(), LibraryListAdapter.Listener {
 
     private fun model(text: RowWords, playlists: List<Playlist>, library: LibraryState.Ready?, online: AddToPlaylistRows.Online?, favourites: Boolean): ListModel =
         AddToPlaylistRows.model(playlists, { playlist ->
-            listOfNotNull(library?.let { here -> playlist.entries.firstNotNullOfOrNull { here.resolve(it.song)?.thumbnailUrl } })
+            listOfNotNull(playlist.cover ?: library?.let { here -> playlist.entries.firstNotNullOfOrNull { here.resolve(it.song)?.thumbnailUrl } })
         }, online, text, favourites)
 
     /** Does [add] and says what it answers, if anything, whether or not the page is still there: YouTube Music may take a moment. */

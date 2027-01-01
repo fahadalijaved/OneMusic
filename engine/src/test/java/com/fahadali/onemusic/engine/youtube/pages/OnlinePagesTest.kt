@@ -71,6 +71,70 @@ class OnlinePagesTest {
     private val List<PageState>.readyPages get() = filterIsInstance<PageState.Ready>()
 
     @Test
+    fun `the whole of a playlist is every page of it, or nothing`() = runTest {
+        // Twelve pages of songs, the seventh lost once on the way; one song is in it twice, as two entries.
+        var lost = false
+        fun page(n: Int) = SongPage(listOf(song("p$n"), song("same").copy(setVideoId = "entry$n")), if (n < 12) "${n + 1}" else null)
+        val fetch = fetchers(songs = { Result.success(page(1)) }, more = { if (it == "7" && !lost) { lost = true; Result.failure(IOException()) } else Result.success(page(it.toInt())) })
+        val all = OnlinePages(fetch, cache(), accountKey = { "a" }).whole("VLPL1", "cover").getOrThrow()
+        assertEquals(24, all.size)
+        assertEquals("cover", all.last().thumbnailUrl)
+        val broken = fetchers(songs = { Result.success(page(1)) }, more = { if (it == "7") Result.failure(IOException()) else Result.success(page(it.toInt())) })
+        assertTrue(OnlinePages(broken, cache(), accountKey = { "a" }).whole("VLPL1").isFailure)
+        assertTrue(OnlinePages(fetch, cache(), accountKey = { "a" }, online = { false }).whole("VLPL1").isFailure)
+        val gone = fetchers(songs = { Result.success(page(1)) }, more = { Result.success(if (it == "7") SongPage(emptyList(), "8") else page(it.toInt())) })
+        assertEquals("a page whose songs are all gone is not the end", 22, OnlinePages(gone, cache(), accountKey = { "a" }).whole("VLPL1").getOrThrow().size)
+    }
+
+    @Test
+    fun `an album shared as its playlist opens as the album`() = runTest {
+        val asked = ArrayList<String>()
+        val fetch = fetchers(songs = { asked += it; Result.success(SongPage(listOf(song("s1")), null, header = BrowseHeader("Views", "Album", null))) })
+        fun pages(album: Result<String?>) = OnlinePages(fetch.copy(pageAt = { assertEquals("playlist?list=OLAK5uy_mm", it); album }), null, accountKey = { "a" })
+        val page = pages(Result.success("MPREb_views")).open(OnlineTarget.of("VLOLAK5uy_mm")).toList().readyPages.last().page
+        assertEquals(listOf("MPREb_views", BrowseType.ALBUM, "Views"), listOf(page.browseId, page.type, page.title))
+        pages(Result.failure(IOException())).open(OnlineTarget.of("VLOLAK5uy_mm")).toList()
+        assertEquals("else the playlist itself", listOf("MPREb_views", "VLOLAK5uy_mm"), asked)
+    }
+
+    @Test
+    fun `a podcast shared as its playlist opens as the podcast`() = runTest {
+        val asked = ArrayList<String>()
+        val show = SongPage(listOf(song("e1")), null, header = BrowseHeader("The Archive", "Podcast", "cover"))
+        fun pages(leads: String?, own: Result<SongPage> = Result.success(show), list: SongPage = SongPage(listOf(song("e1"), song("e2")), null)): OnlinePages {
+            asked.clear()
+            val fetch = fetchers(songs = { asked += it; if (it.startsWith("MPSP")) own else Result.success(list) })
+            return OnlinePages(fetch.copy(pageAt = { asked += it; Result.success(leads) }), null, accountKey = { "a" })
+        }
+        suspend fun OnlinePages.shared() = open(OnlineTarget.of("VLPLx")).toList().readyPages.last().page
+        val page = pages("MPSPPLx").shared()
+        assertEquals(listOf("MPSPPLx", BrowseType.OTHER, "The Archive", "cover"), listOf(page.browseId, page.type, page.title, page.thumbnailUrl))
+        assertEquals(listOf("VLPLx", "playlist?list=PLx", "MPSPPLx"), asked)
+        // The podcast's page doesn't come, or it is none: the list as it is.
+        assertEquals("VLPLx" to BrowseType.PLAYLIST, pages("MPSPPLx", own = Result.failure(IOException())).shared().let { it.browseId to it.type })
+        assertEquals("VLPLx", pages("VLPLx").shared().browseId)
+        // A playlist with a name asks nothing more.
+        assertEquals("Mine", pages("MPSPPLx", list = SongPage(listOf(song("s")), null, header = BrowseHeader("Mine", "", null))).shared().title)
+        assertEquals(listOf("VLPLx"), asked)
+    }
+
+    @Test
+    fun `a channel's name leads to its page`() = runTest {
+        val asked = ArrayList<String>()
+        fun pages(leads: Result<String?>, online: Boolean = true) =
+            OnlinePages(fetchers().copy(pageAt = { asked += it; leads }), null, accountKey = { "a" }, online = { online })
+        assertEquals(OnlineTarget(BrowseType.ARTIST, "UCabc"), pages(Result.success("UCabc")).channel("@some.one"))
+        pages(Result.success(null)).channel("@\u0641")
+        assertEquals(listOf("@some.one", "@%D9%81"), asked)
+        assertEquals(null, pages(Result.success(null)).channel("@nobody"))
+        assertEquals(null, pages(Result.success("MPREb_1")).channel("@album"))
+        assertEquals(null, pages(Result.failure(IOException())).channel("@lost"))
+        val before = asked.size
+        assertEquals(null, pages(Result.success("UCabc"), online = false).channel("@some.one"))
+        assertEquals("nothing asked offline", before, asked.size)
+    }
+
+    @Test
     fun loadingCarriesTheTappedCardThenThePageFollows() = runTest {
         val pages = OnlinePages(fetchers(), null, { "a1" })
         val target = OnlineTarget.of("MPREb_1", title = "Card title", art = "card-art")

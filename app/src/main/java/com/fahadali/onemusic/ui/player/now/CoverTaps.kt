@@ -9,6 +9,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.Haptics
+import com.fahadali.onemusic.ui.common.OneUiFont
 
 /**
  * Taps on the cover. One opens the lyrics in its place, or, on the small cover they leave, brings it back ([tap]): at once, with a tick.
@@ -31,7 +32,7 @@ class CoverTaps(
 
     private val said = TextView(slot.context).apply {
         textSize = 16f
-        typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        typeface = OneUiFont.of(OneUiFont.SEMI_BOLD)
         setTextColor(0xFFFFFFFF.toInt())
         setBackgroundResource(R.drawable.cover_jump)
         val side = resources.getDimensionPixelSize(R.dimen.space_l)

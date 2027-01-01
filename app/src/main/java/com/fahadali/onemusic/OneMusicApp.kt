@@ -12,6 +12,7 @@ import coil3.intercept.Interceptor
 import coil3.request.CachePolicy
 import coil3.request.ImageResult
 import coil3.request.allowHardware
+import com.fahadali.onemusic.brief.DailyBrief
 import com.fahadali.onemusic.engine.playback.PlaybackDependencies
 import com.fahadali.onemusic.engine.runtime.NetworkState
 import com.fahadali.onemusic.engine.runtime.network
@@ -63,6 +64,7 @@ class OneMusicApp : Application(), PlaybackDependencies.Provider, SingletonImage
             graph.smartPlaylists.start(graph.appScope)
         }
         graph.appScope.launch { graph.settings.flow(Keys.RELEASE_ALERTS).collect { on -> ReleaseAlerts.follow(this@OneMusicApp, on) } }
+        graph.appScope.launch { graph.settings.flow(Keys.DAILY_BRIEF).collect { on -> DailyBrief.follow(this@OneMusicApp, on) } }
         graph.appScope.launch {
             if (WidgetStore.nothingPlays(this@OneMusicApp)) {
                 MusicWidgets.update(this@OneMusicApp)

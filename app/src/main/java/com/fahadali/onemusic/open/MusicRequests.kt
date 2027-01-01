@@ -45,6 +45,8 @@ class MusicRequests(
     private val smart: suspend (SmartList) -> List<Song> = { emptyList() },
     /** Plays a page of YouTube Music's (an album, a playlist, an artist), by its browse id, from its first song; false when it can't. */
     private val page: suspend (String, QueueSource) -> Boolean = { _, _ -> false },
+    /** YouTube Music's song with this id; null when it can't be had. */
+    private val song: suspend (String) -> Song? = { null },
 ) {
 
     /** The songs [request] means: a playlist by name, else songs on the phone, else YouTube Music's answer. */
@@ -109,6 +111,12 @@ class MusicRequests(
             else -> PlaybackSourceType.PLAYLIST
         }
         return play(songs, QueueSource(title, type, key.takeIf { it != PlaylistTile.FAVOURITES }))
+    }
+
+    /** Plays the song [videoId], shared from YouTube Music; false when it can't be had. */
+    suspend fun playShared(videoId: String): Boolean {
+        val shared = song(videoId) ?: return false
+        return play(listOf(shared), QueueSource(app.getString(R.string.open_source_link), PlaybackSourceType.SEARCH))
     }
 
     /** Goes on with the queue (or, with none, plays the songs on the phone). */

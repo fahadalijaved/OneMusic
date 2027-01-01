@@ -22,6 +22,7 @@ import androidx.customview.widget.ExploreByTouchHelper
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.sound.Bands
 import com.fahadali.onemusic.ui.common.Haptics
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 import java.util.Locale
 import kotlin.math.abs
@@ -70,13 +71,14 @@ class EqualizerView @JvmOverloads constructor(context: Context, attrs: Attribute
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ThemeColors.textSecondary(context)
         textSize = resources.getDimension(R.dimen.equalizer_label)
+        typeface = OneUiFont.of(OneUiFont.REGULAR)
         textAlign = Paint.Align.CENTER
     }
     private val figure = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ThemeColors.card(context)
         textSize = resources.getDimension(R.dimen.equalizer_figure)
         textAlign = Paint.Align.CENTER
-        isFakeBoldText = true
+        typeface = OneUiFont.of(OneUiFont.BOLD)
     }
     private val curve = Path()
     private val fill = Path()

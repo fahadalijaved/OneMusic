@@ -21,12 +21,15 @@ import com.fahadali.onemusic.engine.download.DownloadCollection
 import com.fahadali.onemusic.engine.library.LibraryGroup
 import com.fahadali.onemusic.engine.library.Pin
 import com.fahadali.onemusic.engine.playback.isOnline
+import com.fahadali.onemusic.engine.runtime.NetworkState
+import com.fahadali.onemusic.engine.runtime.network
 import com.fahadali.onemusic.engine.youtube.model.BrowseType
 import com.fahadali.onemusic.engine.youtube.pages.OnlineTarget
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.browse.BrowseKind
 import com.fahadali.onemusic.ui.browse.BrowsePageFragment
 import com.fahadali.onemusic.ui.common.EmptyStateView
+import com.fahadali.onemusic.ui.common.aboveFloating
 import com.fahadali.onemusic.ui.common.runToEdges
 import com.fahadali.onemusic.ui.common.snack
 import com.fahadali.onemusic.ui.common.spinOver
@@ -285,8 +288,11 @@ class OnlineDetailFragment : OpenedPage(PageAddress.Kind.ONLINE), LibraryListAda
                 empty.setAction(R.string.ytm_try_again) { viewModel.retry() }
             }
             is OnlineDetailUi.Empty -> {
-                val title = if (ui.playlist) R.string.page_playlist_empty_title else R.string.online_page_empty_title
-                empty.bind(title, R.string.online_page_empty_text)
+                when {
+                    ui.gone -> empty.bind(R.string.online_page_error_title, R.string.online_page_gone_text)
+                    ui.playlist -> empty.bind(R.string.page_playlist_empty_title, R.string.online_page_empty_text)
+                    else -> empty.bind(R.string.online_page_empty_title, R.string.online_page_empty_text)
+                }
                 empty.setAction(0)
             }
             else -> Unit
@@ -296,7 +302,7 @@ class OnlineDetailFragment : OpenedPage(PageAddress.Kind.ONLINE), LibraryListAda
     private fun onEvent(event: OnlineDetailEvent) {
         val message = when (event) {
             OnlineDetailEvent.PLAY_FAILED -> R.string.ytm_play_failed
-            OnlineDetailEvent.SAVE_FAILED -> R.string.page_save_failed
+            OnlineDetailEvent.SAVE_FAILED -> if (offline()) R.string.ytm_offline_title else R.string.page_save_failed
             OnlineDetailEvent.SUBSCRIBE_FAILED -> R.string.page_subscribe_failed
             OnlineDetailEvent.RENAME_FAILED -> R.string.page_rename_failed
             OnlineDetailEvent.DELETE_FAILED -> R.string.page_delete_failed
@@ -304,8 +310,31 @@ class OnlineDetailFragment : OpenedPage(PageAddress.Kind.ONLINE), LibraryListAda
             OnlineDetailEvent.REORDER_FAILED -> R.string.page_reorder_failed
             OnlineDetailEvent.NOT_CACHED -> R.string.ytm_not_available_offline
             OnlineDetailEvent.DELETED -> return pages.close(this)
+            OnlineDetailEvent.SAVED_HERE -> {
+                val id = viewModel.savedHereAs ?: return
+                return say(R.string.page_saved_here, R.string.page_saved_view) { DetailFragment.open(requireActivity(), id) }
+            }
+            OnlineDetailEvent.UNSAVED_HERE -> return say(R.string.page_unsaved_here, R.string.queue_undo) { viewModel.undoRemoveHere() }
+            OnlineDetailEvent.CHANGED_HERE -> return askRemoveHere()
         }
         listView.list.snack(message, Snackbar.LENGTH_LONG)
+    }
+
+    private fun offline() = requireActivity().application.graph.runtime.network.value == NetworkState.OFFLINE
+
+    /** The playlist saved from this page is not as it was saved: it goes only if the listener says so. */
+    private fun askRemoveHere() {
+        val title = viewModel.changedHere ?: return
+        OneDialog(requireActivity())
+            .removes(getString(R.string.playlist_delete_title, title), getString(R.string.page_changed_here))
+            .by(frame.toolbar)
+            .setNegativeButton(R.string.queue_cancel, null)
+            .setPositiveButton(R.string.delete_confirm) { _, _ -> viewModel.removeHere() }
+            .show()
+    }
+
+    private fun say(text: Int, answer: Int, act: () -> Unit) {
+        Snackbar.make(listView.list, text, Snackbar.LENGTH_LONG).setAction(answer) { act() }.aboveFloating(listView.list).show()
     }
 
     // Selection mode.

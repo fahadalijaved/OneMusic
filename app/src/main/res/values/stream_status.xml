@@ -148,6 +148,7 @@
 
     <!-- Stream details: the big status, and the line under it. -->
     <style name="TextAppearance.OneMusic.StreamHero" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>

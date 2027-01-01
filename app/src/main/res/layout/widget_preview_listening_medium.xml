@@ -43,6 +43,7 @@
                 android:text=""
                 android:textAlignment="viewStart"
                 android:textColor="@color/brief_text"
+                android:fontFamily="@string/one_ui_font"
                 android:textSize="15dp"
                 tools:ignore="SpUsage" />
 
@@ -78,6 +79,7 @@
                     android:maxLines="2"
                     android:textAlignment="viewStart"
                     android:textColor="@color/brief_text"
+                    android:fontFamily="@string/one_ui_font"
                     android:textFontWeight="600"
                     android:textSize="20dp"
                     android:text="@string/listening_sample_time"
@@ -93,6 +95,7 @@
                     android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/brief_text"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="12dp"
                     android:text="@string/listening_music_week"
                     tools:ignore="SpUsage,UnusedAttribute" />
@@ -107,6 +110,7 @@
                     android:maxLines="2"
                     android:textAlignment="viewStart"
                     android:textColor="@color/brief_text"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="12dp"
                     android:text="@string/listening_sample_most"
                     tools:ignore="SpUsage,UnusedAttribute" />

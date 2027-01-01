@@ -31,6 +31,7 @@
             android:maxLines="1"
             android:textAlignment="center"
             android:textColor="@color/brief_text"
+            android:fontFamily="@string/one_ui_font"
             android:textFontWeight="600"
             android:textSize="14dp"
             tools:ignore="SpUsage,UnusedAttribute" />
@@ -46,6 +47,7 @@
             android:maxLines="1"
             android:textAlignment="center"
             android:textColor="@color/brief_text"
+            android:fontFamily="@string/one_ui_font"
             android:textSize="12dp"
             tools:ignore="SpUsage,UnusedAttribute" />
     </LinearLayout>

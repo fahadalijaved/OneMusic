@@ -9,9 +9,12 @@ import android.os.Bundle
 import android.util.AttributeSet
 import android.view.View
 import android.widget.ImageView
+import android.widget.TextView
 import androidx.appcompat.util.SeslRoundedCorner
+import androidx.appcompat.widget.SeslSwitchBar
 import androidx.core.view.ViewCompat
 import androidx.core.view.updatePaddingRelative
+import androidx.core.widget.doAfterTextChanged
 import androidx.preference.Preference
 import androidx.preference.PreferenceCategory
 import androidx.preference.PreferenceDataStore
@@ -34,6 +37,7 @@ import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.preference.InsetPreferenceCategory
 import dev.oneuiproject.oneui.preference.SwitchBarPreference
 import kotlin.math.roundToInt
+import dev.oneuiproject.oneui.design.R as OuiR
 
 /**
  * A settings page: the library's preference list as One UI draws it (titled groups of rounded rows on the page colour), with what
@@ -47,7 +51,7 @@ import kotlin.math.roundToInt
 abstract class SettingsPageFragment : PreferenceFragmentCompat() {
 
     private companion object {
-        val SLIDER_BUTTONS = intArrayOf(dev.oneuiproject.oneui.design.R.id.add_button, dev.oneuiproject.oneui.design.R.id.delete_button)
+        val SLIDER_BUTTONS = intArrayOf(OuiR.id.add_button, OuiR.id.delete_button)
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -94,6 +98,7 @@ abstract class SettingsPageFragment : PreferenceFragmentCompat() {
         list.addOnChildAttachStateChangeListener(object : RecyclerView.OnChildAttachStateChangeListener {
             override fun onChildViewAttachedToWindow(view: View) {
                 for (id in SLIDER_BUTTONS) view.findViewById<ImageView>(id)?.imageTintList = ColorStateList.valueOf(ThemeColors.textPrimary(view.context))
+                name(view)
                 // One UI 9.5 has a little air over a row's second line.
                 if (view.findViewById<View>(androidx.preference.R.id.title_frame) != null) view.findViewById<View>(android.R.id.summary)
                     ?.updatePaddingRelative(top = ThemeColors.dp(view.context, 1f).roundToInt())
@@ -104,6 +109,25 @@ abstract class SettingsPageFragment : PreferenceFragmentCompat() {
             }
 
             override fun onChildViewDetachedFromWindow(view: View) = Unit
+
+            /** What TalkBack is not told by the library: which setting a slider with its less and more is for, and the page's main switch. */
+            private fun name(row: View) {
+                val name = row.findViewById<TextView>(android.R.id.title)?.text
+                val slider = row.findViewById<View>(OuiR.id.seekbar)
+                val value = row.findViewById<TextView>(OuiR.id.seekbar_value)
+                if (slider != null && value != null) {
+                    // Its value as the page writes it ("Original", "+0.5 s"), not as a part of a hundred.
+                    if (slider.contentDescription == null) value.doAfterTextChanged { ViewCompat.setStateDescription(slider, it?.ifBlank { null }?.toString()) }
+                    ViewCompat.setStateDescription(slider, value.text.ifBlank { null })
+                    slider.contentDescription = name
+                    row.findViewById<View>(OuiR.id.add_button)?.contentDescription = getString(R.string.slider_more, name)
+                    row.findViewById<View>(OuiR.id.delete_button)?.contentDescription = getString(R.string.slider_less, name)
+                }
+                val at = list.getChildAdapterPosition(row)
+                @Suppress("RestrictedApi")
+                val item = if (at >= 0) (list.adapter as? PreferenceGroupAdapter)?.getItem(at) else null
+                if (item is SwitchBarPreference) (row as? SeslSwitchBar)?.setSessionDescription(item.title?.toString())
+            }
         })
         // Edge to edge: the list reaches the bottom of the screen; its end stays clear of the gesture bar.
         list.clipToPadding = false

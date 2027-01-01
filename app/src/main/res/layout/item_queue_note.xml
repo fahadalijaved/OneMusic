@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:minHeight="@dimen/track_row_height"
-    android:gravity="center_vertical"
+    android:gravity="start|center_vertical"
     android:paddingHorizontal="@dimen/track_row_padding_start"
     android:paddingVertical="@dimen/space_l"
     android:text="@string/queue_nothing_next"

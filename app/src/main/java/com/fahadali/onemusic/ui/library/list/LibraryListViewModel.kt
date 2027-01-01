@@ -643,7 +643,7 @@ class LibraryListViewModel(
                 ListUi.Ready(
                     withDownload(lists.playlistPage(playlist.copy(entries = places.map { it.first }), resolved, rev, off::unavailable), DownloadMarks.localPlaylistId(playlist.id)), null,
                     PageInfo(
-                        playlist.title, null, null, lists.covers(resolved.filterNotNull()).take(1), PageArt.COVER, line = lists.text.songs(playlist.entries.size),
+                        playlist.title, null, null, lists.covers(playlist, resolved.filterNotNull()).take(1), PageArt.COVER, line = lists.text.songs(playlist.entries.size),
                     ),
                     playlist,
                 )

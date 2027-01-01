@@ -450,6 +450,22 @@ object LibraryScreens {
         detail("playlist", "", { id = seedLists(playlists = mixes, nowPlaying = 3).getValue("Quiet evenings") }, key2 = { id })
     }
 
+    /** Among them one saved from YouTube Music, whose own picture is none of its songs' (the seventh song's here). */
+    private fun seedSaved(): String {
+        seedLists(playlists = mixes)
+        val all = songs()
+        return kotlinx.coroutines.runBlocking {
+            Screens.app().graph.playlists.create("Saved from YouTube Music", listOf(all[0], all[1], all[3]), source = "VLPLsaved", cover = all[6].thumbnailUrl)!!
+        }
+    }
+
+    fun playlistsSaved() = tab("playlists-saved", MainTab.PLAYLISTS, { seedSaved() })
+
+    fun playlistPageSaved() {
+        var id = ""
+        detail("playlist-saved", "", { id = seedSaved() }, key2 = { id })
+    }
+
     /** A playlist of all of [manySongs]; its key. */
     fun longPlaylist(): String = kotlinx.coroutines.runBlocking {
         val lists = Screens.app().graph.userLists

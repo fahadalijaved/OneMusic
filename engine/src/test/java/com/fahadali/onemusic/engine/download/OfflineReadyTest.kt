@@ -62,8 +62,9 @@ class OfflineReadyTest {
     fun `counts list cached songs apart from downloads, without counting one twice`() = runBlocking {
         snapshot.value = DownloadSnapshot(songs = mapOf("aaaaaaaaaaa" to downloaded("aaaaaaaaaaa")), loaded = true)
         cached.value = setOf("aaaaaaaaaaa", "bbbbbbbbbbb")
-        val counts = withTimeout(10_000) { ready.counts.first { it.total == 2 } }
-        assertEquals(OfflineReady.Counts(downloaded = 1, cached = 1), counts)
+        // The two lists come one after the other: for a moment both songs may count as cached.
+        val both = OfflineReady.Counts(downloaded = 1, cached = 1)
+        assertEquals(both, withTimeout(10_000) { ready.counts.first { it == both } })
         assertEquals(setOf("aaaaaaaaaaa", "bbbbbbbbbbb"), withTimeout(10_000) { ready.readyIds.first { it.size == 2 } })
     }
 }

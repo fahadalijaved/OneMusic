@@ -58,9 +58,12 @@ object AccountScreens {
             sc.onActivity { a ->
                 Screens.systemBars(a)
                 Screens.settle(300)
-                a.findViewById<Button>(R.id.onboarding_continue).performClick()
-                Screens.settle(400)
-                a.findViewById<Button>(R.id.onboarding_continue).performClick()
+                repeat(2) {
+                    // By the app's own clock, which a busy computer moves less than the time that passes: a tap too soon after a page came
+                    // is not taken.
+                    Screens.stepFrames(30)
+                    a.findViewById<Button>(R.id.onboarding_continue).performClick()
+                }
                 Screens.settle(500)
                 assertEquals(OnboardingActivity.SIGN_IN, a.page)
                 if (offline) Screens.app().graph.runtime[NETWORK_STATE] = NetworkState.OFFLINE
@@ -142,7 +145,7 @@ object AccountScreens {
         val graph = Screens.app().graph
         graph.accounts = FakeAccounts(state)
         graph.runtime[NETWORK_STATE] = if (offline) NetworkState.OFFLINE else NetworkState.UNMETERED
-        ActivityScenario.launch<SettingsActivity>(SettingsActivity.intent(Screens.app(), SettingsActivity.Page.YOUTUBE_ACCOUNT)).use { sc ->
+        ActivityScenario.launch<SettingsActivity>(Screens.opened(SettingsActivity.intent(Screens.app(), SettingsActivity.Page.YOUTUBE_ACCOUNT))).use { sc ->
             sc.onActivity { a ->
                 Screens.systemBars(a)
                 Screens.settle(1200)

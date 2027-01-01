@@ -235,8 +235,8 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (!graph.device[DeviceKeys.ONBOARDING_DONE]) {
-            // First run: the welcome and permission pages come first, and open this screen when they are done.
-            startActivity(Intent(this, OnboardingActivity::class.java))
+            // First run: the welcome and permission pages come first, and open this screen when they are done, with what it was asked for.
+            startActivity(Intent(this, OnboardingActivity::class.java).putExtras(intent))
             finish()
             return
         }

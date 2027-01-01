@@ -103,6 +103,10 @@ class ListeningText(private val res: Resources, private val locale: Locale = Loc
         return DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(bar.from)
     }
 
+    /** "1 Jan". */
+    fun date(day: LocalDate): String =
+        DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, "d MMM"), locale).format(day)
+
     /** "21:00" or "9 PM", as the phone writes hours. */
     fun hour(h: Int, twentyFour: Boolean): String =
         DateTimeFormatter.ofPattern(android.text.format.DateFormat.getBestDateTimePattern(locale, if (twentyFour) "Hm" else "h"), locale).format(java.time.LocalTime.of(h % 24, 0))

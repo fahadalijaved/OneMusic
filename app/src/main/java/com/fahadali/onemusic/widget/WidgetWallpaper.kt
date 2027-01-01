@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.widget
 
+import android.annotation.SuppressLint
 import android.app.WallpaperColors
 import android.app.WallpaperManager
 import android.content.Context
@@ -22,6 +23,7 @@ object WidgetWallpaper {
     fun colour(context: Context): Int? = pair(context)?.first
 
     /** Its main colour and the one beside it, for a stand-in (the settings page). */
+    @SuppressLint("NewApi") // [colours] has none before Android 8.1.
     fun pair(context: Context): Pair<Int, Int>? {
         val told = colours(context)?.let { it.primaryColor.toArgb() to (it.secondaryColor ?: it.primaryColor).toArgb() }
         val light = needsDarkWords(context) ?: return told

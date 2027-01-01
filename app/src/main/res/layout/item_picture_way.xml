@@ -26,5 +26,6 @@
         android:gravity="center"
         android:maxLines="1"
         android:textColor="@color/text_explains"
+        android:fontFamily="@string/one_ui_font"
         android:textSize="12sp" />
 </LinearLayout>

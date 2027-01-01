@@ -70,9 +70,8 @@
     <!-- The name in the closed bar and the line under it. The toolbar takes the number as dp and lets it grow by a fifth at most. -->
     <style name="TextAppearance.OneMusic.BarTitle" parent="TextAppearance.AppCompat.Widget.ActionBar.Title">
         <item name="android:textSize">21dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
-        <item name="android:textStyle">normal</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
 
@@ -84,27 +83,25 @@
     <!-- A page's header: the name, the artist under it, the small grey line. They keep their size when the phone's text grows, as the
          picture they are as wide as does. -->
     <style name="TextAppearance.OneMusic.PageTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">19dp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
 
     <style name="TextAppearance.OneMusic.PageArtist" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">13dp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
 
     <style name="TextAppearance.OneMusic.PageLine" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">12dp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text_second</item>
     </style>
 
     <!-- The same three on a YouTube Music page. -->
     <style name="TextAppearance.OneMusic.OnlinePageTitle" parent="TextAppearance.OneMusic.PageTitle">
         <item name="android:textSize">19sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
     </style>
 
@@ -118,8 +115,9 @@
 
     <!-- A shelf's heading; a card's name and its second line; a song of a shelf or a chart and its second line. -->
     <style name="TextAppearance.OneMusic.ShelfTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">18sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
@@ -127,39 +125,37 @@
     <!-- What a shelf is narrowed to (the charts' country), after its title: as the sort over a list. -->
     <style name="TextAppearance.OneMusic.ShelfChoice" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">13sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
         <item name="android:textColor">@color/list_text_second</item>
     </style>
 
     <style name="TextAppearance.OneMusic.CardTitle" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">14dp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
 
     <style name="TextAppearance.OneMusic.CardLine" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">12dp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text_second</item>
     </style>
 
     <style name="TextAppearance.OneMusic.ShelfSong" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
 
     <style name="TextAppearance.OneMusic.ShelfSongLine" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">12sp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">@color/list_text_second</item>
     </style>
 
     <!-- A chart row's rank: the numbers line up in their own column. -->
     <style name="TextAppearance.OneMusic.Rank" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
         <item name="android:textColor">@color/list_text</item>
     </style>

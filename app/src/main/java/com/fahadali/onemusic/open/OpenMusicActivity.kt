@@ -12,17 +12,25 @@ import com.fahadali.onemusic.AppGraph
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.party.PartyInvite
 import com.fahadali.onemusic.engine.playback.SpokenRequest
+import com.fahadali.onemusic.engine.runtime.NetworkState
+import com.fahadali.onemusic.engine.runtime.network
+import com.fahadali.onemusic.engine.settings.DeviceKeys
+import com.fahadali.onemusic.engine.youtube.pages.OnlineTarget
+import com.fahadali.onemusic.engine.youtube.pages.SharedLink
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.settings.ListenTogetherFragment
 import com.fahadali.onemusic.ui.settings.SettingsActivity
 import com.fahadali.onemusic.ui.shell.MainActivity
+import com.fahadali.onemusic.ui.youtube.OnlineDetailFragment
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
  * The way in for other apps: an audio file to open, an assistant's "play …", and the Play shortcut. It shows nothing itself: it hands
  * the request to [MusicRequests] and opens the main screen, where Now Playing rises as soon as the song is there. A playlist file is
- * imported instead, and an invitation to listen together goes to that page, which asks before it joins.
+ * imported instead, and an invitation to listen together goes to that page, which asks before it joins. What is shared from YouTube Music
+ * opens its page, or plays if it is a song.
  */
 class OpenMusicActivity : Activity() {
 
@@ -46,6 +54,7 @@ class OpenMusicActivity : Activity() {
                     )
                     return
                 }
+                if (uri.scheme.equals("https", ignoreCase = true)) return follow(graph, uri.toString())
                 // Before anything waits: the right to read the file goes when this screen does.
                 requests.keepAccess(uri)
                 if (isPlaylist(intent.type ?: contentResolver.getType(uri), uri)) {
@@ -63,19 +72,53 @@ class OpenMusicActivity : Activity() {
                     app.getString(R.string.open_nothing_found, words)
                 }
             }
+            Intent.ACTION_SEND -> return follow(graph, intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
             ACTION_PLAY -> play(graph, { requests.playOn(); true }) { "" }
             else -> return
         }
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
-        )
+        openMain()
     }
+
+    private fun openMain() = startActivity(
+        Intent(this, MainActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    )
+
+    /** Opens what the YouTube Music address in [text] leads to: its page, or the song, which plays. */
+    private fun follow(graph: AppGraph, text: String) {
+        val app = applicationContext
+        when (val link = SharedLink.of(text)) {
+            is SharedLink.Page -> open(link.target)
+            is SharedLink.Channel -> {
+                // The main screen meanwhile: only YouTube knows whose name it is.
+                openMain()
+                graph.appScope.launch(Dispatchers.Main) {
+                    graph.device.flow(DeviceKeys.ONBOARDING_DONE).first { it }
+                    graph.youtube.start()
+                    val channel = graph.onlinePages.channel(link.name)
+                    if (channel != null) app.open(channel) else Toast.makeText(app, notOpened(graph), Toast.LENGTH_SHORT).show()
+                }
+            }
+            is SharedLink.Song -> {
+                play(graph, { graph.musicRequests.playShared(link.videoId) }) { app.getString(notOpened(graph)) }
+                openMain()
+            }
+            SharedLink.Other -> Toast.makeText(app, R.string.open_link_other, Toast.LENGTH_SHORT).show()
+            null -> Toast.makeText(app, R.string.open_link_none, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun Context.open(target: OnlineTarget) =
+        startActivity(OnlineDetailFragment.page(target).intent(this, alone = true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+
+    private fun notOpened(graph: AppGraph) = if (graph.runtime.network.value == NetworkState.OFFLINE) R.string.ytm_offline_title else R.string.open_link_failed
 
     /** Runs [start] in the app's scope (this screen is gone by then); Now Playing opens once it plays, else [failure] is said. */
     private fun play(graph: AppGraph, start: suspend () -> Boolean, failure: () -> String) {
         val app = applicationContext
         graph.appScope.launch(Dispatchers.Main) {
+            // The first run's pages come before anything plays.
+            graph.device.flow(DeviceKeys.ONBOARDING_DONE).first { it }
             if (start()) graph.askForPlayer() else Toast.makeText(app, failure(), Toast.LENGTH_SHORT).show()
         }
     }

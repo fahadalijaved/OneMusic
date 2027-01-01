@@ -137,6 +137,20 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="onemusic" />
             </intent-filter>
+            <!-- A song, an album, an artist or a playlist shared from YouTube Music or a browser; its links, if the listener lets OneMusic
+                 open them (Android's settings for the app). -->
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter android:label="@string/app_name">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="music.youtube.com" />
+            </intent-filter>
             <intent-filter>
                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -359,6 +373,15 @@
             android:name=".releases.ReleaseJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- The daily brief's card in the morning and in the evening, and its button (DailyBrief). -->
+        <service
+            android:name=".brief.DailyBriefJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver
+            android:name=".brief.DailyBriefReceiver"
+            android:exported="false" />
 
         <!-- The Quick Settings button: play or pause. Bound by the system alone. -->
         <service

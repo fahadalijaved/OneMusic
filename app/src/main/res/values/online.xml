@@ -43,6 +43,7 @@
     <string name="online_page_offline_text">Connect to see this page.</string>
     <string name="online_page_empty_title">No songs here yet</string>
     <string name="online_page_empty_text">This page has no songs to play.</string>
+    <string name="online_page_gone_text">It may be private or deleted.</string>
     <string name="browse_empty_title">Nothing to show here</string>
     <string name="browse_empty_text">YouTube Music sent nothing for this page.</string>
     <string name="browse_mixes_stations">Stations</string>
@@ -69,6 +70,16 @@
     <string name="page_filter_hint">Filter songs</string>
     <string name="page_filter_nothing">No songs match</string>
     <string name="page_save_failed">Couldn\'t save. Try again.</string>
+    <!-- Save without an account: the page is a playlist on this phone now, or no more. -->
+    <string name="page_saved_here">Saved to Playlists</string>
+    <string name="page_saved_view">View</string>
+    <string name="page_unsaved_here">Removed from Playlists</string>
+    <!-- The same, said when the page is no longer there; %1$s is its name. -->
+    <string name="page_saved_here_named">Saved %1$s to Playlists</string>
+    <string name="page_save_failed_named">Couldn\'t save %1$s</string>
+    <!-- Asks before a playlist saved from this page goes, once the listener has changed it. -->
+    <string name="page_changed_here">You\'ve changed this playlist since you saved it.</string>
+    <string name="page_saving">Saving</string>
     <string name="page_subscribe_failed">Couldn\'t subscribe. Try again.</string>
     <string name="page_rename">Rename</string>
     <string name="page_rename_failed">Couldn\'t rename. Try again.</string>

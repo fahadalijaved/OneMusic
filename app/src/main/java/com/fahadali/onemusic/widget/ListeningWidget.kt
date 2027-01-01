@@ -11,7 +11,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -26,6 +25,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.stats.ListeningPeriod
 import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.listening.BriefBars
 import com.fahadali.onemusic.ui.listening.BriefHour
 import com.fahadali.onemusic.ui.listening.ListeningActivity
@@ -301,7 +301,7 @@ object ListeningWidgets {
         paint(bold).apply { textSize = sizeDp * context.resources.displayMetrics.density }.measureText(text) <= px(context, roomDp)
 
     private fun paint(bold: Boolean) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-        typeface = if (!bold) Typeface.DEFAULT else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(Typeface.DEFAULT, 600, false) else Typeface.DEFAULT_BOLD
+        typeface = OneUiFont.of(if (bold) OneUiFont.SEMI_BOLD else OneUiFont.REGULAR)
     }
 
     /** The height everything is a share of: a widget higher than two of One UI's cells does not blow its words up. */

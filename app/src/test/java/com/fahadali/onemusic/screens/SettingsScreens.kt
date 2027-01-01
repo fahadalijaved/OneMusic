@@ -55,7 +55,7 @@ object SettingsScreens {
         // The song cache rows show a fixed size.
         Screens.app().graph.songCacheWork = cache.work()
         before()
-        val intent = SettingsActivity.intent(Screens.app(), page).apply(extras)
+        val intent = Screens.opened(SettingsActivity.intent(Screens.app(), page)).apply(extras)
         ActivityScenario.launch<SettingsActivity>(intent).use { sc ->
             sc.onActivity { a ->
                 Screens.systemBars(a)
@@ -201,6 +201,12 @@ object SettingsScreens {
         a.findViewById<ToolbarLayout>(R.id.settings_frame).toolbar.showOverflowMenu()
         Screens.settle(600)
     })
+    fun updateLast() = page("update-last", Page.UPDATE_LAST, before = {
+        answerGitHub("v" + BuildConfig.VERSION_NAME)
+        Screens.app().graph.device[DeviceKeys.UPDATE_LOOKED] = 1_767_175_260_000L
+    })
+    fun updateLastOffline() = page("update-last-offline", Page.UPDATE_LAST, before = { UpdateCenter.notesFolder(Screens.app()).deleteRecursively(); answerGitHub(null) })
+    fun updateLastTest() = page("update-last-test", Page.UPDATE_LAST, before = { UpdateCenter.notesFolder(Screens.app()).deleteRecursively(); answerGitHub(null, refused = 404) })
     fun updateNewer() = page("update-newer", Page.UPDATE, before = { knowNewer() })
     fun updateFetching() = page("update-fetching", Page.UPDATE, before = { knowNewer() }, step = { update(State.Fetching(newest(), 0.62f)) })
     fun updateReady() = page("update-ready", Page.UPDATE, before = { knowNewer() }, step = { update(State.Ready(newest())) })
@@ -231,14 +237,14 @@ object SettingsScreens {
     }
 
     /** The releases page's answer: the newest version is [tag]; null: no answer, or none yet ([waits]). */
-    private fun answerGitHub(tag: String?, waits: Boolean = false) {
+    private fun answerGitHub(tag: String?, waits: Boolean = false, refused: Int = 503) {
         val notes = "**Added**\\n- Playlists that fill themselves by your rules, and are never out of date\\n- Alerts for new releases\\n\\n**Fixed**\\n- A faster start"
         val body = """{"tag_name":"$tag","body":"$notes",
             "assets":[{"name":"OneMusic.apk","browser_download_url":"${AppUpdates.FILES}$tag/OneMusic.apk","size":17196646}]}"""
         Screens.app().graph.settings[Keys.UPDATE_ON_WIFI] = false
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             if (waits) Thread.sleep(30_000)
-            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(if (tag == null) 503 else 200).message("")
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(if (tag == null) refused else 200).message("")
                 .body(body.toResponseBody()).build()
         }.build()
         val graph = Screens.app().graph

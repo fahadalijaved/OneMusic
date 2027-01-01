@@ -21,14 +21,14 @@ import kotlinx.coroutines.launch
 
 /** The network side of the library pull, as plain functions, so [OnlineLibrary] tests with fakes. */
 data class LibraryFetchers(
-    /** The library: Liked Music's first page (and its continuation), the library songs and the saved collections. */
-    val library: suspend () -> Result<LibraryPage>,
+    /** The library: Liked Music's first page (and its continuation), the library songs and the saved collections; quick: of those only the beginning. */
+    val library: suspend (quick: Boolean) -> Result<LibraryPage>,
     /** The page a continuation token points at; null when it could not be fetched. */
     val more: suspend (String) -> OnlineMusic.SongPage?,
 ) {
     companion object {
         fun online(): LibraryFetchers = LibraryFetchers(
-            library = { OnlineMusic.library() },
+            library = { OnlineMusic.library(it) },
             more = { OnlineMusic.moreSongs(it).getOrNull() },
         )
     }
@@ -131,17 +131,33 @@ class OnlineLibrary(
                 mutable.update { if (it.account == account) it.copy(loading = false, fromCache = true) else it }
                 return@launch
             }
-            val page = try {
-                fetch.library()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-            page.onSuccess { library -> publishFirstPage(account, library) }
+            // With nothing on screen the beginning comes first: a long library takes its time.
+            val nothingShown = mutable.value.run { liked.isEmpty() && librarySongs.isEmpty() && shelves.isEmpty() }
+            library(quick = nothingShown)
+                .onSuccess { library ->
+                    publishFirstPage(account, library)
+                    if (library.cut && nothingShown) library(quick = false).onSuccess { publishWhole(account, it) }
+                }
                 .onFailure { failure -> mutable.update { if (it.account == account) it.copy(loading = false, failure = failure) else it } }
         }
     }
+
+    private suspend fun library(quick: Boolean): Result<LibraryPage> = try {
+        fetch.library(quick)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /** The library songs and the saved collections to their end, after their beginning; the liked list goes its own way ([syncLiked]). */
+    private suspend fun publishWhole(account: String, library: LibraryPage) {
+        mutable.update { if (it.account == account) it.copy(librarySongs = library.librarySongs, playlists = playlistsOf(library), shelves = library.shelves) else it }
+        keep(account)
+    }
+
+    private fun playlistsOf(library: LibraryPage): List<UserPlaylist> =
+        library.shelves.firstOrNull { it.title == OnlineMusic.PLAYLISTS_SHELF }?.let { InnertubeParser.parseUserPlaylists(it.items) }.orEmpty()
 
     private suspend fun showKept(account: String) {
         val kept = runCatching { cache.library(account) }.getOrNull() ?: return
@@ -167,7 +183,6 @@ class OnlineLibrary(
      */
     private suspend fun publishFirstPage(account: String, library: LibraryPage) {
         if (AccountKeys.of(accounts.value) != account) return
-        val playlistShelf = library.shelves.firstOrNull { it.title == OnlineMusic.PLAYLISTS_SHELF }
         val token = library.likedContinuation
         val shown = mutable.value.takeIf { it.account == account }?.liked.orEmpty()
         val keepShown = token != null && shown.isNotEmpty()
@@ -178,7 +193,7 @@ class OnlineLibrary(
             liked = liked,
             likedComplete = if (keepShown) before?.likedComplete == true else token == null,
             librarySongs = library.librarySongs,
-            playlists = playlistShelf?.let { InnertubeParser.parseUserPlaylists(it.items) }.orEmpty(),
+            playlists = playlistsOf(library),
             shelves = library.shelves,
             savedAt = clock(),
             syncing = token != null,

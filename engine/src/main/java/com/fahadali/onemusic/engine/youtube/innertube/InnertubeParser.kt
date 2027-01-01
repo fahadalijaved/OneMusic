@@ -1301,6 +1301,9 @@ object InnertubeParser {
             .takeIf { it.isNotBlank() }
     }
 
+    /** The browse id of the page an address leads to ([Innertube.resolve]); null if it leads to none. */
+    fun parseResolvedPage(root: JsonElement): String? = root.o("endpoint").o("browseEndpoint").s("browseId")
+
     private fun JsonElement.playlistIdFromPlayAction(): String? {
         val endpoint = o("playNavigationEndpoint")
             ?: o("navigationEndpoint")

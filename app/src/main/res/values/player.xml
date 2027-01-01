@@ -23,7 +23,7 @@
 
     <style name="TextAppearance.OneMusic.PlayerQueueCount" parent="TextAppearance.AppCompat.Small" xmlns:tools="http://schemas.android.com/tools">
         <item name="android:textSize">14dp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>

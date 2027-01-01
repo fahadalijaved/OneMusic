@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The last update (UpdateLastFragment): its name, when it came, and what was new in it, straight on the page. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/space_xl"
+        android:paddingTop="@dimen/space_m"
+        android:paddingBottom="@dimen/space_xxl">
+
+        <TextView
+            android:id="@+id/last_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.FeatureTitle"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/last_when"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xs"
+            android:lineSpacingExtra="@dimen/space_xs"
+            android:textAlignment="viewStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+            android:textColor="@color/update_points"
+            android:textDirection="locale"
+            android:textSize="13sp" />
+
+        <com.fahadali.onemusic.ui.common.BusySpinner
+            android:id="@+id/last_busy"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="@dimen/button_spinner"
+            android:layout_height="@dimen/button_spinner"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_xxl"
+            android:indeterminate="true"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/last_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_xl"
+            android:lineSpacingExtra="@dimen/space_xs"
+            android:textAlignment="textStart"
+            android:textAppearance="@style/TextAppearance.OneMusic.Reading"
+            android:textColor="@color/update_amount"
+            android:textDirection="firstStrong"
+            android:textIsSelectable="true"
+            android:textSize="13sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/last_retry"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/touch_min"
+            android:layout_marginStart="-8dp"
+            android:background="?android:attr/selectableItemBackground"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_s"
+            android:text="@string/update_retry"
+            android:textAppearance="@style/TextAppearance.OneMusic.HeadingWord"
+            android:visibility="gone" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

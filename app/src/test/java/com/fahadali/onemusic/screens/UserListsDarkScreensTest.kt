@@ -15,6 +15,8 @@ class UserListsDarkScreensTest {
     @Test fun favouritesEmpty() = LibraryScreens.favouritesEmpty()
     @Test fun playlists() = LibraryScreens.playlists()
     @Test fun playlistPage() = LibraryScreens.playlistPage()
+    @Test fun playlistsSaved() = LibraryScreens.playlistsSaved()
+    @Test fun playlistPageSaved() = LibraryScreens.playlistPageSaved()
     @Test fun playlistEditing() = LibraryScreens.playlistEditing()
     @Test fun albumPage() = LibraryScreens.albumPage()
     @Test fun albumCollapsed() = LibraryScreens.albumCollapsed()

@@ -10,8 +10,6 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
-import android.graphics.Typeface
-import android.os.Build
 import android.text.TextPaint
 import android.text.TextUtils
 import coil3.SingletonImageLoader
@@ -19,6 +17,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.fahadali.onemusic.ui.common.OneUiFont
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.roundToInt
 
@@ -33,11 +32,7 @@ object CardPaint {
     fun text(size: Float, color: Int, weight: Int): TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
         textSize = size
         this.color = color
-        typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            Typeface.create(Typeface.DEFAULT, weight, false)
-        } else {
-            if (weight >= 600) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        }
+        typeface = OneUiFont.of(weight)
     }
 
     /** [text] cut with "…" to fit [width] px in [paint]. */

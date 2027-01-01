@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
+import android.widget.Toast
 import androidx.reflect.DeviceInfo
 import com.fahadali.onemusic.downloads.DownloadHost
 import com.fahadali.onemusic.engine.account.ACCOUNT_STATE
@@ -85,6 +86,7 @@ import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.engine.sound.BluetoothCodecFeature
 import com.fahadali.onemusic.engine.sound.BluetoothCodecs
+import com.fahadali.onemusic.engine.soundtrack.Soundtracks
 import com.fahadali.onemusic.engine.stats.ListeningStore
 import com.fahadali.onemusic.engine.stats.StoredBucket
 import com.fahadali.onemusic.engine.stats.YouTubeTrackEnricher
@@ -141,6 +143,7 @@ import com.fahadali.onemusic.ui.settings.SongCacheWork
 import com.fahadali.onemusic.ui.settings.StorageWork
 import com.fahadali.onemusic.ui.shell.MainActivity
 import com.fahadali.onemusic.ui.shell.OfflineNotice
+import com.fahadali.onemusic.ui.youtube.SavedHere
 import com.fahadali.onemusic.update.UpdateCenter
 import com.fahadali.onemusic.widget.WidgetFeature
 import com.fahadali.onemusic.youtube.AndroidWebCookies
@@ -449,6 +452,14 @@ class AppGraph(private val app: Application) {
     /** The user's playlists (filesDir/playlists.json). */
     val playlists: PlaylistStore by lazy { PlaylistStore(File(app.filesDir, PlaylistStore.FILE_NAME), appScope) }
 
+    /** Save on a YouTube Music page, for a listener without an account. */
+    val savedHere: SavedHere by lazy {
+        SavedHere(playlists, appScope, whole = { source, art -> onlinePages.whole(source, art) }) { title, saved ->
+            val said = app.getString(if (saved) R.string.page_saved_here_named else R.string.page_save_failed_named, title)
+            appScope.launch(Dispatchers.Main) { Toast.makeText(app, said, Toast.LENGTH_SHORT).show() }
+        }
+    }
+
     /** The user's favourite songs (filesDir/favourites.json). */
     val favourites: FavouritesStore by lazy { FavouritesStore(File(app.filesDir, FavouritesStore.FILE_NAME), appScope) }
 
@@ -724,7 +735,9 @@ class AppGraph(private val app: Application) {
 
     /** The app's own newer versions. */
     var updates: UpdateCenter by lazyVar {
-        UpdateCenter(app, appScope, settings, device, AppUpdates(Http.client, BuildConfig.VERSION_NAME), network = { runtime.network.value })
+        if (AppUpdates.isAlpha(BuildConfig.VERSION_NAME)) device[DeviceKeys.UPDATE_TESTER] = true
+        val updates = AppUpdates(Http.client, BuildConfig.VERSION_NAME, tests = { device[DeviceKeys.UPDATE_TESTER] && device[DeviceKeys.UPDATE_TESTS] })
+        UpdateCenter(app, appScope, settings, device, updates, network = { runtime.network.value })
     }
 
     /** Playlists that fill themselves by rules. */
@@ -733,6 +746,14 @@ class AppGraph(private val app: Application) {
     /** What followed artists put out ([ReleaseAlerts]). */
     val newReleases: NewReleases by lazy {
         NewReleases(File(app.filesDir, NewReleases.FILE_NAME), appScope, page = { OnlineMusic.artistLanding(it).getOrNull() })
+    }
+
+    /** Music put together from what the listener plays most; only for the day, so among the caches. */
+    var soundtracks: Soundtracks by lazyVar {
+        Soundtracks(
+            File(app.cacheDir, Soundtracks.FILE_NAME), appScope,
+            history = listening::exportAll, favourites = { favourites.load().map { it.song } },
+        )
     }
 
     /** The pages pinned to the top of the YouTube Music tab. */
@@ -809,6 +830,12 @@ class AppGraph(private val app: Application) {
                 }
             },
             page = ::playOnlinePage,
+            song = { id ->
+                if (runtime.network.value == NetworkState.OFFLINE) null else {
+                    youtube.start()
+                    OnlineMusic.trackLinks(id).getOrNull()
+                }
+            },
         )
     }
 

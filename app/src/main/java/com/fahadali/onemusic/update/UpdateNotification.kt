@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.update
 
+import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -25,11 +26,11 @@ object UpdateNotification {
 
     fun ready(context: Context, update: AppUpdate) {
         if (onScreen()) return
-        post(context, build(context, context.getString(R.string.update_note_ready, update.version), context.getString(R.string.update_note_ready_text), page(context)))
+        post(context, build(context, context.getString(R.string.update_note_ready, update.version), context.getString(R.string.update_note_ready_text), newer(context)))
     }
 
     fun updated(context: Context, version: String) =
-        post(context, build(context, context.getString(R.string.update_note_done), context.getString(R.string.update_note_done_text, version), main(context)))
+        post(context, build(context, context.getString(R.string.update_note_done), context.getString(R.string.update_note_done_text, version), last(context)))
 
     fun clear(context: Context) = NotificationManagerCompat.from(context).cancel(ID)
 
@@ -39,18 +40,24 @@ object UpdateNotification {
         .setContentText(text)
         .setAutoCancel(true)
         .setOnlyAlertOnce(true)
-        .setContentIntent(PendingIntent.getActivity(context, ID, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+        .setContentIntent(PendingIntent.getActivities(context, ID, arrayOf(main(context), open), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
         .build()
 
-    private fun page(context: Context) = SettingsActivity.intent(context, SettingsActivity.Page.UPDATE)
-        .putExtra(UpdateFragment.EXTRA_LOOK, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun newer(context: Context) = SettingsActivity.intent(context, SettingsActivity.Page.UPDATE)
+        .putExtra(UpdateFragment.EXTRA_LOOK, true)
 
-    private fun main(context: Context) = Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun last(context: Context) = SettingsActivity.intent(context, SettingsActivity.Page.UPDATE_LAST)
+
+    /** Under the page, so that Back leads into the app, and a page left open in it is not taken for the one that is meant. */
+    private fun main(context: Context) = Intent(context, MainActivity::class.java)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
     /** One of the app's screens is in front; the music playing behind another app does not count. */
     private fun onScreen(): Boolean = ActivityManager.RunningAppProcessInfo().also(ActivityManager::getMyMemoryState).importance ==
         ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
 
+    // Asked in its second line; taken back meanwhile, it is caught.
+    @SuppressLint("MissingPermission")
     private fun post(context: Context, notification: Notification) {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return

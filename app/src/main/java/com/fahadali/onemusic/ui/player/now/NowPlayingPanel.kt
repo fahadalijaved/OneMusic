@@ -1,6 +1,7 @@
 package com.fahadali.onemusic.ui.player.now
 
 import android.animation.ValueAnimator
+import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.RectF
@@ -487,6 +488,7 @@ class NowPlayingPanel(
     }
 
     @get:RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @delegate:SuppressLint("NewApi")
     private val backFirst by lazy { BackFirst() }
 
     @RequiresApi(Build.VERSION_CODES.TIRAMISU)

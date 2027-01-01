@@ -187,6 +187,9 @@ object Keys {
     /** New release alerts: twice a day the pages of followed artists are looked at. Off by default: it asks YouTube in the background. */
     val RELEASE_ALERTS = BooleanKey("release_alerts", false)
 
+    /** The daily brief: a card outside the app in the morning and in the evening. Off by default: it asks YouTube in the background. */
+    val DAILY_BRIEF = BooleanKey("daily_brief", false)
+
     /** Whether the app looks for its own newer versions, once a day. */
     val UPDATE_CHECK = BooleanKey("update_check", true)
 
@@ -337,7 +340,7 @@ object Keys {
         STREAM_QUALITY_WIFI, STREAM_QUALITY_MOBILE, PREFETCH_ON_MOBILE, AUDIO_CACHE_LIMIT, AUTOPLAY,
         PREFER_AUDIO_VERSIONS, HOME_SHOW_VIDEOS, PINS, CHARTS_COUNTRY, SEARCH_FILTER,
         DOWNLOAD_QUALITY, DOWNLOAD_WIFI_ONLY, DOWNLOAD_LOCATION, DOWNLOADS_SORT,
-        SMART_DOWNLOADS, SMART_DOWNLOADS_LIMIT, SMART_DOWNLOADS_SOURCES, RELEASE_ALERTS, UPDATE_CHECK, UPDATE_ON_WIFI,
+        SMART_DOWNLOADS, SMART_DOWNLOADS_LIMIT, SMART_DOWNLOADS_SOURCES, RELEASE_ALERTS, DAILY_BRIEF, UPDATE_CHECK, UPDATE_ON_WIFI,
         BAR_MATCHES_SONG, MINI_NOW_BAR, PLAYER_ORDER, PLAYER_SHORTCUTS, PLAYER_MENU_HIDDEN, *playerOptions.toTypedArray(), SEARCH_AT_BOTTOM,
         LYRICS_SOURCES, LYRICS_OFFSET_MS, LYRICS_BLUR, LYRICS_FLEX, LYRICS_CURRENT_WORD_ONLY, LYRICS_LIVE, LYRICS_IN_DOWNLOADS,
         LYRICS_TRANSLATE, LYRICS_TRANSLATION_LANGUAGE, LYRICS_HINDI, LYRICS_ROMANIZE, LYRICS_CARD_STYLE, LYRICS_CARD_LOGO,

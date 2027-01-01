@@ -33,6 +33,12 @@ android {
         targetCompatibility = JavaVersion.VERSION_24
     }
 
+    lint {
+        lintConfig = rootProject.file("lint.xml")
+        // What ships is checked; the tests have their own way of being wrong.
+        ignoreTestSources = true
+    }
+
     testOptions {
         // Plain JVM tests: android.* calls (Log and the like) return defaults instead of throwing.
         unitTests.isReturnDefaultValues = true

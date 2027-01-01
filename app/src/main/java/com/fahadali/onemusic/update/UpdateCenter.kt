@@ -3,6 +3,7 @@ package com.fahadali.onemusic.update
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import com.fahadali.onemusic.BuildConfig
 import com.fahadali.onemusic.engine.runtime.NetworkState
 import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.engine.settings.Keys
@@ -39,6 +40,7 @@ class UpdateCenter(
     private val clock: () -> Long = System::currentTimeMillis,
     private val hand: (Context, File, AppUpdate) -> Unit = UpdateInstall::start,
     private val tellReady: (Context, AppUpdate) -> Unit = UpdateNotification::ready,
+    private val installed: String = BuildConfig.VERSION_NAME,
 ) {
     sealed interface State {
         /** Not looked yet. */
@@ -137,6 +139,8 @@ class UpdateCenter(
             _state.value = State.Installing(update)
             device[DeviceKeys.UPDATE_STARTED] = update.version
             withContext(Dispatchers.IO) {
+                // The new version shows them once it is there, without asking for them again.
+                keepNotes(update.version, update.notes)
                 runCatching { hand(context, fileOf(update), update) }.onFailure {
                     Log.w(TAG, "the update could not be handed to Android: ${it::class.simpleName}")
                     fileOf(update).delete()
@@ -151,6 +155,25 @@ class UpdateCenter(
         device[DeviceKeys.UPDATE_STARTED] = ""
         _state.update { now -> if (now !is State.Newer) now else if (why == null) State.Ready(now.update) else State.Failed(now.update, why) }
     }
+
+    /** What is new in the version that is installed: as it was kept when it was installed, else from its release; empty if it has none, null if GitHub could not be asked. */
+    suspend fun installedNotes(): String? = withContext(Dispatchers.IO) {
+        val kept = notesFile(installed)
+        val known = runCatching { kept.readText().trim() }.getOrDefault("")
+        if (known.isNotEmpty()) return@withContext known
+        updates.notesOf(installed)?.also { if (it.isNotEmpty()) keepNotes(installed, it) }
+    }
+
+    /** Those of [version], and of the one that is installed until then. */
+    private fun keepNotes(version: String, notes: String) {
+        val mine = setOf(notesFile(version), notesFile(installed))
+        runCatching {
+            notesFolder(context).run { mkdirs(); listFiles()?.filter { it !in mine }?.forEach(File::delete) }
+            notesFile(version).writeText(notes)
+        }.onFailure { Log.w(TAG, "what is new could not be kept: ${it::class.simpleName}") }
+    }
+
+    private fun notesFile(version: String) = File(notesFolder(context), version.filter { it.isLetterOrDigit() || it == '.' || it == '-' } + ".md")
 
     /** [state] on the page, for its pictures. */
     @VisibleForTesting
@@ -206,5 +229,9 @@ class UpdateCenter(
 
         /** Where the newer version's file waits. */
         fun folder(context: Context) = File(context.cacheDir, "update")
+
+        /** Where it is kept what is new in a version. Not in a backup: it belongs to the app that is installed. */
+        @VisibleForTesting
+        internal fun notesFolder(context: Context) = File(context.noBackupFilesDir, "update-notes")
     }
 }

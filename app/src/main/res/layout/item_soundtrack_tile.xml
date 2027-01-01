@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music for today: one of the cards, its picture drawn by SoundtrackArt. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="@dimen/soundtrack_tile"
+    android:layout_height="@dimen/soundtrack_tile">
+
+    <TextView
+        android:id="@+id/soundtrack_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:maxLines="3"
+        android:padding="@dimen/soundtrack_tile_inner"
+        android:textAlignment="viewStart"
+        android:textAppearance="@style/TextAppearance.OneMusic.TileTitle"
+        android:textColor="@android:color/white"
+        android:textSize="16sp" />
+
+    <androidx.appcompat.widget.SeslProgressBar
+        android:id="@+id/soundtrack_making"
+        style="?android:attr/progressBarStyleSmall"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="@dimen/soundtrack_tile_inner"
+        android:importantForAccessibility="no"
+        android:indeterminate="true"
+        android:indeterminateTint="@android:color/white"
+        android:visibility="gone" />
+</FrameLayout>

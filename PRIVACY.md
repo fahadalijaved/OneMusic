@@ -5,7 +5,7 @@ playlists, your settings and your searches are kept on your phone. The services 
 
 | Service | When | What it gets |
 |---|---|---|
-| YouTube Music (Google) | Always, for its tab, search, songs and pictures | Your requests, as from any YouTube Music app. Signed in: with your account, and the songs you play go into your YouTube history (the account's page in Settings turns that off) |
+| YouTube Music (Google) | Always, for its tab, search, songs and pictures | Your requests, as from any YouTube Music app; for Music for today, some of the songs you play most, to find ones like them. Signed in: with your account, and the songs you play go into your YouTube history (the account's page in Settings turns that off) |
 | LRCLIB, plus lrc.red and KuGou if you turn them on | When lyrics are looked for (Settings > Player > Lyrics > Sources) | Song details, which can include the title, artist, album, length and recording code (ISRC) |
 | NetEase Cloud Music | When you enable it under Lyrics > Sources and look up lyrics | The title and artist, then the matching NetEase song ID |
 | Google Translate | Only while translation or pronunciation is on | The lines of the lyrics |

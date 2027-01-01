@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.text.TextPaint
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -15,6 +14,7 @@ import android.view.animation.PathInterpolator
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.common.OneUiFont
 import kotlin.math.ceil
 import kotlin.math.max
 
@@ -34,7 +34,7 @@ class SongVideoSwitch(context: Context) : View(context) {
     private val labels = arrayOf(context.getString(R.string.now_playing_song), context.getString(R.string.now_playing_video))
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = TEXT_SP * resources.displayMetrics.scaledDensity
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = OneUiFont.of(OneUiFont.SEMI_BOLD)
         textAlign = Paint.Align.CENTER
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)

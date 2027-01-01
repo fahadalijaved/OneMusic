@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.graphics.Paint
-import android.graphics.Typeface
 import android.os.Build
 import android.util.Log
 import android.util.TypedValue
@@ -14,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.model.Song
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.player.now.ArtworkTint
 import com.fahadali.onemusic.widget.WidgetArt
 import dev.oneuiproject.oneui.R as OneUiR
@@ -102,11 +102,11 @@ class LiveLyricsNotification(private val context: Context, private val open: () 
         /** A mark without a width: Android takes blank rows away at the end of a text, and the card would shrink with the last lines. */
         private const val EMPTY_ROW = "\u200E"
 
-        /** The phone's own bold letters as large as the card's, against the room they have on its narrow screen, or on a phone's. */
+        /** One UI's own bold letters as large as the card's, against the room they have on its narrow screen, or on a phone's. */
         internal fun ruler(context: Context): LiveLyricsSteps.Ruler {
             val metrics = context.resources.displayMetrics
             val paint = Paint().apply {
-                typeface = Typeface.DEFAULT_BOLD
+                typeface = OneUiFont.of(OneUiFont.BOLD)
                 textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, ROW_TEXT_SP, metrics)
             }
             val width = context.resources.configuration.smallestScreenWidthDp.coerceIn(NARROW_DP, PHONE_DP) - BESIDE_ROW_DP

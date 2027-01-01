@@ -9,6 +9,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -17,10 +18,17 @@ import okhttp3.Request
 data class AppUpdate(val version: String, val notes: String, val url: String, val size: Long, val sha256: String?)
 
 /**
- * The app's releases on GitHub: whether there is a newer one ([look]), and its file ([fetch]). Nothing about the listener or the phone is
- * sent: it is the same request for everybody.
+ * The app's releases on GitHub: whether there is a newer one ([look]), its file ([fetch]), and what is new in one ([notesOf]). Nothing about
+ * the listener or the phone is sent: it is the same request for everybody with that version. Alphas are GitHub's pre-releases: they are
+ * looked at only while [tests] says so.
  */
-class AppUpdates(private val http: OkHttpClient, private val current: String, private val site: String = SITE, private val files: String = FILES) {
+class AppUpdates(
+    private val http: OkHttpClient,
+    private val current: String,
+    private val site: String = SITE,
+    private val files: String = FILES,
+    private val tests: () -> Boolean = { false },
+) {
 
     sealed interface Answer {
         /** This is the newest, or there is no release yet. */
@@ -44,13 +52,16 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
     private class Asset(val name: String, @SerialName("browser_download_url") val url: String, val size: Long = 0L, val digest: String? = null)
 
     suspend fun look(): Answer = withContext(Dispatchers.IO) {
-        val request = Request.Builder().url("$site/repos/$REPO/releases/latest").header("Accept", "application/vnd.github+json").build()
+        val tests = tests()
+        val which = if (tests) "releases?per_page=$RECENT" else "releases/latest"
+        val request = Request.Builder().url("$site/repos/$REPO/$which").header("Accept", "application/vnd.github+json").build()
         try {
             http.newCall(request).execute().use { response ->
                 when {
                     response.code == NOT_FOUND -> Answer.Newest
                     !response.isSuccessful -> Answer.Unknown
-                    else -> answerOf(JSON.decodeFromString(Release.serializer(), response.body.string()))
+                    tests -> newestOf(JSON.decodeFromString(ListSerializer(Release.serializer()), response.body.string()).mapNotNull(::updateOf))
+                    else -> newestOf(listOfNotNull(JSON.decodeFromString(Release.serializer(), response.body.string()).takeUnless { it.prerelease }?.let(::updateOf)))
                 }
             }
         } catch (_: IOException) {
@@ -61,13 +72,35 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
         }
     }
 
-    private fun answerOf(release: Release): Answer {
+    /** What the release of [version] says is new in it: empty if there is no such release (a test version) or it says nothing, null if GitHub could not be asked. */
+    suspend fun notesOf(version: String): String? = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url("$site/repos/$REPO/releases/tags/v$version").header("Accept", "application/vnd.github+json").build()
+        try {
+            http.newCall(request).execute().use { response ->
+                when {
+                    response.isSuccessful -> JSON.decodeFromString(Release.serializer(), response.body.string()).body.orEmpty().trim()
+                    response.code == NOT_FOUND -> ""
+                    else -> null
+                }
+            }
+        } catch (_: IOException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    private fun newestOf(updates: List<AppUpdate>): Answer =
+        updates.reduceOrNull { one, other -> if (isNewer(other.version, one.version)) other else one }?.let(Answer::Newer) ?: Answer.Newest
+
+    /** What [release] offers somebody with [current]; null if that is nothing newer. */
+    private fun updateOf(release: Release): AppUpdate? {
         val version = release.tag.trimStart('v', 'V')
-        if (release.draft || release.prerelease || !isNewer(version, current)) return Answer.Newest
+        if (release.draft || !isNewer(version, current)) return null
         // Only a file of the project's own releases; a release still without one is not there yet.
-        val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) && it.url.startsWith(files) } ?: return Answer.Newest
+        val apk = release.assets.firstOrNull { it.name.endsWith(".apk", ignoreCase = true) && it.url.startsWith(files) } ?: return null
         val sum = apk.digest?.substringAfter("sha256:", "")?.lowercase()?.takeIf { SUM.matches(it) }
-        return Answer.Newer(AppUpdate(version, release.body.orEmpty().trim(), apk.url, apk.size, sum))
+        return AppUpdate(version, release.body.orEmpty().trim(), apk.url, apk.size, sum)
     }
 
     /**
@@ -114,8 +147,12 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
         const val SITE = "https://api.github.com"
         const val FILES = "https://github.com/$REPO/releases/download/"
         private const val NOT_FOUND = 404
+
+        /** How many of the last releases a tester's look goes through. */
+        private const val RECENT = 10
         private const val BUFFER = 64 * 1024
         private val SUM = Regex("[0-9a-f]{64}")
+        private val ALPHA = Regex("""\d-alpha(\d{1,3})\.(\d)""", RegexOption.IGNORE_CASE)
         private val BETA = Regex("""\d-beta\.?(\d{0,3})""", RegexOption.IGNORE_CASE)
         private val JSON = Json { ignoreUnknownKeys = true }
 
@@ -123,7 +160,8 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
 
         /**
          * Whether version [one] ("1.2.0") comes after [other]; a missing part counts as 0. A beta ("1.2.0-beta", "1.2.0-beta2") comes before
-         * the version it is a beta of; anything else after the numbers does not count.
+         * the version it is a beta of, and an alpha, a build for testers ("1.2.0-alpha2.1"), before the beta it leads to; anything else after
+         * the numbers does not count.
          */
         fun isNewer(one: String, other: String): Boolean {
             val a = numbers(one)
@@ -133,11 +171,17 @@ class AppUpdates(private val http: OkHttpClient, private val current: String, pr
                 val y = b.getOrElse(i) { 0 }
                 if (x != y) return x > y
             }
-            return beta(one) > beta(other)
+            return step(one) > step(other)
         }
 
-        /** Which beta [version] is; the version itself comes after all of them. */
-        private fun beta(version: String): Int = BETA.find(version)?.let { it.groupValues[1].toIntOrNull() ?: 1 } ?: Int.MAX_VALUE
+        /** Whether [version] is a build for testers. */
+        fun isAlpha(version: String): Boolean = ALPHA.containsMatchIn(version)
+
+        /** How far on the way to its release [version] is: beta 2 is 20, the alphas before it 11, 12; the version itself comes after all. */
+        private fun step(version: String): Int {
+            ALPHA.find(version)?.destructured?.let { (beta, build) -> return (beta.toInt() - 1) * 10 + build.toInt() }
+            return BETA.find(version)?.let { (it.groupValues[1].toIntOrNull() ?: 1) * 10 } ?: Int.MAX_VALUE
+        }
 
         private fun numbers(version: String): List<Int> =
             version.trimStart('v', 'V').takeWhile { it.isDigit() || it == '.' }.split('.').mapNotNull { it.toIntOrNull() }

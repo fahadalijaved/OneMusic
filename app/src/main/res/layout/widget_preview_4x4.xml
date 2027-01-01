@@ -45,6 +45,7 @@
                     android:text="@string/widget_preview_title"
                     android:textAlignment="viewStart"
                     android:textColor="@color/widget_preview_on_cover"
+                    android:fontFamily="@string/one_ui_font"
                     android:textFontWeight="600"
                     android:textSize="19dp"
                     tools:ignore="SpUsage,UnusedAttribute" />
@@ -59,6 +60,7 @@
                     android:text="@string/widget_preview_artist"
                     android:textAlignment="viewStart"
                     android:textColor="@color/widget_preview_on_cover_secondary"
+                    android:fontFamily="@string/one_ui_font"
                     android:textFontWeight="400"
                     android:textSize="14dp"
                     android:layout_marginTop="4dp"
@@ -179,6 +181,7 @@
                 android:layout_marginBottom="4dp"
                 android:text="@string/widget_up_next"
                 android:textColor="@color/widget_preview_on_cover_secondary"
+                android:fontFamily="@string/one_ui_font"
                 android:textSize="12dp"
                 android:textStyle="bold" />
 
@@ -196,6 +199,7 @@
                 android:text="@string/widget_preview_title"
                     android:textAlignment="viewStart"
                     android:textColor="@color/widget_preview_on_cover"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="14dp" />
 
                 <TextView
@@ -208,6 +212,7 @@
                 android:text="@string/widget_preview_artist"
                     android:textAlignment="viewStart"
                     android:textColor="@color/widget_preview_on_cover_secondary"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="14dp" />
             </LinearLayout>
 
@@ -225,6 +230,7 @@
                 android:text="@string/widget_preview_title"
                     android:textAlignment="viewStart"
                     android:textColor="@color/widget_preview_on_cover"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="14dp" />
 
                 <TextView
@@ -237,6 +243,7 @@
                 android:text="@string/widget_preview_artist"
                     android:textAlignment="viewStart"
                     android:textColor="@color/widget_preview_on_cover_secondary"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="14dp" />
             </LinearLayout>
         </LinearLayout>

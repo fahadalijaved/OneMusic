@@ -42,7 +42,7 @@ data class PlaylistTile(
             playlists.filter { it.entries.isNotEmpty() }.sortedByDescending { it.modified }.mapTo(this, ::of)
         }.distinctBy { it.key }
 
-        fun of(list: Playlist) = PlaylistTile(list.id, list.title, list.entries.firstNotNullOfOrNull { it.song.artworkUrl }, songs = list.entries.size)
+        fun of(list: Playlist) = PlaylistTile(list.id, list.title, list.cover ?: list.entries.firstNotNullOfOrNull { it.song.artworkUrl }, songs = list.entries.size)
 
         /**
          * What a widget with [picked] lists shows: each as it is now (its name and cover may have changed), one that is not a playlist of the

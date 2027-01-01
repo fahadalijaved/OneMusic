@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -16,6 +17,7 @@ import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import com.fahadali.onemusic.BuildConfig
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.brief.DailyBrief
 import com.fahadali.onemusic.engine.account.AccountState
 import com.fahadali.onemusic.engine.playback.stream.StreamQuality
 import com.fahadali.onemusic.engine.settings.BooleanKey
@@ -26,6 +28,7 @@ import com.fahadali.onemusic.engine.settings.ThemeModes
 import com.fahadali.onemusic.engine.sound.SoundRuntime
 import com.fahadali.onemusic.engine.sound.SoundSettings
 import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.lyrics.LiveLyricsNotification
 import com.fahadali.onemusic.ui.common.AppLanguage
 import com.fahadali.onemusic.ui.common.SubPages
 import com.fahadali.onemusic.ui.common.ThemeMode
@@ -60,7 +63,7 @@ class SettingsFragment : SettingsPageFragment() {
     /** Android's answer after the alerts were switched on. */
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Permissions.afterAnswer(requireActivity(), requireContext().graph.device, Manifest.permission.POST_NOTIFICATIONS, DeviceKeys.NOTIFICATIONS, granted)
-        if (!granted) saysNotificationsAreOff()
+        if (!granted) saysNotificationsAreOff() else if (settings[Keys.DAILY_BRIEF]) showBrief()
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -207,6 +210,18 @@ class SettingsFragment : SettingsPageFragment() {
                 true
             }
         }
+        switch("daily_brief", Keys.DAILY_BRIEF).apply {
+            // Before Android 16 nothing but the player itself can be on the lock screen like this.
+            isVisible = LiveLyricsNotification.possible()
+            setOnPreferenceChangeListener { _, on ->
+                settings[Keys.DAILY_BRIEF] = on as Boolean
+                if (on) {
+                    askForNotifications(live = true)
+                    showBrief()
+                }
+                true
+            }
+        }
         switch("update_wifi", Keys.UPDATE_ON_WIFI)
         switch("update_daily", Keys.UPDATE_CHECK)
         val appUpdate = destination("app_update", Page.UPDATE)
@@ -287,11 +302,17 @@ class SettingsFragment : SettingsPageFragment() {
         }
     }
 
-    /** Alerts are notifications: Android's prompt while it still shows one, its settings page after that. */
-    private fun askForNotifications() {
+    /** The first one at once: the listener sees what they asked for. */
+    private fun showBrief() {
+        val app = requireContext().applicationContext
+        app.graph.appScope.launch { DailyBrief.showFirst(app) }
+    }
+
+    /** Alerts are notifications: Android's prompt while it still shows one, its settings page after that. [live]: those have a switch of their own there. */
+    private fun askForNotifications(live: Boolean = false) {
         val device = requireContext().graph.device
         when (Permissions.notifications(requireActivity(), device)) {
-            Access.ALLOWED -> Unit
+            Access.ALLOWED -> if (live && !NotificationManagerCompat.from(requireContext()).canPostPromotedNotifications()) saysNotificationsAreOff()
             Access.ASK -> {
                 Permissions.beforeAsking(requireActivity(), device, Manifest.permission.POST_NOTIFICATIONS, DeviceKeys.NOTIFICATIONS)
                 askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)

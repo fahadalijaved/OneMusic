@@ -5,6 +5,7 @@ import com.fahadali.onemusic.engine.youtube.model.ArtistPage
 import java.io.File
 import java.time.ZoneId
 import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -100,12 +101,10 @@ class NewReleases(
         return file.copy(artists = file.artists + (id to kept), found = (new + file.found).take(MAX_FOUND)) to new
     }
 
-    /** "Single • 2026": of this year; in January the last one's still count. One without a year is not known to be new. */
     private fun isRecent(line: String, now: Long): Boolean {
         // Not LocalDate.ofInstant: Android has it from 14 on only.
         val today = Instant.ofEpochMilli(now).atZone(zone()).toLocalDate()
-        val year = YEAR.findAll(line).lastOrNull()?.value?.toIntOrNull() ?: return false
-        return year >= today.year || today.monthValue == 1 && year == today.year - 1
+        return isOfThisYear(line, today)
     }
 
     companion object {
@@ -118,7 +117,13 @@ class NewReleases(
         const val GAP_MS = 800L
         private const val MAX_KNOWN = 200
         private const val MAX_FOUND = 50
-        private const val RELEASE = "MPREb"
+        internal const val RELEASE = "MPREb"
         private val YEAR = Regex("""\p{Nd}{4}""")
+
+        /** "Single • 2026": of this year; in January the last one's still count. One without a year is not known to be new. */
+        internal fun isOfThisYear(line: String, today: LocalDate): Boolean {
+            val year = YEAR.findAll(line).lastOrNull()?.value?.toIntOrNull() ?: return false
+            return year >= today.year || today.monthValue == 1 && year == today.year - 1
+        }
     }
 }

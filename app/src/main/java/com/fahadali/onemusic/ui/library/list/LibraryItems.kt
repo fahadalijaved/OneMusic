@@ -313,10 +313,11 @@ sealed interface LibraryItem {
 enum class PageButton { PLAY, SHUFFLE, RADIO }
 
 /**
- * An online page's smaller actions; [on]: Save and Subscribe show what they are now (saved, subscribed). Download ([Kind.DOWNLOAD])
+ * An online page's smaller actions; [on]: Save and Subscribe show what they are now (saved, subscribed); [busy]: Save is
+ * fetching the songs. Download ([Kind.DOWNLOAD])
  * follows the downloads itself: [collection] is the id the page's songs are downloaded under, [songs] their video ids.
  */
-data class PageAction(val kind: Kind, val on: Boolean = false, val collection: String? = null, val songs: List<String> = emptyList()) {
+data class PageAction(val kind: Kind, val on: Boolean = false, val collection: String? = null, val songs: List<String> = emptyList(), val busy: Boolean = false) {
     enum class Kind { SAVE, SUBSCRIBE, EDIT, ADD_TO_PLAYLIST, SHARE, DOWNLOAD, RADIO }
 
     /** Shown as an icon on the page itself; the others are in the bar's More options. */
@@ -326,7 +327,7 @@ data class PageAction(val kind: Kind, val on: Boolean = false, val collection: S
     @get:StringRes
     val label: Int
         get() = when (kind) {
-            Kind.SAVE -> if (on) R.string.page_saved else R.string.page_save
+            Kind.SAVE -> if (busy) R.string.page_saving else if (on) R.string.page_saved else R.string.page_save
             Kind.SUBSCRIBE -> if (on) R.string.page_subscribed else R.string.page_subscribe
             Kind.EDIT -> R.string.page_edit
             Kind.ADD_TO_PLAYLIST -> R.string.menu_add_to_playlist

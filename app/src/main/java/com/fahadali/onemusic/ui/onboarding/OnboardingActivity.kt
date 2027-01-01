@@ -355,7 +355,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun finishOnboarding() {
         if (isFinishing) return
         device[DeviceKeys.ONBOARDING_DONE] = true
-        startActivity(Intent(this, MainActivity::class.java))
+        startActivity(Intent(this, MainActivity::class.java).putExtras(intent))
         finish()
     }
 
