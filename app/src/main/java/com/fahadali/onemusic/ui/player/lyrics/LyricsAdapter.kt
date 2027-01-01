@@ -12,6 +12,7 @@ import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.lyrics.isSectionHeader
+import com.fahadali.onemusic.ui.common.OneUiFont
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -141,7 +142,7 @@ class LyricsAdapter(
         val text = TextView(context).apply {
             setTextSize(TypedValue.COMPLEX_UNIT_SP, PILL_TEXT_SP)
             letterSpacing = PILL_TRACKING_EM
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = OneUiFont.of(OneUiFont.BOLD)
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(parent, 11f), dp(parent, 4f), dp(parent, 11f), dp(parent, 4f))

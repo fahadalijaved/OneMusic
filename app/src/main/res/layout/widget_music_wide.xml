@@ -67,6 +67,7 @@
                 android:text="@string/widget_idle_title"
                 android:textAlignment="viewStart"
                 android:textColor="@color/widget_text"
+                android:fontFamily="@string/one_ui_font"
                 android:textFontWeight="600"
                 android:textSize="16dp"
                 tools:ignore="SpUsage,UnusedAttribute" />
@@ -82,6 +83,7 @@
                 android:text="@string/widget_idle_subtitle"
                 android:textAlignment="viewStart"
                 android:textColor="@color/widget_text_secondary"
+                android:fontFamily="@string/one_ui_font"
                 android:textFontWeight="400"
                 android:textSize="13dp"
                 android:layout_marginTop="3dp"

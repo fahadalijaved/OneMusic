@@ -32,6 +32,7 @@
         android:paddingHorizontal="@dimen/space_l"
         android:paddingVertical="@dimen/space_s"
         android:textColor="@android:color/white"
+        android:fontFamily="@string/one_ui_font"
         android:textSize="15sp" />
 
     <FrameLayout
@@ -70,6 +71,7 @@
                     android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@android:color/white"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="18sp"
                     android:textStyle="bold" />
 
@@ -81,6 +83,7 @@
                     android:maxLines="1"
                     android:textAlignment="viewStart"
                     android:textColor="@color/video_secondary"
+                    android:fontFamily="@string/one_ui_font"
                     android:textSize="14sp" />
             </LinearLayout>
 
@@ -131,6 +134,7 @@
             android:accessibilityLiveRegion="polite"
             android:text="@string/now_playing_video_loading"
             android:textColor="@android:color/white"
+            android:fontFamily="@string/one_ui_font"
             android:textSize="14sp"
             android:visibility="gone" />
 
@@ -161,6 +165,7 @@
                 android:layout_height="wrap_content"
                 android:importantForAccessibility="no"
                 android:textColor="@android:color/white"
+                android:fontFamily="@string/one_ui_font"
                 android:textSize="13sp" />
 
             <com.fahadali.onemusic.ui.oneui95.Slider
@@ -181,6 +186,7 @@
                 android:layout_height="wrap_content"
                 android:importantForAccessibility="no"
                 android:textColor="@android:color/white"
+                android:fontFamily="@string/one_ui_font"
                 android:textSize="13sp" />
 
             <ImageButton

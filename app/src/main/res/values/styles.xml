@@ -2,6 +2,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- A page with nothing in it: the title, and the line under it. -->
     <style name="TextAppearance.OneMusic.NothingTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textColor">@color/nothing_title</item>
     </style>
@@ -19,9 +20,11 @@
 
     <!-- The sign-in page's message and the settings pages' headers: a title in the text colour, the line under it in the theme's grey. -->
     <style name="TextAppearance.OneMusic.EmptyTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">19sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
     </style>
 
     <style name="TextAppearance.OneMusic.EmptyText" parent="TextAppearance.AppCompat.Small">
@@ -31,16 +34,16 @@
 
     <!-- The app's name in the main screen's header. -->
     <style name="TextAppearance.OneMusic.HeaderTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">20sp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
     <!-- While rows are picked: "3 selected" in the bar, and the number alone in the pill. Figures of one width, so that nothing beside them moves. -->
     <style name="TextAppearance.OneMusic.SelectionTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">21sp</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
@@ -53,8 +56,9 @@
     <!-- Mini player: the song's title and the artist under it, in the title's colour. The artist does not grow with the font size: the
          bar is one height. -->
     <style name="TextAppearance.OneMusic.MiniTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">15sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="p">600</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
@@ -79,8 +83,9 @@
     <!-- A text action at the end of a list heading (Clear), in the accent colour. -->
     <style name="TextAppearance.OneMusic.HeaderAction" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?attr/colorPrimaryDark</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
     </style>
 
     <!-- The search page: a recent search, the word at the end of a heading (Clear all), and the one line there is when there is nothing. -->
@@ -91,12 +96,13 @@
 
     <style name="TextAppearance.OneMusic.HeadingWord" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">12sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">@color/search_clear</item>
     </style>
 
     <style name="TextAppearance.OneMusic.SearchLine" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textColor">@color/search_line</item>
     </style>
@@ -109,20 +115,22 @@
 
     <style name="TextAppearance.OneMusic.QueueCount" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="TextAppearance.OneMusic.QueueEmpty" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textColor">@color/queue_empty_text</item>
     </style>
 
     <style name="TextAppearance.OneMusic.QueueAdd" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">@color/queue_add_text</item>
     </style>
@@ -149,6 +157,7 @@
 
     <!-- A song's Details: its name, and each thing's value. -->
     <style name="TextAppearance.OneMusic.DetailValue" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
@@ -161,6 +170,7 @@
 
     <!-- First run: the app's name, and the title of the pages after it. -->
     <style name="TextAppearance.OneMusic.OnboardingTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">30sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
@@ -193,18 +203,20 @@
     </style>
     <!-- The words in the search field at the bottom. -->
     <style name="TextAppearance.OneMusic.SearchField" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
     <!-- Now Playing: the song's title and the artist under it, both as heavy and in one colour; it is set from the page. -->
     <style name="TextAppearance.OneMusic.PlayerTitle" parent="TextAppearance.AppCompat.Large">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">@dimen/now_playing_title</item>
-        <item name="android:fontFamily">sans-serif</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="TextAppearance.OneMusic.PlayerArtist" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">@dimen/now_playing_artist</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
@@ -218,12 +230,14 @@
 
     <!-- While the seek bar is held: the time over the finger, and the bubble about the speed. -->
     <style name="TextAppearance.OneMusic.PlayerScrubTime" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">@dimen/scrub_time</item>
         <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>
 
     <style name="TextAppearance.OneMusic.ScrubHint" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">@dimen/scrub_hint_text</item>
         <item name="android:textColor">@color/scrub_hint_text</item>
     </style>
@@ -236,8 +250,9 @@
 
     <style name="TextAppearance.OneMusic.PlayerSource" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textFontWeight" tools:targetApi="p">600</item>
     </style>
 
     <!-- The times under the seek bar, in figures of one width so they do not jitter. -->
@@ -262,7 +277,7 @@
     <!-- A heading between the rows of a list. -->
     <style name="TextAppearance.OneMusic.ListHeading" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">@color/list_text_second</item>
     </style>
@@ -270,7 +285,7 @@
     <!-- Library lists: the sort's name in the line above a list, and a grid tile's title. -->
     <style name="TextAppearance.OneMusic.HeaderSort" parent="TextAppearance.AppCompat.Small">
         <item name="android:textSize">13sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textStyle">bold</item>
         <item name="android:textFontWeight" tools:targetApi="28">600</item>
         <item name="android:textColor">?android:attr/textColorSecondary</item>
     </style>
@@ -321,11 +336,13 @@
     <!-- A song on its album's page: its number, its name, and its length at the row's end. The number and the length keep their size
          whatever the phone's text size, as their columns do. -->
     <style name="TextAppearance.OneMusic.RowNumber" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17dp</item>
         <item name="android:textColor">@color/list_text</item>
     </style>
 
     <style name="TextAppearance.OneMusic.AlbumSong" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textColor">@color/list_text</item>
     </style>

@@ -2,8 +2,6 @@ package com.fahadali.onemusic.ui.player.lyrics
 
 import android.annotation.SuppressLint
 import android.content.res.Resources
-import android.graphics.Typeface
-import android.os.Build
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
@@ -12,6 +10,7 @@ import android.util.TypedValue
 import com.fahadali.onemusic.engine.lyrics.LyricAlignment
 import com.fahadali.onemusic.engine.lyrics.LyricLine
 import com.fahadali.onemusic.engine.lyrics.isSectionHeader
+import com.fahadali.onemusic.ui.common.OneUiFont
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -256,11 +255,7 @@ class LyricsLayouts(private val scope: CoroutineScope, var worker: CoroutineDisp
         private fun paint(sizePx: Float, weight: Int, tracking: Float) = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
             textSize = sizePx
             letterSpacing = tracking
-            typeface = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                Typeface.create(Typeface.DEFAULT, weight, false)
-            } else {
-                Typeface.DEFAULT_BOLD
-            }
+            typeface = OneUiFont.of(weight)
         }
 
         /** Lays [text] out [width] wide, [lineHeightPx] a row, flush with the right edge when [right]. */

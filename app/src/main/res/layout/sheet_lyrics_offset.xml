@@ -43,6 +43,7 @@
             android:maxLines="2"
             android:minLines="2"
             android:textColor="?android:attr/textColorPrimary"
+            android:fontFamily="@string/one_ui_font"
             android:textSize="20sp"
             android:textStyle="bold" />
 

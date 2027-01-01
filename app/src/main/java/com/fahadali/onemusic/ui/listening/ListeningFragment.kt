@@ -2,7 +2,6 @@ package com.fahadali.onemusic.ui.listening
 
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -40,6 +39,7 @@ import com.fahadali.onemusic.ui.common.Artwork
 import com.fahadali.onemusic.ui.common.Chips
 import com.fahadali.onemusic.ui.common.EmptyStateView
 import com.fahadali.onemusic.ui.common.Haptics
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 import com.fahadali.onemusic.ui.common.dissolveAtEnds
 import com.fahadali.onemusic.ui.common.leaveTopRoom
@@ -425,7 +425,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         label.setPaddingRelative(0, 0, label.paddingEnd, 0)
         label.text = row.title
         label.setTextSize(TypedValue.COMPLEX_UNIT_SP, TITLE_SP)
-        label.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        label.typeface = OneUiFont.of(OneUiFont.SEMI_BOLD)
         label.setTextColor(view.context.getColor(R.color.brief_text))
         val apart = resources.getDimensionPixelSize(R.dimen.space_s)
         label.updateLayoutParams<LinearLayout.LayoutParams> {

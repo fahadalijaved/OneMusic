@@ -62,6 +62,7 @@
 
     <!-- What a radio row says: 17sp, and 13sp under it. -->
     <style name="TextAppearance.OneMusic.RadioTitle" parent="TextAppearance.AppCompat.Medium">
+        <item name="android:fontFamily">@string/one_ui_font</item>
         <item name="android:textSize">17sp</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
     </style>

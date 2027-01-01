@@ -167,8 +167,13 @@ object LyricsShareCard {
             }
             var firstOfLine = true
             fun add(text: String, paint: TextPaint, height: Float, start: Int, isSub: Boolean, rtl: Boolean) {
-                // One verse line is one paragraph: its first row takes the space above, its wraps sit tight under it.
-                val gap = if (rows.isNotEmpty() && firstOfLine && index > 0) size * 0.55f else 0f
+                // One verse line is one paragraph: its first row takes the space above, its wraps sit tight under it, its translation
+                // a little further down.
+                val gap = when {
+                    rows.isNotEmpty() && firstOfLine && index > 0 -> size * 0.55f
+                    isSub && !rows.last().isSub -> size * SUB_GAP
+                    else -> 0f
+                }
                 rows += Row(text, paint, height, gap, line = index, start = start, isSub = isSub, rtl = rtl)
                 firstOfLine = false
             }
@@ -265,6 +270,7 @@ object LyricsShareCard {
     private const val LEAD = 41f / 34f
     private const val SUB_LEAD = 25f / 20f
     private const val SUB_RATIO = 20f / 34f
+    private const val SUB_GAP = 0.1f
     private const val SUB_COLOR = 0xD9FFFFFF.toInt()
 }
 

@@ -14,6 +14,7 @@ import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.Chips
+import com.fahadali.onemusic.ui.common.OneUiFont
 import kotlin.math.roundToInt
 
 /**
@@ -33,7 +34,7 @@ class LyricsPickBar(context: Context) : LinearLayout(context) {
 
     val count: TextView = TextView(context).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        typeface = OneUiFont.of(OneUiFont.BOLD)
         maxLines = 1
         gravity = Gravity.CENTER_VERTICAL
     }
@@ -68,7 +69,7 @@ class LyricsPickBar(context: Context) : LinearLayout(context) {
     private fun action(text: Int, onClick: () -> Unit) = Button(context, null, android.R.attr.borderlessButtonStyle).apply {
         setText(text)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-        typeface = android.graphics.Typeface.DEFAULT_BOLD
+        typeface = OneUiFont.of(OneUiFont.BOLD)
         isAllCaps = false
         setPadding(dp(16f), 0, dp(16f), 0)
         minWidth = 0

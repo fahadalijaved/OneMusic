@@ -29,6 +29,7 @@
             android:maxLines="1"
             android:textAlignment="center"
             android:textColor="@color/brief_text"
+            android:fontFamily="@string/one_ui_font"
             android:textFontWeight="600"
             android:textSize="14dp"
             android:text="@string/listening_sample_time"
@@ -44,6 +45,7 @@
             android:maxLines="1"
             android:textAlignment="center"
             android:textColor="@color/brief_text"
+            android:fontFamily="@string/one_ui_font"
             android:textSize="12dp"
             android:text="@string/listening_music_week"
             tools:ignore="SpUsage,UnusedAttribute" />

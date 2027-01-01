@@ -42,6 +42,7 @@
                 android:text="@string/widget_preview_song_line"
                 android:textAlignment="viewStart"
                 android:textColor="@color/widget_preview_on_cover"
+                android:fontFamily="@string/one_ui_font"
                 android:textFontWeight="600"
                 android:textSize="9.4dp"
                 tools:ignore="SpUsage,UnusedAttribute" />

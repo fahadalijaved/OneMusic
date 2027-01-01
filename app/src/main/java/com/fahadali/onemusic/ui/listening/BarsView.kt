@@ -12,6 +12,7 @@ import android.view.View
 import androidx.core.graphics.ColorUtils
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.Haptics
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -45,11 +46,13 @@ class BarsView @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
     private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.brief_fine)
         textSize = resources.getDimension(R.dimen.listening_tick)
+        typeface = OneUiFont.of(OneUiFont.REGULAR)
     }
     private val tip = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = text }
     private val tipText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ThemeColors.page(context)
         textSize = resources.getDimension(R.dimen.listening_tip)
+        typeface = OneUiFont.of(OneUiFont.REGULAR)
         textAlign = Paint.Align.CENTER
     }
     private val path = Path()

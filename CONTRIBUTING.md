@@ -9,6 +9,7 @@ the version, and makes a file with details you can read before you add it.
 - Build it as the [README](README.md) says, under "Build it yourself".
 - A change needs its test; a change people can see needs a picture of it, light and dark, folded and unfolded.
 - Everything to tap needs a name for TalkBack (`contentDescription`, unless it has words): the screen tests fail without one.
+- Text is in One UI's own font: a text style names `@string/one_ui_font`, text drawn in code asks `OneUiFont`. No font files: the phone has it.
 - One change per pull request, with a subject that says what is different for whoever uses the app.
 - Don't add code, icons, pictures or texts taken from Samsung's or other makers' apps. Code from open-source projects is fine if its licence
   fits GPL-3.0 and it is named in [NOTICE](NOTICE).

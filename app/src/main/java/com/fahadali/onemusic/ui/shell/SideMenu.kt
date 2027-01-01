@@ -32,6 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.widget.NestedScrollView
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 import com.fahadali.onemusic.ui.oneui95.Press
 import kotlin.math.roundToInt
@@ -326,7 +327,7 @@ class SideMenu @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
         private const val OPEN_WEIGHT = 600
 
         private fun bolder(plain: Typeface?): Typeface =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(plain, OPEN_WEIGHT, false) else Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(plain, OPEN_WEIGHT, false) else OneUiFont.of(OPEN_WEIGHT)
 
         fun lerp(from: Float, to: Float, by: Float) = from + (to - from) * by
 

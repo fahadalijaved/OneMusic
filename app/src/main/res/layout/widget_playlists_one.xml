@@ -33,6 +33,7 @@
             android:maxLines="2"
             android:textAlignment="viewStart"
             android:textColor="@color/widget_text"
+            android:fontFamily="@string/one_ui_font"
             android:textFontWeight="700"
             android:textSize="18dp"
             tools:ignore="SpUsage,UnusedAttribute" />
@@ -47,6 +48,7 @@
             android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/widget_text_secondary"
+            android:fontFamily="@string/one_ui_font"
             android:textSize="13dp"
             tools:ignore="SpUsage" />
     </LinearLayout>
