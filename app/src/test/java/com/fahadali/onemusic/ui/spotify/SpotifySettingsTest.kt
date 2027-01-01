@@ -19,6 +19,7 @@ import com.fahadali.onemusic.engine.library.PlaylistEntry
 import com.fahadali.onemusic.engine.library.StoredSong
 import com.fahadali.onemusic.engine.runtime.NETWORK_STATE
 import com.fahadali.onemusic.engine.runtime.NetworkState
+import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.screens.Screens
 import com.fahadali.onemusic.ui.settings.SettingsActivity
@@ -40,6 +41,7 @@ class SpotifySettingsTest {
     @Test
     fun libraryIsAvailableWithTabHiddenAndToggleUsesManageTabs() {
         Screens.prepare()
+        Screens.app().graph.device[DeviceKeys.SPOTIFY_TAB_REVEALED] = true
         val tabs = TabSettings(Screens.app().graph.settings)
         val original = tabs.current
         tabs.save(original.withTab(MainTab.SPOTIFY, false))
@@ -79,7 +81,7 @@ class SpotifySettingsTest {
                 val sync = requireNotNull(page.findPreference<Preference>("sync"))
                 assertFalse(sync.isEnabled)
                 assertEquals(activity.getString(R.string.account_needs_network), sync.summary)
-                assertTrue(requireNotNull(page.findPreference<SwitchPreferenceCompat>("spotify_tab")).isEnabled)
+                assertFalse(requireNotNull(page.findPreference<SwitchPreferenceCompat>("spotify_tab")).isVisible)
                 app.graph.runtime[NETWORK_STATE] = NetworkState.UNMETERED
                 assertTrue(Screens.settleUntil { sync.isEnabled })
                 assertEquals(activity.getString(R.string.spotify_library_help), sync.summary)

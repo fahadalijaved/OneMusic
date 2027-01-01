@@ -14,6 +14,7 @@ import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.library.Playlist
 import com.fahadali.onemusic.engine.runtime.NetworkState
 import com.fahadali.onemusic.engine.runtime.network
+import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.settings.SettingsActivity
 import com.fahadali.onemusic.ui.shell.MainTab
@@ -75,7 +76,11 @@ class SpotifySettingsFragment : SpotifyPreferencePage(), SettingsActivity.Busy {
             summary = history.result
             isVisible = history.result != null && scan !is Status.Running && !state.loading
         }
-        findPreference<SwitchPreferenceCompat>("spotify_tab")?.isChecked = shown
+        findPreference<SwitchPreferenceCompat>("spotify_tab")?.apply {
+            isVisible = shown || saved.any { it.spotifyId != null && it.entries.isNotEmpty() } ||
+                requireContext().graph.device[DeviceKeys.SPOTIFY_TAB_REVEALED]
+            isChecked = shown
+        }
         findPreference<Preference>("status")?.apply {
             isVisible = !state.loading && state.status != null
             title = state.status

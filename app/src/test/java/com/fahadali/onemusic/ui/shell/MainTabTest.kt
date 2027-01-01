@@ -99,6 +99,14 @@ class MainTabTest {
                 assertFalse(a.getString(R.string.spotify_login) in Screens.texts(list))
                 if (System.getProperty("screens.out") != null) Screens.shot(a, "spotify-imported")
                 assertFalse(a.findViewById<android.view.View>(R.id.spotify_list).isShown)
+                val tabs = TabSettings(a.graph.settings)
+                tabs.save(tabs.current.withTab(MainTab.SPOTIFY, false))
+                assertTrue(Screens.settleUntil { MainTab.SPOTIFY !in a.shownTabs })
+                kotlinx.coroutines.runBlocking {
+                    a.graph.playlists.importSpotify("A".repeat(22), "Another playlist", null, listOf(sample))
+                }
+                assertTrue(Screens.settleUntil { model.saved.value.orEmpty().count { it.spotifyId != null } == 2 })
+                assertFalse(tabs.current.isOn(MainTab.SPOTIFY))
             }
         }
     }
