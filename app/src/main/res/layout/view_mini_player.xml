@@ -76,9 +76,9 @@
                 android:layout_gravity="bottom|end"
                 android:background="@drawable/mini_spotify_badge"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_spotify_mono"
+                android:src="@drawable/ic_music_import"
                 android:visibility="gone"
-                app:tint="@color/settings_spotify" />
+                app:tint="@color/settings_green" />
         </FrameLayout>
 
         <LinearLayout

@@ -21,8 +21,8 @@ enum class MainTab(
     val needsMusicAccess: Boolean = false,
 ) {
     YOUTUBE_MUSIC(
-        "youtube_music", R.string.tab_youtube_music, R.drawable.ic_youtube_music_mono,
-        R.drawable.ic_youtube_music_mono,
+        "youtube_music", R.string.tab_youtube_music, dev.oneuiproject.oneui.R.drawable.ic_oui_listen_outline,
+        dev.oneuiproject.oneui.R.drawable.ic_oui_listen,
         R.string.empty_youtube_music_title, R.string.empty_youtube_music_text,
     ),
     FAVORITES(
@@ -84,9 +84,9 @@ enum class MainTab(
         R.string.empty_composers_title, R.string.empty_composers_text, visibleByDefault = false, needsMusicAccess = true,
     ),
     SPOTIFY(
-        "spotify", R.string.spotify_tab, R.drawable.ic_spotify_mono,
-        R.drawable.ic_spotify_mono,
-        R.string.spotify_library, R.string.spotify_description,
+        "spotify", R.string.spotify_tab, R.drawable.ic_music_import,
+        R.drawable.ic_music_import,
+        R.string.spotify_library, R.string.spotify_description, visibleByDefault = false,
     );
 
     companion object {

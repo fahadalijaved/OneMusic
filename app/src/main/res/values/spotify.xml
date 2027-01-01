@@ -63,7 +63,6 @@
     <string name="spotify_saved_play">Play saved songs</string>
     <string name="spotify_web_help">Playlist names and links stay on this device until cleared. Spotify accounts share one copy of Liked Songs on this device. To sign out, use the account menu in the Spotify browser.</string>
     <string name="spotify_clear">Clear playlist history</string>
-    <string name="spotify_show_tab">Turn on Spotify in Manage tabs to open this playlist.</string>
     <string name="spotify_sync_library">@string/spotify_browse</string>
     <string name="spotify_open_library">Open library</string>
     <string name="spotify_loading_library">Reading your library…</string>

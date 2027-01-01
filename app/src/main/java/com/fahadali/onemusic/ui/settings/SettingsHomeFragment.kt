@@ -47,8 +47,8 @@ class SettingsHomeFragment : SettingsPageFragment() {
         val size = ThemeColors.dp(ctx, 24f).roundToInt()
         val inset = ThemeColors.dp(ctx, 3f).roundToInt()
 
-        fun destination(keyName: String, page: Page, @DrawableRes glyph: Int, @ColorRes colour: Int, brandTint: Int? = null): CardItemView {
-            val background = if (brandTint != null) ctx.getColor(colour) else accent ?: ctx.getColor(colour)
+        fun destination(keyName: String, page: Page, @DrawableRes glyph: Int, @ColorRes colour: Int): CardItemView {
+            val background = accent ?: ctx.getColor(colour)
             val foreground = if (accent != null && ColorUtils.calculateContrast(Color.BLACK, accent) >
                 ColorUtils.calculateContrast(Color.WHITE, accent)) Color.BLACK else Color.WHITE
             val disc = GradientDrawable().apply {
@@ -56,7 +56,7 @@ class SettingsHomeFragment : SettingsPageFragment() {
                 setSize(size, size)
                 setColor(background)
             }
-            val symbol = requireNotNull(ctx.getDrawable(glyph)).mutate().apply { setTint(brandTint ?: foreground) }
+            val symbol = requireNotNull(ctx.getDrawable(glyph)).mutate().apply { setTint(foreground) }
             val row = CardItemView(ctx).apply {
                 title = getString(page.titleRes)
                 iconSize = size
@@ -81,8 +81,8 @@ class SettingsHomeFragment : SettingsPageFragment() {
             return row
         }
 
-        destination("account_youtube", Page.YOUTUBE_ACCOUNT, R.drawable.ic_youtube_music, R.color.settings_youtube_music, Color.WHITE)
-        destination("spotify", Page.SPOTIFY, R.drawable.ic_spotify, R.color.settings_spotify, Color.BLACK)
+        destination("account_youtube", Page.YOUTUBE_ACCOUNT, OneUiR.drawable.ic_oui_samsung_account, R.color.settings_blue)
+        destination("spotify", Page.SPOTIFY, R.drawable.ic_music_import, R.color.settings_green)
         destination("scrobbling", Page.SCROBBLING, OneUiR.drawable.ic_oui_equalizer, R.color.settings_pink)
         screen.addPreference(InsetPreferenceCategory(ctx))
         destination("group_playback", Page.PLAYBACK, OneUiR.drawable.ic_oui_control_play, R.color.settings_green)

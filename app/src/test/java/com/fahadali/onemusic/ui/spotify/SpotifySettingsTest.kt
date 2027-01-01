@@ -205,13 +205,12 @@ class SpotifySettingsTest {
     }
 
     @Test
-    fun railUsesMonochromeMusicSymbolsForBothSelections() {
-        for ((tab, icon) in listOf(MainTab.SPOTIFY to R.drawable.ic_spotify_mono,
-            MainTab.YOUTUBE_MUSIC to R.drawable.ic_youtube_music_mono)) {
-            assertEquals(icon, tab.iconRes)
-            assertEquals(icon, tab.openIconRes)
-            assertTrue(Screens.app().getDrawable(icon)!!.intrinsicWidth > 0)
-        }
+    fun railUsesHeadphonesAndMusicImportSymbols() {
+        assertEquals(dev.oneuiproject.oneui.R.drawable.ic_oui_listen_outline, MainTab.YOUTUBE_MUSIC.iconRes)
+        assertEquals(dev.oneuiproject.oneui.R.drawable.ic_oui_listen, MainTab.YOUTUBE_MUSIC.openIconRes)
+        assertEquals(R.drawable.ic_music_import, MainTab.SPOTIFY.iconRes)
+        assertEquals(R.drawable.ic_music_import, MainTab.SPOTIFY.openIconRes)
+        assertTrue(Screens.app().getDrawable(MainTab.SPOTIFY.iconRes)!!.intrinsicWidth > 0)
     }
 
     @Test

@@ -113,12 +113,12 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
                         track?.title to status
                     }.distinctUntilChanged().collect { (title, status) ->
                         bind(youtube, Place("youtube", Output.Kind.PHONE, getString(R.string.tab_youtube_music),
-                            null, title == null, icon = R.drawable.ic_youtube_music_mono) {
+                            null, title == null, icon = OuiR.drawable.ic_oui_listen_outline) {
                             PlayerSources.youtube()
                         })
                         bind(spotify, Place("spotify", Output.Kind.PHONE, getString(R.string.soloist_title),
                             title ?: status ?: getString(R.string.output_spotify_connect), title != null,
-                            icon = R.drawable.ic_spotify_mono) {
+                            icon = R.drawable.ic_music_import) {
                             if (title == null && PlayerSources.selectSpotify()) {
                                 lifecycleScope.launch { ctx.graph.playbackActions.pause() }
                             } else if (title == null) open(connect)

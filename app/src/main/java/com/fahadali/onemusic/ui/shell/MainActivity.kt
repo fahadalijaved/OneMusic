@@ -344,7 +344,9 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
                 if (tab in adapter.tabs) {
                     val spotify by viewModels<SpotifyViewModel>()
                     spotify.shared(url)
-                } else android.widget.Toast.makeText(this, R.string.spotify_show_tab, android.widget.Toast.LENGTH_LONG).show()
+                } else SettingsActivity.open(this, SettingsActivity.Page.SPOTIFY) {
+                    putExtra(SpotifyTabFragment.EXTRA_LINK, url)
+                }
             }
         }
         intent?.removeExtra(EXTRA_TAB)

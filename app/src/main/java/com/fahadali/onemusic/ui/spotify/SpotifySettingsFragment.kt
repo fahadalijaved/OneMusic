@@ -36,6 +36,10 @@ class SpotifySettingsFragment : SpotifyPreferencePage(), SettingsActivity.Busy {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val back = requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, false) { model.reviewing(false) }
+        arguments?.getString(SpotifyTabFragment.EXTRA_LINK)?.let { link ->
+            arguments?.remove(SpotifyTabFragment.EXTRA_LINK)
+            model.shared(link)
+        }
         val graph = requireContext().graph
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

@@ -315,7 +315,7 @@ class SoloistService : Service() {
         val stop = PendingIntent.getService(this, ID, Intent(this, SoloistService::class.java).setAction(STOP),
             PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_spotify_mono).setContentTitle(getString(R.string.soloist_title))
+            .setSmallIcon(R.drawable.ic_music_import).setContentTitle(getString(R.string.soloist_title))
             .setContentText(text).setContentIntent(openPage()).setOngoing(true).setOnlyAlertOnce(true)
             .addAction(Notification.Action.Builder(null, getString(R.string.soloist_stop), stop).build())
             .apply { if (session.isActive) setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken)) }

@@ -57,7 +57,7 @@ class SpotifyTabFragment : TabPageFragment() {
         val scroll = view.findViewById<View>(R.id.page_scroll)
         val empty = view.findViewById<EmptyStateView>(R.id.page_empty)
         setupMusic(feed, savedInstanceState)
-        empty.bind(R.drawable.ic_spotify_mono, R.string.spotify_empty_title, R.string.spotify_empty_text)
+        empty.bind(R.drawable.ic_music_import, R.string.spotify_empty_title, R.string.spotify_empty_text)
         empty.setAction(R.string.spotify_get_started) { imports.chooseImport() }
         followTop(recycler)
         val back = requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, false) { model.reviewing(false) }

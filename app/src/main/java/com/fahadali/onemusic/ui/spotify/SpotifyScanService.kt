@@ -107,7 +107,7 @@ class SpotifyScanService : Service() {
         val catalogue = graph.spotifyLibrary
         if (lists.isNotEmpty()) catalogue.replace(if (library.partial) lists + catalogue.playlists.value else lists)
         graph.youtube.start()
-        val importer = SpotifyAutoImport(graph.playlists) { query ->
+        val search = SpotifySearch { query ->
             check(!Http.offlineMode())
             val first = graph.onlineSongSearch.songs(query)
             if (first.isSuccess) first.getOrThrow() else {
@@ -117,6 +117,7 @@ class SpotifyScanService : Service() {
                 graph.onlineSongSearch.songs(query).getOrThrow()
             }
         }
+        val importer = SpotifyAutoImport(graph.playlists, search::songs)
         val sources = listOf(SpotifyBrowserActivity.LIKED to getString(R.string.spotify_liked)) + lists
         var incomplete = 0
         for ((index, source) in sources.withIndex()) {

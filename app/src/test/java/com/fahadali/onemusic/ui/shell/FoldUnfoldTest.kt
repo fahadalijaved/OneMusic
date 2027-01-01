@@ -205,7 +205,7 @@ class FoldUnfoldTest {
             scenario.onActivity { a ->
                 Screens.settle(500)
                 assertEquals(
-                    listOf(MainTab.TRACKS, MainTab.ALBUMS, MainTab.ARTISTS, MainTab.FAVORITES, MainTab.PLAYLISTS, MainTab.YOUTUBE_MUSIC, MainTab.SPOTIFY),
+                    listOf(MainTab.TRACKS, MainTab.ALBUMS, MainTab.ARTISTS, MainTab.FAVORITES, MainTab.PLAYLISTS, MainTab.YOUTUBE_MUSIC),
                     a.shownTabs,
                 )
                 // The open tab was turned off: the first tab opens.
@@ -228,7 +228,7 @@ class FoldUnfoldTest {
         Screens.settle(500)
         first.get().selectTab(MainTab.PLAYLISTS)
         Screens.settle(300)
-        assertEquals(3, first.get().shownTabs.indexOf(MainTab.PLAYLISTS))
+        assertEquals(2, first.get().shownTabs.indexOf(MainTab.PLAYLISTS))
         first.pause().stop().saveInstanceState(saved)
         first.destroy()
 

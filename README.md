@@ -85,6 +85,7 @@ Something wrong, or an idea? [Tell us](../../issues/new/choose). What goes where
 
 In **Settings > Spotify**, paste a public playlist link to preview up to 100 songs, or sign in to the Spotify website to scan your library.
 **Import library** adds matches to local playlists. You can leave the scan running in the background and check progress in the notification.
+The Spotify tab appears after the first songs are saved. You can hide it again in Manage tabs.
 Running it again adds new matches and keeps your edits. Liked Songs goes into one local playlist shared across imports, even if you change Spotify accounts.
 Sign out on Spotify's website to end the session. See [Privacy](PRIVACY.md) for what stays on your phone.
 

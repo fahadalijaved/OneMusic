@@ -504,7 +504,7 @@ class NowPlayingPage(
         outputButton.setOnClickListener { OutputSheet.show(activity) }
         connectSource.apply {
             val size = ThemeColors.dp(activity, 18f).toInt()
-            val glyph = activity.getDrawable(R.drawable.ic_spotify_mono)?.mutate()
+            val glyph = activity.getDrawable(R.drawable.ic_music_import)?.mutate()
             glyph?.setBounds(0, 0, size, size)
             setCompoundDrawablesRelative(glyph, null, null, null)
             background = ThemeColors.roundedRipple(activity, BUTTON_RADIUS_DP)

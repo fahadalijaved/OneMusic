@@ -56,6 +56,7 @@ class SpotifyScreensTest {
         ActivityScenario.launch<MainActivity>(Intent(app, MainActivity::class.java)).use { sc ->
             sc.onActivity { activity ->
                 Screens.settle(600)
+                assertTrue(Screens.settleUntil { MainTab.SPOTIFY in activity.shownTabs })
                 activity.selectTab(MainTab.SPOTIFY)
                 val model = ViewModelProvider(activity)[SpotifyViewModel::class.java]
                 val list = activity.findViewById<RecyclerView>(R.id.spotify_home)

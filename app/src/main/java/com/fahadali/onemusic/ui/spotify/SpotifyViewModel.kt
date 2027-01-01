@@ -109,11 +109,12 @@ class SpotifyViewModel(app: Application) : AndroidViewModel(app) {
                 error = R.string.spotify_search_failed
                 graph.youtube.start()
                 val unique = source.copy(tracks = source.tracks.distinct())
+                val search = SpotifySearch { graph.onlineSongSearch.songs(it).getOrThrow() }
                 var old = previous?.matches.orEmpty()
                 do {
                     val preview = withContext(Dispatchers.Default) {
                         val page = unique.copy(tracks = unique.tracks.drop(old.size).take(30))
-                        val batch = SpotifyImport.preview(page, playlist, { graph.onlineSongSearch.songs(it).getOrThrow() }) { index, _ ->
+                        val batch = SpotifyImport.preview(page, playlist, search::songs) { index, _ ->
                             ensureActive()
                             state.update { it.copy(status = text(R.string.spotify_matching, old.size + index, unique.tracks.size)) }
                         }

@@ -67,6 +67,8 @@ object ShellScreens {
                 Screens.systemBars(a)
                 Screens.settle(500)
                 a.selectTab(tab)
+                // A second set of shelves replaces the initial YouTube Music placeholders.
+                if (tab == MainTab.YOUTUBE_MUSIC) Screens.settle(1200)
                 val list = scrollableList(a, tab)
                 list.scrollBy(0, (list.height * by).toInt())
                 Screens.settle(800)

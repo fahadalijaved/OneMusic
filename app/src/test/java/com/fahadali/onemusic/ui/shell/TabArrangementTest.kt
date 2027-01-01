@@ -21,10 +21,10 @@ import org.junit.Test
 class TabArrangementTest {
 
     @Test
-    fun nothingStoredIsTheDefaultOrderAllOnButExplore() {
+    fun spotifyStaysHiddenUntilTheFirstImport() {
         val a = TabArrangement.resolve(emptyList(), emptyList())
         assertEquals(MainTab.defaultOrder, a.order)
-        assertEquals(MainTab.defaultOrder - EXPLORE - DOWNLOADS - GENRES - COMPOSERS, a.visible)
+        assertEquals(MainTab.defaultOrder - SPOTIFY - EXPLORE - DOWNLOADS - GENRES - COMPOSERS, a.visible)
         assertEquals(listOf(YOUTUBE_MUSIC, SPOTIFY, FAVORITES, PLAYLISTS, TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.order)
         assertFalse("Explore starts off on a new install", a.isOn(EXPLORE))
         assertFalse("Downloads starts off too", a.isOn(DOWNLOADS))
@@ -36,7 +36,7 @@ class TabArrangementTest {
         val stored = listOf("tracks", "albums", "artists", "folders", "playlists", "favorites", "youtube_music")
         val a = TabArrangement.resolve(stored, listOf("folders"))
         assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC, SPOTIFY), a.order)
-        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC, SPOTIFY), a.visible)
+        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC), a.visible)
         assertFalse(a.isOn(EXPLORE))
         // Saved and read again it stays off; turned on, it stays on.
         assertEquals(a, TabArrangement.resolve(a.storedOrder, a.storedHidden))
@@ -51,8 +51,8 @@ class TabArrangementTest {
             listOf("folders", "youtube_music"),
         )
         assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC, SPOTIFY), a.order)
-        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, PLAYLISTS, FAVORITES, SPOTIFY), a.visible)
-        assertEquals(listOf("folders", "explore", "downloads", "genres", "composers", "youtube_music"), a.storedHidden)
+        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, PLAYLISTS, FAVORITES), a.visible)
+        assertEquals(listOf("folders", "explore", "downloads", "genres", "composers", "youtube_music", "spotify"), a.storedHidden)
         assertEquals(a, TabArrangement.resolve(a.storedOrder, a.storedHidden))
     }
 
@@ -61,7 +61,7 @@ class TabArrangementTest {
         val a = TabArrangement.resolve(listOf("tracks", "radio", "tracks"), listOf("radio"))
         // Only Tracks is known; every other tab takes its default place around it.
         assertEquals(MainTab.defaultOrder, a.order)
-        assertEquals("only the four off by default", setOf(EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.hidden)
+        assertEquals("only the five off by default", setOf(SPOTIFY, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.hidden)
     }
 
     @Test
@@ -85,8 +85,8 @@ class TabArrangementTest {
     @Test
     fun turningTabsOnAndOff() {
         val a = TabArrangement.DEFAULT.withTab(FAVORITES, false).withTab(FOLDERS, false)
-        assertEquals(listOf(YOUTUBE_MUSIC, SPOTIFY, PLAYLISTS, TRACKS, ALBUMS, ARTISTS), a.visible)
-        assertEquals(listOf(YOUTUBE_MUSIC, SPOTIFY, FAVORITES, PLAYLISTS, TRACKS, ALBUMS, ARTISTS, FOLDERS), a.withTab(FAVORITES, true).withTab(FOLDERS, true).visible)
+        assertEquals(listOf(YOUTUBE_MUSIC, PLAYLISTS, TRACKS, ALBUMS, ARTISTS), a.visible)
+        assertEquals(listOf(YOUTUBE_MUSIC, FAVORITES, PLAYLISTS, TRACKS, ALBUMS, ARTISTS, FOLDERS), a.withTab(FAVORITES, true).withTab(FOLDERS, true).visible)
     }
 
     @Test

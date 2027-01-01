@@ -23,12 +23,12 @@ abstract class SpotifyPreferencePage : SettingsPageFragment() {
         val size = resources.getDimensionPixelSize(R.dimen.account_header_avatar)
         val disc = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
-            setColor(context.getColor(R.color.settings_spotify))
+            setColor(context.getColor(R.color.settings_green))
             setSize(size, size)
         }
-        val glyph = requireNotNull(context.getDrawable(R.drawable.ic_spotify)).mutate().apply { setTint(Color.BLACK) }
+        val glyph = requireNotNull(context.getDrawable(R.drawable.ic_music_import)).mutate().apply { setTint(Color.WHITE) }
         val logo = LayerDrawable(arrayOf(disc, glyph)).apply {
-            val inset = size / 7
+            val inset = size / 5
             setLayerInset(1, inset, inset, inset, inset)
         }
         addPreference(AccountHeaderPreference(context, logo = logo).apply {

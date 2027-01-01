@@ -11,6 +11,8 @@ import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.search.OnlineSongSearch
 import com.fahadali.onemusic.screens.Screens
+import com.fahadali.onemusic.ui.shell.MainTab
+import com.fahadali.onemusic.ui.shell.TabSettings
 import com.fahadali.onemusic.ui.spotify.SpotifyScanService.Status
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -116,6 +118,8 @@ class SpotifyScanTest {
             assertTrue(app.graph.device[DeviceKeys.SPOTIFY_SIGNED_IN])
             assertTrue(app.graph.device[DeviceKeys.SPOTIFY_IMPORTED] > 0)
             assertEquals(3, app.graph.device[DeviceKeys.SPOTIFY_ADDED])
+            val tabs = TabSettings(app.graph.settings)
+            assertTrue(Screens.settleUntil { tabs.current.isOn(MainTab.SPOTIFY) })
             assertTrue(Screens.settleUntil { app.graph.playlists.playlists.value.orEmpty().count { it.spotifyId != null } == 3 })
         } finally {
             service.destroy()

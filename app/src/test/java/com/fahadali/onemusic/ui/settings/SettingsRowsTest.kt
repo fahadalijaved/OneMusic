@@ -1,6 +1,5 @@
 package com.fahadali.onemusic.ui.settings
 
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import androidx.core.view.descendants
 import androidx.preference.Preference
@@ -69,12 +68,6 @@ class SettingsRowsTest {
         val cards = f.listView.descendants.filterIsInstance<CardItemView>().toList()
         assertTrue(cards.isNotEmpty())
         for (card in cards) assertEquals(2, (card.icon as LayerDrawable).numberOfLayers)
-        fun disc(title: Int): Int {
-            val icon = cards.first { it.title == a.getString(title) }.icon as LayerDrawable
-            return (icon.getDrawable(0) as GradientDrawable).color!!.defaultColor
-        }
-        assertEquals(a.getColor(R.color.settings_youtube_music), disc(R.string.tab_youtube_music))
-        assertEquals(a.getColor(R.color.settings_spotify), disc(R.string.spotify_tab))
         assertNull(f.findPreference<Preference>("dark_mode"))
         assertNull(f.findPreference<Preference>("crossfade"))
         for ((key, target) in destinations) {
