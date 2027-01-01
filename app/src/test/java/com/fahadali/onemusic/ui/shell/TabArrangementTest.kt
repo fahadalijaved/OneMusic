@@ -11,6 +11,7 @@ import com.fahadali.onemusic.ui.shell.MainTab.GENRES
 import com.fahadali.onemusic.ui.shell.MainTab.PLAYLISTS
 import com.fahadali.onemusic.ui.shell.MainTab.TRACKS
 import com.fahadali.onemusic.ui.shell.MainTab.YOUTUBE_MUSIC
+import com.fahadali.onemusic.ui.shell.MainTab.SPOTIFY
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -20,11 +21,11 @@ import org.junit.Test
 class TabArrangementTest {
 
     @Test
-    fun nothingStoredIsTheDefaultOrderAllOnButExplore() {
+    fun spotifyStaysHiddenUntilTheFirstImport() {
         val a = TabArrangement.resolve(emptyList(), emptyList())
-        assertEquals(MainTab.entries, a.order)
-        assertEquals(MainTab.entries - EXPLORE - DOWNLOADS - GENRES - COMPOSERS, a.visible)
-        assertEquals(listOf(YOUTUBE_MUSIC, FAVORITES, PLAYLISTS, TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.order)
+        assertEquals(MainTab.defaultOrder, a.order)
+        assertEquals(MainTab.defaultOrder - SPOTIFY - EXPLORE - DOWNLOADS - GENRES - COMPOSERS, a.visible)
+        assertEquals(listOf(YOUTUBE_MUSIC, SPOTIFY, FAVORITES, PLAYLISTS, TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.order)
         assertFalse("Explore starts off on a new install", a.isOn(EXPLORE))
         assertFalse("Downloads starts off too", a.isOn(DOWNLOADS))
     }
@@ -34,7 +35,7 @@ class TabArrangementTest {
         // Stored by a version before Explore: it joins the order after the tabs before it, off; everything else stays as it was.
         val stored = listOf("tracks", "albums", "artists", "folders", "playlists", "favorites", "youtube_music")
         val a = TabArrangement.resolve(stored, listOf("folders"))
-        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC), a.order)
+        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC, SPOTIFY), a.order)
         assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC), a.visible)
         assertFalse(a.isOn(EXPLORE))
         // Saved and read again it stays off; turned on, it stays on.
@@ -49,9 +50,9 @@ class TabArrangementTest {
             listOf("tracks", "albums", "artists", "folders", "playlists", "favorites", "youtube_music"),
             listOf("folders", "youtube_music"),
         )
-        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC), a.order)
+        assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, PLAYLISTS, FAVORITES, YOUTUBE_MUSIC, SPOTIFY), a.order)
         assertEquals(listOf(TRACKS, ALBUMS, ARTISTS, PLAYLISTS, FAVORITES), a.visible)
-        assertEquals(listOf("folders", "explore", "downloads", "genres", "composers", "youtube_music"), a.storedHidden)
+        assertEquals(listOf("folders", "explore", "downloads", "genres", "composers", "youtube_music", "spotify"), a.storedHidden)
         assertEquals(a, TabArrangement.resolve(a.storedOrder, a.storedHidden))
     }
 
@@ -59,15 +60,15 @@ class TabArrangementTest {
     fun unknownAndRepeatedIdsAreSkipped() {
         val a = TabArrangement.resolve(listOf("tracks", "radio", "tracks"), listOf("radio"))
         // Only Tracks is known; every other tab takes its default place around it.
-        assertEquals(MainTab.entries, a.order)
-        assertEquals("only the four off by default", setOf(EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.hidden)
+        assertEquals(MainTab.defaultOrder, a.order)
+        assertEquals("only the five off by default", setOf(SPOTIFY, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.hidden)
     }
 
     @Test
     fun aTabMissingFromTheStoredOrderTakesItsDefaultPlace() {
         // Stored before Albums existed: Albums goes after Tracks, where it sits in the default order.
         val a = TabArrangement.resolve(listOf("folders", "tracks", "artists", "youtube_music", "favorites", "playlists"), emptyList())
-        assertEquals(listOf(FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, TRACKS, ALBUMS, ARTISTS, YOUTUBE_MUSIC, FAVORITES, PLAYLISTS), a.order)
+        assertEquals(listOf(FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS, TRACKS, ALBUMS, ARTISTS, YOUTUBE_MUSIC, SPOTIFY, FAVORITES, PLAYLISTS), a.order)
         assertTrue(a.isOn(ALBUMS))
     }
 
@@ -90,11 +91,11 @@ class TabArrangementTest {
 
     @Test
     fun movingATab() {
-        val a = TabArrangement.DEFAULT.moved(3, 0)
-        assertEquals(listOf(TRACKS, YOUTUBE_MUSIC, FAVORITES, PLAYLISTS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.order)
+        val a = TabArrangement.DEFAULT.moved(4, 0)
+        assertEquals(listOf(TRACKS, YOUTUBE_MUSIC, SPOTIFY, FAVORITES, PLAYLISTS, ALBUMS, ARTISTS, FOLDERS, EXPLORE, DOWNLOADS, GENRES, COMPOSERS), a.order)
         assertEquals(a, a.moved(2, 2))
         assertEquals(a, a.moved(-1, 99))
-        assertEquals(TabArrangement.DEFAULT.order, a.moved(0, 3).order)
+        assertEquals(TabArrangement.DEFAULT.order, a.moved(0, 4).order)
     }
 
     @Test

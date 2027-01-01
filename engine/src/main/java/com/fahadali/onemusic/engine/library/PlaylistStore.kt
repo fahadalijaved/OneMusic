@@ -37,6 +37,8 @@ data class Playlist(
     val source: String? = null,
     /** The picture that page had, which stays the playlist's own; null: its songs' covers stand for it. */
     val cover: String? = null,
+    /** Spotify playlist selected for manual, add-only updates. No account or tracking parameters. */
+    val spotifyId: String? = null,
 )
 
 /** The playlists file: the playlists in the user's custom order. */
@@ -87,6 +89,25 @@ class PlaylistStore(
             val used = HashSet<String>()
             for (song in songs) entries += PlaylistEntry(newEntryId(used), now, StoredSong.of(song))
             file.copy(playlists = listOf(Playlist(id, name, now, now, entries, source = source, cover = cover?.ifBlank { null })) + file.playlists) to id
+        }
+    }
+
+    /** Compare against the preview under the edit lock. Never replace local edits or recreate a deleted list. */
+    suspend fun importSpotify(spotifyId: String, title: String, previous: Playlist?, songs: List<Song>): Int? {
+        if (songs.isEmpty() || title.isBlank() || !spotifyId.matches(Regex("liked|[a-zA-Z0-9]{22}"))) return null
+        return store.edit { file ->
+            val current = file.playlists.firstOrNull { it.spotifyId == spotifyId }
+            if (current != previous || current?.rules != null) return@edit file to null
+            val now = clock()
+            val playlist = current ?: Playlist(ID_PREFIX + UUID.randomUUID(), title.trim(), now, now, spotifyId = spotifyId)
+            val have = playlist.entries.mapTo(HashSet()) { it.song.key }
+            val used = playlist.entries.mapTo(HashSet()) { it.entryId }
+            val added = songs.filter { have.add(it.storeKey) }.map { PlaylistEntry(newEntryId(used), now, StoredSong.of(it)) }
+            if (added.isEmpty()) return@edit file to 0
+            val changed = playlist.copy(entries = playlist.entries + added, modified = now)
+            val updated = if (current == null) listOf(changed) + file.playlists
+                else file.playlists.map { if (it.id == current.id) changed else it }
+            file.copy(playlists = updated) to added.size
         }
     }
 

@@ -47,6 +47,7 @@
 |---|---|
 | **Everything you play** | YouTube Music, with or without an account, and your own files: MP3, AAC, FLAC, Opus, WAV, DSD and more. One library, one queue, one search. |
 | **Listen together** | The same song on everybody's phone, in time. Join with a link or a QR code. It needs [a small server](server/README.md) that one of you runs. |
+| **Spotify** | Bring playlists and Liked Songs into OneMusic from Settings > Spotify. Browse the matches in the Spotify tab and play them through YouTube Music. |
 | **Downloads** | Any song, album or playlist, and Smart downloads that keep your favourites and what you play most. |
 | **Smart playlists** | Set the rules once, and they fill themselves. |
 | **New releases** | An alert when an artist you follow puts something out. |
@@ -79,6 +80,14 @@ It needs a 64-bit phone with Android 8 or newer. It's made for Galaxy phones wit
 blur. OneMusic is on this page only: if you find it anywhere else, somebody else put it there.
 
 Something wrong, or an idea? [Tell us](../../issues/new/choose). What goes where is in [Privacy](PRIVACY.md), and it's a short read.
+
+## Spotify
+
+In **Settings > Spotify**, paste a public playlist link to preview up to 100 songs, or sign in to the Spotify website to scan your library.
+**Import library** adds matches to local playlists. You can leave the scan running in the background and check progress in the notification.
+The Spotify tab appears after the first songs are saved. You can hide it again in Manage tabs.
+Running it again adds new matches and keeps your edits. Liked Songs goes into one local playlist shared across imports, even if you change Spotify accounts.
+Sign out on Spotify's website to end the session. See [Privacy](PRIVACY.md) for what stays on your phone.
 
 <details>
 <summary><b>Build it yourself</b></summary>

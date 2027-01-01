@@ -16,6 +16,7 @@ import com.fahadali.onemusic.ui.common.SubPages
 import com.fahadali.onemusic.ui.library.smart.SmartPlaylistFragment
 import com.fahadali.onemusic.ui.sound.DacFragment
 import com.fahadali.onemusic.ui.sound.SoundFragment
+import com.fahadali.onemusic.ui.spotify.SpotifySettingsFragment
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 
 /**
@@ -55,6 +56,7 @@ class SettingsActivity : SubPageActivity() {
         SLEEP_TIMER(R.string.settings_sleep_timer, ::SleepTimerFragment),
         STORAGE(R.string.settings_storage, ::StorageFragment),
         YOUTUBE_ACCOUNT(R.string.tab_youtube_music, ::YouTubeAccountFragment),
+        SPOTIFY(R.string.spotify_tab, ::SpotifySettingsFragment),
         SCROBBLING(R.string.scrobble_title, ::ScrobbleFragment),
         LISTEN_TOGETHER(R.string.listen_together_title, ::ListenTogetherFragment),
         AUDIO_QUALITY(R.string.settings_audio_quality, ::AudioQualityFragment),

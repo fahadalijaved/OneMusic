@@ -13,6 +13,7 @@ import com.fahadali.onemusic.ui.shelf.NavChip
 import com.fahadali.onemusic.ui.shelf.PageItem
 import com.fahadali.onemusic.ui.shelf.PageListener
 import com.fahadali.onemusic.ui.shelf.ShelfCard
+import com.fahadali.onemusic.ui.shelf.ShelfChip
 
 /**
  * What the cards of a YouTube Music page do: a song plays ([play]), an album, playlist or artist opens its page, a mood its shelves,
@@ -47,7 +48,8 @@ open class OnlineCards(
 
     override fun onShowAll(header: PageItem.Header) = BrowsePageFragment.openShelf(activity, header)
 
-    override fun onChip(chip: NavChip) {
+    override fun onChip(chip: ShelfChip) {
+        if (chip !is NavChip) return
         val kind = when (chip) {
             NavChip.EXPLORE -> BrowseKind.EXPLORE
             NavChip.CHARTS -> BrowseKind.CHARTS

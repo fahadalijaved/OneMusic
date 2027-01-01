@@ -15,6 +15,9 @@ import com.fahadali.onemusic.ui.common.leaveBottomRoom
 import com.fahadali.onemusic.ui.common.dissolveAtEnds
 import com.fahadali.onemusic.ui.common.opensClosed
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.engine.settings.DeviceKeys
+import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.ui.settings.SettingsActivity
 import com.fahadali.onemusic.ui.common.SubPageActivity
 import com.fahadali.onemusic.ui.common.snack
 import dev.oneuiproject.oneui.layout.ToolbarLayout
@@ -76,6 +79,10 @@ class ManageTabsActivity : SubPageActivity(), ManageTabsAdapter.Listener {
     }
 
     override fun onToggle(tab: MainTab, on: Boolean) {
+        if (on && tab == MainTab.SPOTIFY && !graph.device[DeviceKeys.SPOTIFY_TAB_REVEALED]) {
+            SettingsActivity.open(this, SettingsActivity.Page.SPOTIFY)
+            return
+        }
         if (!viewModel.setOn(tab, on)) onLastOneTapped()
     }
 

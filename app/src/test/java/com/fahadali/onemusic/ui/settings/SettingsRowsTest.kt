@@ -51,6 +51,7 @@ class SettingsRowsTest {
     fun settingsShowsContainedIconsAndOpensEachPage() = page(Page.SETTINGS) { a, f ->
         val destinations = mapOf(
             "account_youtube" to Page.YOUTUBE_ACCOUNT,
+            "spotify" to Page.SPOTIFY,
             "scrobbling" to Page.SCROBBLING,
             "group_playback" to Page.PLAYBACK,
             "group_audio" to Page.AUDIO,

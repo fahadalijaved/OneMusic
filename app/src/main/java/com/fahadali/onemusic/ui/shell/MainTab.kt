@@ -82,9 +82,16 @@ enum class MainTab(
         "composers", R.string.tab_composers, R.drawable.ic_composer_outline,
         R.drawable.ic_composer_filled,
         R.string.empty_composers_title, R.string.empty_composers_text, visibleByDefault = false, needsMusicAccess = true,
+    ),
+    SPOTIFY(
+        "spotify", R.string.spotify_tab, R.drawable.ic_music_import,
+        R.drawable.ic_music_import,
+        R.string.spotify_library, R.string.spotify_description, visibleByDefault = false,
     );
 
     companion object {
+        // Pager IDs are ordinals, so keep the new entry at the end of the enum.
+        val defaultOrder = entries.toMutableList().apply { remove(SPOTIFY); add(1, SPOTIFY) }.toList()
         fun byId(id: String?): MainTab? = entries.firstOrNull { it.id == id }
     }
 }

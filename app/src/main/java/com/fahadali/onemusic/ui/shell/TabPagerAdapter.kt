@@ -7,6 +7,7 @@ import com.fahadali.onemusic.ui.library.LibraryPageFragment
 import com.fahadali.onemusic.ui.library.LibraryPages
 import com.fahadali.onemusic.ui.browse.ExploreFragment
 import com.fahadali.onemusic.ui.downloads.DownloadsTabFragment
+import com.fahadali.onemusic.ui.spotify.SpotifyTabFragment
 import com.fahadali.onemusic.ui.youtube.YouTubeMusicFragment
 
 /**
@@ -32,6 +33,7 @@ class TabPagerAdapter(activity: FragmentActivity) : FragmentStateAdapter(activit
         val tab = tabs[position]
         return when {
             tab == MainTab.YOUTUBE_MUSIC -> YouTubeMusicFragment.newInstance()
+            tab == MainTab.SPOTIFY -> SpotifyTabFragment.newInstance()
             tab == MainTab.EXPLORE -> ExploreFragment.newInstance()
             tab == MainTab.DOWNLOADS -> DownloadsTabFragment.newInstance()
             LibraryPages.targetOf(tab) != null -> LibraryPageFragment.newInstance(tab)

@@ -2,7 +2,6 @@ package com.fahadali.onemusic.ui.common
 
 import android.content.Intent
 import android.view.View
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
@@ -10,6 +9,7 @@ import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.screens.LibraryScreens
 import com.fahadali.onemusic.screens.Screens
+import com.fahadali.onemusic.screens.ShellScreens
 import com.fahadali.onemusic.ui.shell.MainActivity
 import com.fahadali.onemusic.ui.shell.MainTab
 import org.junit.Assert.assertEquals
@@ -37,9 +37,8 @@ class BarOnScrollTest {
                 Screens.systemBars(a)
                 Screens.settle(500)
                 a.selectTab(MainTab.TRACKS)
-                Screens.settle(1500)
-                val list = a.supportFragmentManager.fragments.first { it.isResumed && it.view?.findViewById<View>(R.id.library_list) != null }
-                    .requireView().findViewById<RecyclerView>(R.id.library_list)
+                val list = ShellScreens.scrollableList(a, MainTab.TRACKS)
+                assertEquals(R.id.library_list, list.id)
                 val bar = a.findViewById<View>(R.id.floating_bottom)
                 val dp = a.resources.displayMetrics.density
                 val circle = a.findViewById<View?>(R.id.search_circle)
@@ -69,9 +68,8 @@ class BarOnScrollTest {
                 Screens.systemBars(a)
                 Screens.settle(500)
                 a.selectTab(MainTab.TRACKS)
-                Screens.settle(1500)
-                val list = a.supportFragmentManager.fragments.first { it.isResumed && it.view?.findViewById<View>(R.id.library_list) != null }
-                    .requireView().findViewById<RecyclerView>(R.id.library_list)
+                val list = ShellScreens.scrollableList(a, MainTab.TRACKS)
+                assertEquals(R.id.library_list, list.id)
                 val bar = a.findViewById<View>(R.id.floating_bottom)
                 val circle = a.findViewById<View>(R.id.search_circle)
                 list.smoothScrollBy(0, (2400 * a.resources.displayMetrics.density).toInt(), null, 4000)

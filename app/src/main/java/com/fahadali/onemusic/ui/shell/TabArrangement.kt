@@ -49,9 +49,9 @@ data class TabArrangement(val order: List<MainTab>, val hidden: Set<MainTab>) {
             val known = storedOrder.mapNotNull { MainTab.byId(it) }.distinct()
             val order = known.toMutableList()
             val hidden = storedHidden.mapNotNull { MainTab.byId(it) }.toMutableSet()
-            for (tab in MainTab.entries) {
+            for ((index, tab) in MainTab.defaultOrder.withIndex()) {
                 if (tab in order) continue
-                val before = MainTab.entries.subList(0, tab.ordinal).lastOrNull { it in order }
+                val before = MainTab.defaultOrder.subList(0, index).lastOrNull { it in order }
                 order.add(if (before == null) 0 else order.indexOf(before) + 1, tab)
                 if (!tab.visibleByDefault) hidden += tab
             }

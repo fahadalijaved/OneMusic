@@ -19,6 +19,8 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import com.fahadali.onemusic.ui.spotify.SpotifyTabFragment
+import com.fahadali.onemusic.ui.spotify.SpotifyViewModel
 import androidx.appcompat.app.AppCompatActivity
 import com.fahadali.onemusic.ui.common.pageBars
 import com.fahadali.onemusic.open.FileDrop
@@ -335,6 +337,17 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
     /** A shortcut's tab ([EXTRA_TAB]), if it is one that shows. */
     private fun takeTab(intent: Intent?) {
         val tab = MainTab.byId(intent?.getStringExtra(EXTRA_TAB)) ?: return
+        if (tab == MainTab.SPOTIFY) {
+            intent?.getStringExtra(SpotifyTabFragment.EXTRA_LINK)?.let { url ->
+                intent.removeExtra(SpotifyTabFragment.EXTRA_LINK)
+                if (tab in adapter.tabs) {
+                    val spotify by viewModels<SpotifyViewModel>()
+                    spotify.shared(url)
+                } else SettingsActivity.open(this, SettingsActivity.Page.SPOTIFY) {
+                    putExtra(SpotifyTabFragment.EXTRA_LINK, url)
+                }
+            }
+        }
         intent?.removeExtra(EXTRA_TAB)
         if (tab in adapter.tabs) showTab(tab)
     }

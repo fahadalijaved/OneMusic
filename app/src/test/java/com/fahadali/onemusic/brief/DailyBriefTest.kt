@@ -72,6 +72,12 @@ class DailyBriefTest {
 
     private fun jobs() = scheduler.allPendingJobs.filter { it.service.className == DailyBriefJob::class.java.name }
 
+    private fun enableBrief() {
+        // Let the app's settings collector finish its initial update before inspecting the scheduler.
+        app.graph.settings[Keys.DAILY_BRIEF] = true
+        assertTrue("switching on schedules a brief", Screens.settleUntil { jobs().isNotEmpty() })
+    }
+
     @Test
     fun itComesAtSevenAndAtNine() {
         fun next(hour: Int, minute: Int) = DailyBrief.nextAfter(ZonedDateTime.of(day, LocalTime.of(hour, minute), ZoneId.of("Asia/Riyadh"))).toLocalDateTime()
@@ -84,20 +90,19 @@ class DailyBriefTest {
 
     @Test
     fun oneLookWaitsWhileTheSwitchIsOn() {
-        DailyBrief.follow(app, on = true)
+        enableBrief()
         DailyBrief.follow(app, on = true)
         assertTrue("it survives a restart", jobs().single().isPersisted)
-        DailyBrief.follow(app, on = false)
-        assertTrue(jobs().isEmpty())
+        app.graph.settings[Keys.DAILY_BRIEF] = false
+        assertTrue("switching off cancels the brief", Screens.settleUntil { jobs().isEmpty() })
     }
 
     @Test
     fun aLookPlansTheNextOneUnderItsOtherNumber() {
         Screens.prepare()
-        app.graph.settings[Keys.DAILY_BRIEF] = true
         ListeningScreens.useSoundtracks()
-        DailyBrief.follow(app, on = true)
-        val first = jobs().minOf { it.id }
+        enableBrief()
+        val first = jobs().single().id
         runBlocking { DailyBrief.run(app, first) }
         assertEquals("the one that runs is not replaced: that would stop it", 2, jobs().size)
         app.graph.settings[Keys.DAILY_BRIEF] = false

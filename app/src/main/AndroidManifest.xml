@@ -216,6 +216,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.spotify.SpotifyBrowserActivity"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
+            android:windowSoftInputMode="adjustResize"
+            android:exported="false" />
+        <activity
             android:name=".ui.settings.SettingsActivity"
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:exported="false" />
@@ -267,6 +272,11 @@
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <service
+            android:name=".ui.spotify.SpotifyScanService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
 
         <!-- Downloads: the service that runs them in the foreground after a tap, with their notification, and the job that carries
              them on in the background (after a kill, a reboot, the service's time limit, or a wait for the network). -->

@@ -4,8 +4,13 @@ import androidx.annotation.StringRes
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.youtube.model.MoodGenre
 
+/** Label for a shortcut in a shelf page's horizontal navigation row. */
+interface ShelfChip {
+    @get:StringRes val labelRes: Int
+}
+
 /** The YouTube Music tab's ways to its other pages (the chips under the account row). */
-enum class NavChip(@param:StringRes val labelRes: Int) {
+enum class NavChip(@param:StringRes override val labelRes: Int) : ShelfChip {
     EXPLORE(R.string.ytm_chip_explore),
     CHARTS(R.string.ytm_chip_charts),
     MOODS(R.string.ytm_chip_moods),
@@ -30,8 +35,13 @@ sealed interface PageItem {
         override val id: Long get() = ACCOUNT_ID
     }
 
-    /** The chips to the YouTube Music pages. */
-    data class Chips(val chips: List<NavChip>) : PageItem {
+    /** Compact message and action above the existing shelves. */
+    data class Banner(val message: String, val action: ShelfChip) : PageItem {
+        override val id: Long get() = -1_073L
+    }
+
+    /** Shortcuts for this page. */
+    data class Chips(val chips: List<ShelfChip>) : PageItem {
         override val id: Long get() = CHIPS_ID
     }
 
@@ -61,6 +71,7 @@ sealed interface PageItem {
         val showAllDescription: String,
         val moreBrowseId: String? = null,
         val moreParams: String? = null,
+        val afterShortcuts: Boolean = false,
     ) : PageItem {
         override val id: Long = ShelfIds.of("header:$key")
     }

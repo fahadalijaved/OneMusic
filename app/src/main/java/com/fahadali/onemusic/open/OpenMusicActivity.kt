@@ -20,6 +20,9 @@ import com.fahadali.onemusic.engine.youtube.pages.SharedLink
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.settings.ListenTogetherFragment
 import com.fahadali.onemusic.ui.settings.SettingsActivity
+import com.fahadali.onemusic.engine.spotify.SpotifyLinks
+import com.fahadali.onemusic.ui.shell.MainTab
+import com.fahadali.onemusic.ui.spotify.SpotifyTabFragment
 import com.fahadali.onemusic.ui.shell.MainActivity
 import com.fahadali.onemusic.ui.youtube.OnlineDetailFragment
 import kotlinx.coroutines.Dispatchers
@@ -87,6 +90,13 @@ class OpenMusicActivity : Activity() {
     /** Opens what the YouTube Music address in [text] leads to: its page, or the song, which plays. */
     private fun follow(graph: AppGraph, text: String) {
         val app = applicationContext
+        SpotifyLinks.extract(text)?.let { url ->
+            startActivity(Intent(this, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_TAB, MainTab.SPOTIFY.id)
+                .putExtra(SpotifyTabFragment.EXTRA_LINK, url)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            return
+        }
         when (val link = SharedLink.of(text)) {
             is SharedLink.Page -> open(link.target)
             is SharedLink.Channel -> {

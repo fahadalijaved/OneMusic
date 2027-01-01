@@ -3,8 +3,6 @@ package com.fahadali.onemusic.ui.account
 import android.content.Context
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.fahadali.onemusic.ui.common.snack
 import com.fahadali.onemusic.ui.oneui95.OneDialog
@@ -23,7 +21,6 @@ import com.fahadali.onemusic.engine.runtime.network
 import com.fahadali.onemusic.engine.settings.BooleanKey
 import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.graph
-import com.fahadali.onemusic.ui.common.ThemeColors
 import com.fahadali.onemusic.ui.settings.SettingsPageFragment
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.flow.combine
@@ -313,31 +310,6 @@ class YouTubeAccountFragment : SettingsPageFragment() {
         root.snack(text, Snackbar.LENGTH_LONG)
     }
 
-    /** The top of the page: the account's picture, name and email. Not a button, in the normal text colours. */
-    private class AccountHeaderPreference(context: Context, avatar: String?) : Preference(context) {
-        /** The picture's address; set to another one, the row is drawn again (the same one: nothing happens). */
-        var avatar: String? = avatar
-            set(value) {
-                if (field == value) return
-                field = value
-                notifyChanged()
-            }
-
-        init {
-            layoutResource = R.layout.pref_account_header
-            isSelectable = false
-            isIconSpaceReserved = false
-        }
-
-        override fun onBindViewHolder(holder: PreferenceViewHolder) {
-            super.onBindViewHolder(holder)
-            holder.itemView.isClickable = false
-            (holder.findViewById(android.R.id.title) as? TextView)?.setTextColor(ThemeColors.textPrimary(context))
-            (holder.findViewById(android.R.id.summary) as? TextView)?.setTextColor(ThemeColors.textSecondary(context))
-            (holder.findViewById(R.id.account_header_avatar) as? ImageView)?.let { AccountAvatar.show(it, avatar) }
-        }
-    }
-
     /** A row that shows a spinner at its end while a switch runs. */
     private class BusyRow(context: Context) : Preference(context) {
         init {
@@ -354,15 +326,6 @@ class YouTubeAccountFragment : SettingsPageFragment() {
         override fun onBindViewHolder(holder: PreferenceViewHolder) {
             super.onBindViewHolder(holder)
             holder.findViewById(android.R.id.widget_frame)?.visibility = if (busy) View.VISIBLE else View.GONE
-        }
-    }
-
-    /** Sign out: its title in One UI's red. */
-    private class DangerPreference(context: Context) : Preference(context) {
-        override fun onBindViewHolder(holder: PreferenceViewHolder) {
-            super.onBindViewHolder(holder)
-            (holder.findViewById(android.R.id.title) as? TextView)
-                ?.setTextColor(context.getColor(dev.oneuiproject.oneui.design.R.color.oui_des_functional_red_color))
         }
     }
 }

@@ -82,6 +82,7 @@ class SettingsHomeFragment : SettingsPageFragment() {
         }
 
         destination("account_youtube", Page.YOUTUBE_ACCOUNT, OneUiR.drawable.ic_oui_samsung_account, R.color.settings_blue)
+        destination("spotify", Page.SPOTIFY, R.drawable.ic_music_import, R.color.settings_green)
         destination("scrobbling", Page.SCROBBLING, OneUiR.drawable.ic_oui_equalizer, R.color.settings_pink)
         screen.addPreference(InsetPreferenceCategory(ctx))
         destination("group_playback", Page.PLAYBACK, OneUiR.drawable.ic_oui_control_play, R.color.settings_green)
@@ -111,6 +112,7 @@ class SettingsHomeFragment : SettingsPageFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        summary("spotify", getString(R.string.spotify_settings_summary))
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 val graph = requireContext().graph
