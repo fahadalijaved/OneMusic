@@ -85,6 +85,7 @@ import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.engine.sound.BluetoothCodecFeature
 import com.fahadali.onemusic.engine.sound.BluetoothCodecs
+import com.fahadali.onemusic.engine.soundtrack.Soundtracks
 import com.fahadali.onemusic.engine.stats.ListeningStore
 import com.fahadali.onemusic.engine.stats.StoredBucket
 import com.fahadali.onemusic.engine.stats.YouTubeTrackEnricher
@@ -742,6 +743,14 @@ class AppGraph(private val app: Application) {
     /** What followed artists put out ([ReleaseAlerts]). */
     val newReleases: NewReleases by lazy {
         NewReleases(File(app.filesDir, NewReleases.FILE_NAME), appScope, page = { OnlineMusic.artistLanding(it).getOrNull() })
+    }
+
+    /** Music put together from what the listener plays most; only for the day, so among the caches. */
+    var soundtracks: Soundtracks by lazyVar {
+        Soundtracks(
+            File(app.cacheDir, Soundtracks.FILE_NAME), appScope,
+            history = listening::exportAll, favourites = { favourites.load().map { it.song } },
+        )
     }
 
     /** The pages pinned to the top of the YouTube Music tab. */

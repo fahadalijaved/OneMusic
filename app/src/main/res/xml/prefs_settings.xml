@@ -137,6 +137,10 @@
             android:key="release_alerts"
             android:summary="@string/releases_summary"
             android:title="@string/releases_title" />
+        <SwitchPreferenceCompat
+            android:key="daily_brief"
+            android:summary="@string/brief_summary"
+            android:title="@string/brief_title" />
         <!-- Its value: the version, or that there is a newer one. -->
         <Preference
             android:key="app_update"

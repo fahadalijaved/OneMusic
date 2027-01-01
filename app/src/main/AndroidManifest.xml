@@ -374,6 +374,15 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
+        <!-- The daily brief's card in the morning and in the evening, and its button (DailyBrief). -->
+        <service
+            android:name=".brief.DailyBriefJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver
+            android:name=".brief.DailyBriefReceiver"
+            android:exported="false" />
+
         <!-- The Quick Settings button: play or pause. Bound by the system alone. -->
         <service
             android:name=".widget.MusicTile"

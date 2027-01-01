@@ -5,7 +5,7 @@ playlists, your settings and your searches are kept on your phone. The services 
 
 | Service | When | What it gets |
 |---|---|---|
-| YouTube Music (Google) | Always, for its tab, search, songs and pictures | Your requests, as from any YouTube Music app. Signed in: with your account, and the songs you play go into your YouTube history (the account's page in Settings turns that off) |
+| YouTube Music (Google) | Always, for its tab, search, songs and pictures | Your requests, as from any YouTube Music app; for Music for today, some of the songs you play most, to find ones like them. Signed in: with your account, and the songs you play go into your YouTube history (the account's page in Settings turns that off) |
 | LRCLIB; lrc.red and KuGou if you turn them on | When lyrics are looked for (Settings > Lyrics > Sources) | The song's title, artist, album and length |
 | Google Translate | Only while translation or pronunciation is on | The lines of the lyrics |
 | ListenBrainz, Last.fm | Only after you sign in to them | The songs you play |

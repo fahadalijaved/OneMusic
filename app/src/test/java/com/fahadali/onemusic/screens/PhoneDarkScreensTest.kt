@@ -62,6 +62,7 @@ class PhoneDarkScreensTest {
     @Test fun nowPlayingMenu() = NowPlayingScreens.menu()
     @Test fun sound() = SettingsScreens.sound()
     @Test fun listening() = ListeningScreens.month()
+    @Test fun listeningMusic() = ListeningScreens.music()
     @Test fun soundEnd() = SettingsScreens.soundEnd()
     @Test fun nowPlayingNoCover() = NowPlayingScreens.noCover()
     @Test fun nowPlayingSpeed() = NowPlayingScreens.playSpeed()

@@ -1,9 +1,15 @@
 package com.fahadali.onemusic.screens
 
+import android.view.View
+import android.widget.TextView
+import androidx.core.os.bundleOf
 import androidx.core.view.children
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.library.LibraryGroups
+import com.fahadali.onemusic.engine.model.Song
+import com.fahadali.onemusic.engine.soundtrack.SoundtrackFetchers
+import com.fahadali.onemusic.engine.soundtrack.Soundtracks
 import com.fahadali.onemusic.engine.stats.DayStats
 import com.fahadali.onemusic.engine.stats.ListeningPeriod
 import com.fahadali.onemusic.engine.stats.ListeningSummary
@@ -15,11 +21,13 @@ import com.fahadali.onemusic.share.ListeningCard
 import com.fahadali.onemusic.ui.detail.PageAddress
 import com.fahadali.onemusic.ui.listening.ListeningFragment
 import com.fahadali.onemusic.ui.listening.ListeningText
+import com.fahadali.onemusic.ui.listening.SoundtrackCard
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertTrue
 import java.io.File
 import java.time.LocalDate
 import java.time.YearMonth
+import org.junit.Assert.assertEquals
 
 /** Your listening, on two months of made-up listening to the made-up songs. */
 object ListeningScreens {
@@ -82,6 +90,58 @@ object ListeningScreens {
 
     /** As far down as it goes: nothing stays under the player's bar. */
     fun monthBottom() = page("listening-3", ::seed, down = 9f)
+
+    /** Music for today made of made-up songs, without the network; [online] false: nothing comes. */
+    fun useSoundtracks(online: Boolean = true) {
+        val app = Screens.app()
+        val songs = (1..12).map { Song(videoId = "vnewsong%03d".format(it), title = "New song $it", artist = "Artist $it", thumbnailUrl = null) }
+        fun <T> come(what: T): Result<T> = if (online) Result.success(what) else Result.failure(java.io.IOException("offline"))
+        val played = TrackEntry("vplayed0001", "Low Tide", "Marlow Fen", ms = MINUTE, plays = 9)
+        app.graph.soundtracks = Soundtracks(
+            File(app.cacheDir, "soundtracks-${System.nanoTime()}.json"), app.graph.appScope,
+            history = { listOf(StoredBucket(month = YearMonth.now().toString(), tracks = listOf(played))) }, favourites = { emptyList() },
+            fetch = SoundtrackFetchers(
+                radio = { come(songs) }, seedFor = { it }, artistNamed = { come(null) }, artist = { Result.failure(java.io.IOException("none")) },
+                moodShelves = { come(emptyList()) }, songsOf = { come(emptyList()) },
+            ),
+        )
+    }
+
+    /** Opened from the daily brief: Music for today comes first. */
+    fun music() = onMusic("listening-music")
+
+    /** One of its cards is being made. */
+    fun musicMaking() = onMusic("listening-music-making", then = { page -> SoundtrackCard.mark(page.find(R.id.listening_list), SoundtrackCard.LONG_MIX) })
+
+    /** A tap plays the mix and offers to keep it. */
+    fun musicPlays() = onMusic("listening-music-plays", { LibraryScreens.usePlayer(LibraryScreens.StillPlayer(emptyList(), 0, playing = false, buffering = false, positionMs = 0, durationMs = 0)) }) { page ->
+        val card = page.find<RecyclerView>(R.id.listening_list).findViewWithTag<View>(SoundtrackCard.NEW_TO_YOU)
+        card.performClick()
+        fun said() = page.requireActivity().window.decorView.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)
+        Screens.settleUntil { said() != null }
+        assertEquals("Playing: Songs new to you", said().text.toString())
+        page.requireActivity().window.decorView.findViewById<View>(com.google.android.material.R.id.snackbar_action).performClick()
+        val playlists = Screens.app().graph.playlists
+        Screens.settleUntil { playlists.playlists.value.orEmpty().any { it.entries.size == 12 } }
+        val kept = playlists.playlists.value.orEmpty().single { it.entries.size == 12 }
+        assertTrue(kept.title, kept.title.startsWith("Songs new to you, "))
+        Screens.settle(600)
+    }
+
+    private fun onMusic(name: String, before: () -> Unit = {}, then: (ListeningFragment) -> Unit = {}) {
+        Screens.watchdog("$name-${Screens.mode()}")
+        Screens.prepare()
+        seed()
+        useSoundtracks()
+        before()
+        Pages.on<ListeningFragment>(PageAddress(PageAddress.Kind.LISTENING, bundleOf(ListeningFragment.KEY_MUSIC_FIRST to true))) { a, page ->
+            Screens.systemBars(a)
+            Screens.settle(2_800)
+            then(page)
+            println("SCREENS $name: ${Screens.texts(page.requireView())}")
+            Screens.shot(a, name)
+        }
+    }
 
     /** The first of a month: there is a history, but nothing in this one yet. */
     fun newMonth() = page("listening-new-month", {

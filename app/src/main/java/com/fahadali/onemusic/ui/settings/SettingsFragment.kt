@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationManagerCompat
 import com.fahadali.onemusic.engine.scrobble.ScrobbleSiteId
 import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.ui.oneui95.OneDialog
@@ -20,6 +21,7 @@ import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
 import com.fahadali.onemusic.BuildConfig
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.brief.DailyBrief
 import com.fahadali.onemusic.engine.account.AccountState
 import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
@@ -48,6 +50,7 @@ import com.fahadali.onemusic.ui.shell.MainActivity
 import com.fahadali.onemusic.ui.shell.MainTab
 import com.fahadali.onemusic.engine.sound.SoundRuntime
 import com.fahadali.onemusic.engine.sound.SoundSettings
+import com.fahadali.onemusic.lyrics.LiveLyricsNotification
 import com.fahadali.onemusic.ui.sound.SoundFragment
 import com.fahadali.onemusic.update.UpdateCenter
 import kotlin.math.roundToInt
@@ -98,12 +101,13 @@ class SettingsFragment : SettingsPageFragment() {
     private lateinit var movingBackground: TwoStatePreference
     private lateinit var searchAtBottom: TwoStatePreference
     private lateinit var releaseAlerts: TwoStatePreference
+    private lateinit var dailyBrief: TwoStatePreference
     private lateinit var appUpdate: Preference
 
     /** Android's answer after the alerts were switched on. */
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         Permissions.afterAnswer(requireActivity(), requireContext().graph.device, Manifest.permission.POST_NOTIFICATIONS, DeviceKeys.NOTIFICATIONS, granted)
-        if (!granted) saysNotificationsAreOff()
+        if (!granted) saysNotificationsAreOff() else if (settings[Keys.DAILY_BRIEF]) showBrief()
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
@@ -206,6 +210,18 @@ class SettingsFragment : SettingsPageFragment() {
                 true
             }
         }
+        dailyBrief = switch("daily_brief", Keys.DAILY_BRIEF).apply {
+            // Before Android 16 nothing but the player itself can be on the lock screen like this.
+            isVisible = LiveLyricsNotification.possible()
+            setOnPreferenceChangeListener { _, on ->
+                settings[Keys.DAILY_BRIEF] = on as Boolean
+                if (on) {
+                    askForNotifications(live = true)
+                    showBrief()
+                }
+                true
+            }
+        }
         appUpdate = pref<Preference>("app_update").apply {
             setSummaryUpdatable(true)
             setOnPreferenceClickListener { SettingsActivity.open(requireActivity(), SettingsActivity.Page.UPDATE); true }
@@ -258,6 +274,7 @@ class SettingsFragment : SettingsPageFragment() {
                 launch { settings.flow(Keys.BAR_MATCHES_SONG).collect { barMatchesSong.isChecked = it } }
                 launch { settings.flow(Keys.MOVING_BACKGROUND).collect { movingBackground.isChecked = it } }
                 launch { settings.flow(Keys.RELEASE_ALERTS).collect { releaseAlerts.isChecked = it } }
+                launch { settings.flow(Keys.DAILY_BRIEF).collect { dailyBrief.isChecked = it } }
                 launch {
                     requireContext().graph.updates.state.collect { state ->
                         appUpdate.summary = (state as? UpdateCenter.State.Newer)?.let { getString(R.string.update_available, it.update.version) }
@@ -364,11 +381,17 @@ class SettingsFragment : SettingsPageFragment() {
         }
     }
 
-    /** Alerts are notifications: Android's prompt while it still shows one, its settings page after that. */
-    private fun askForNotifications() {
+    /** The first one at once: the listener sees what they asked for. */
+    private fun showBrief() {
+        val app = requireContext().applicationContext
+        app.graph.appScope.launch { DailyBrief.showFirst(app) }
+    }
+
+    /** Alerts are notifications: Android's prompt while it still shows one, its settings page after that. [live]: those have a switch of their own there. */
+    private fun askForNotifications(live: Boolean = false) {
         val device = requireContext().graph.device
         when (Permissions.notifications(requireActivity(), device)) {
-            Access.ALLOWED -> Unit
+            Access.ALLOWED -> if (live && !NotificationManagerCompat.from(requireContext()).canPostPromotedNotifications()) saysNotificationsAreOff()
             Access.ASK -> {
                 Permissions.beforeAsking(requireActivity(), device, Manifest.permission.POST_NOTIFICATIONS, DeviceKeys.NOTIFICATIONS)
                 askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
