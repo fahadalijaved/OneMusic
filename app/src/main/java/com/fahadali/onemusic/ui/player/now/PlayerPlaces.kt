@@ -306,8 +306,8 @@ data class PlayerPlaces(
                     small = maxOf(0.47f * w, dp(SMALLEST_DP))
                 }
             }
+            val usual = size
             if (largeCover) {
-                val usual = size
                 size = when {
                     beside -> minOf(LARGER * size, 0.75f * h)
                     large -> LARGER * size
@@ -335,11 +335,12 @@ data class PlayerPlaces(
                 var from = maxOf((if (!large) 0.12f else if (window.smallest >= 800 && !land) 0.14f else 0.11f) * h, bar.bottom)
                 val gap = 0.025f * h
                 // No larger than the room it has over the small buttons, its title and artist included.
-                val highest = minOf(from, bar.bottom + dp(8f))
-                val room = lowest - (if (largeCover) highest else from) - gap - titleRoom - dp(4f)
+                var room = lowest - from - gap - titleRoom - dp(4f)
+                val free = lowest - bar.bottom - gap - titleRoom
+                if (largeCover) room = maxOf(minOf(usual, room), free - 2 * dp(LARGE_COVER_CLEAR_DP))
                 size = minOf(size, room).coerceAtLeast(0f)
                 if (size < dp(LEAST_DP)) size = 0f
-                if (largeCover && size > 0f) from = highest + (room - size) / 2f
+                if (largeCover && size > 0f) from = bar.bottom + (free - size) / 2f
                 cover = square(x, from, size)
                 val less = minOf(small, size)
                 val drop = if (land) 0f else dp(if (window.smallest >= 800) 50f else 30f)
@@ -423,6 +424,9 @@ data class PlayerPlaces(
         /** The larger cover: its part of an upright phone's width, and how much more than usual it is elsewhere. */
         private const val LARGE_COVER = 0.92f
         private const val LARGER = 1.2f
+
+        /** Free over the larger cover and under its artist, unless the usual cover has less. */
+        private const val LARGE_COVER_CLEAR_DP = 12f
 
         /** The paused cover is no smaller; and one with less room than this is not there at all. */
         private const val SMALLEST_DP = 136f

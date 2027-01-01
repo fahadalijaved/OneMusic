@@ -39,7 +39,9 @@ class PlayerPlacesTest {
         fun larger(w: PageWindow, queue: Boolean, volume: Boolean) = PlayerPlaces.of(w, 44f, 60f, queue, volume, largeCover = true)
         val phone = larger(coverScreen, queue = false, volume = true)
         assertEquals("nearly the whole width", 378f, phone.cover.width, 1f)
-        assertEquals("as much free over it as under the artist", phone.cover.top - phone.bar.bottom, phone.options.top - phone.info.bottom, 8f)
+        assertEquals("as much free over it as under the artist", phone.cover.top - phone.bar.bottom, phone.options.top - phone.info.bottom, 0.1f)
+        val short = larger(window(360f, 780f, 360), queue = false, volume = true)
+        assertTrue("room to breathe on a shorter phone", short.cover.top - short.bar.bottom >= 11.9f && short.options.top - short.info.bottom >= 11.9f)
         val windows = listOf(
             coverScreen, window(384f, 832f, 384), window(393f, 720f, 393, rtl = true), window(360f, 560f, 360), window(411f, 420f, 411), window(891f, 411f, 411),
             window(841f, 701f, 701), window(701f, 841f, 701), window(920f, 698f, 698), window(1280f, 800f, 800), window(800f, 1280f, 800),
