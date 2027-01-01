@@ -67,9 +67,7 @@ object ShellScreens {
                 Screens.systemBars(a)
                 Screens.settle(500)
                 a.selectTab(tab)
-                Screens.settle(1200)
-                val page = a.supportFragmentManager.findFragmentByTag(TabPagerAdapter.fragmentTag(tab))!!.requireView()
-                val list = lists(page).first { it.isShown }
+                val list = scrollableList(a, tab)
                 list.scrollBy(0, (list.height * by).toInt())
                 Screens.settle(800)
                 assertTrue("the list scrolled", list.computeVerticalScrollOffset() > 0)
@@ -77,6 +75,16 @@ object ShellScreens {
                 Screens.shot(a, name)
             }
         }
+    }
+
+    /** Wait for the page to resume and its asynchronous rows to be laid out before sending a scroll. */
+    fun scrollableList(activity: MainActivity, tab: MainTab): RecyclerView {
+        val tag = TabPagerAdapter.fragmentTag(tab)
+        fun ready() = activity.supportFragmentManager.findFragmentByTag(tag)
+            ?.takeIf { it.isResumed }?.view?.let(::lists)
+            ?.firstOrNull { it.isShown && it.height > 0 && it.canScrollVertically(1) }
+        assertTrue("a scrollable list on $tab", Screens.settleUntil { ready() != null })
+        return requireNotNull(ready())
     }
 
     private fun lists(v: View): List<RecyclerView> = when {

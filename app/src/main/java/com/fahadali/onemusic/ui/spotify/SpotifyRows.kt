@@ -2,7 +2,6 @@ package com.fahadali.onemusic.ui.spotify
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Typeface
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -11,6 +10,7 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 
 internal data class SpotifyRow(val title: String, val detail: String = "", val icon: Int = 0, val tap: (() -> Unit)? = null)
@@ -53,6 +53,7 @@ internal class SpotifyRows : RecyclerView.Adapter<SpotifyRows.Holder>() {
             root.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
             title.setTextColor(ThemeColors.textPrimary(context))
             detail.setTextColor(ThemeColors.textSecondary(context))
+            detail.typeface = OneUiFont.of(OneUiFont.REGULAR)
             detail.textSize = 14f
         }
 
@@ -71,8 +72,9 @@ internal class SpotifyRows : RecyclerView.Adapter<SpotifyRows.Holder>() {
                 icon.background = ThemeColors.roundedRect(context, context.getColor(R.color.settings_green), 19f)
             }
             title.text = row.title
-            title.textSize = if (!action && bindingAdapterPosition == 0) 19f else 17f
-            title.setTypeface(Typeface.DEFAULT, if (!action && bindingAdapterPosition == 0) Typeface.BOLD else Typeface.NORMAL)
+            val heading = !action && bindingAdapterPosition == 0
+            title.textSize = if (heading) 19f else 17f
+            title.typeface = OneUiFont.of(if (heading) OneUiFont.BOLD else OneUiFont.REGULAR)
             title.isVisible = row.title.isNotEmpty()
             detail.isVisible = row.detail.isNotEmpty()
             detail.text = row.detail
