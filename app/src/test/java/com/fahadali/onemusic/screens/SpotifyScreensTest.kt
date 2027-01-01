@@ -8,8 +8,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.graph
-import com.fahadali.onemusic.ui.player.MiniPlayerState
-import com.fahadali.onemusic.ui.player.MiniPlayerView
 import com.fahadali.onemusic.ui.search.OnlineSongSearch
 import com.fahadali.onemusic.ui.settings.SettingsActivity
 import com.fahadali.onemusic.ui.spotify.SpotifyBrowserActivity
@@ -62,19 +60,7 @@ class SpotifyScreensTest {
                 val list = activity.findViewById<RecyclerView>(R.id.spotify_home)
                 assertTrue(Screens.settleUntil { list.isShown && "Sunday Drive" in Screens.texts(list) })
                 Screens.settle(500)
-                val mini = activity.findViewById<MiniPlayerView>(R.id.mini_player)
-                val original = mini.state
-                val originalStyle = mini.nowBar
-                mini.bind(MiniPlayerState(idle = false, title = "Headlights", artist = "Blue Pines",
-                    artUri = songs.first().thumbnailUrl, spotify = true, canPrevious = true, canNext = true))
-                for (compact in listOf(false, true)) {
-                    mini.nowBar = compact
-                    Screens.shot(activity, if (compact) "spotify-now-bar" else "spotify-library")
-                    val badge = mini.findViewById<android.view.View>(R.id.mini_spotify_badge)
-                    assertTrue(badge.isShown && badge.right == mini.cover.width && badge.bottom == mini.cover.height)
-                }
-                mini.nowBar = originalStyle
-                mini.bind(original)
+                Screens.shot(activity, "spotify-library")
                 app.graph.onlineSongSearch = OnlineSongSearch { Result.success(listOf(songs.first())) }
                 model.receive(Intent().putExtra(SpotifyBrowserActivity.KEY, "C".repeat(22))
                     .putExtra(SpotifyBrowserActivity.TITLE, "Fresh finds")

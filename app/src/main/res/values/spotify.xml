@@ -85,14 +85,9 @@
     <string name="spotify_empty_title">Bring your music over</string>
     <string name="spotify_empty_text">Import your Spotify playlists and Liked Songs. Matched songs play through YouTube Music.</string>
     <string name="spotify_get_started">Import from Spotify</string>
-    <string name="soloist_title">Spotify Connect</string>
-    <string name="soloist_summary">Listen here from the Spotify app · Premium required</string>
-    <string name="output_source_title">Music source</string>
-    <string name="output_spotify_connect">Set up or start Spotify Connect</string>
     <string name="spotify_import_title">Import from Spotify</string>
     <string name="spotify_import_liked">Import Liked Songs</string>
     <string name="spotify_import_group">Import music</string>
-    <string name="spotify_playback_group">Play on this device</string>
     <string name="spotify_manage">Manage playlists</string>
     <string name="spotify_clear_confirm">Remove the list of playlists found on Spotify? Your imported songs and playlists will stay in OneMusic.</string>
     <string name="spotify_web_account">Manage Spotify sign-in</string>
@@ -106,11 +101,6 @@
     <string name="spotify_discard_action">Discard</string>
     <string name="spotify_no_new">All matched songs are already in this playlist.</string>
     <string name="spotify_current_choice">%1$s · Selected</string>
-    <string name="spotify_connect_paired">Connected to Spotify</string>
-    <string name="spotify_mini_source">Spotify Connect · %1$s</string>
-    <string name="spotify_connect_paused">Paused · %1$s</string>
-    <string name="spotify_connect_playing">Playing · %1$s</string>
-    <string name="spotify_connect_chip">Spotify Connect · Change music source</string>
     <string name="spotify_clear_action">Clear</string>
     <string name="spotify_import_playlist">Import · %1$s</string>
     <string name="spotify_replace_title">Start a new import?</string>

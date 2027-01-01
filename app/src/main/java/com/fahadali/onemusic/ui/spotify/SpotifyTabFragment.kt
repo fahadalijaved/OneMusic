@@ -64,9 +64,8 @@ class SpotifyTabFragment : TabPageFragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 try {
-                    val connect = imports.hasConnect
                     val library = combine(model.state.map { it.library }.distinctUntilChanged(), model.saved) { names, saved ->
-                        withContext(Dispatchers.Default) { SpotifyHome.build(view.resources, saved.orEmpty(), names, connect) }
+                        withContext(Dispatchers.Default) { SpotifyHome.build(view.resources, saved.orEmpty(), names) }
                     }
                     combine(model.state, library, SpotifyScanService.status) { state, page, scan ->
                         Triple(state, page, scan)
@@ -115,7 +114,6 @@ class SpotifyTabFragment : TabPageFragment() {
                     SpotifyChip.SHUFFLE -> model.playImported(music.songs.shuffled(), 0)
                     SpotifyChip.CANCEL, SpotifyChip.DISMISS, SpotifyChip.REVIEW -> imports.bannerAction(chip)
                     SpotifyChip.IMPORT -> imports.chooseImport()
-                    SpotifyChip.CONNECT -> imports.openConnect()
                     SpotifyChip.LIKED -> {
                         val copy = music.playlists.firstOrNull { it.spotifyId == SpotifyBrowserActivity.LIKED }
                         if (copy == null) imports.browse(SpotifyBrowserActivity.LIKED) else DetailFragment.open(activity, copy.id)

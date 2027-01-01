@@ -3,7 +3,6 @@ package com.fahadali.onemusic.ui.player.now
 import androidx.media3.common.Player
 import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.engine.playback.client.PlayerSnapshot
-import com.fahadali.onemusic.ui.spotify.ConnectPlayer
 
 /** One song as the title shows it, with the identity of its place in the queue (the same song can be queued twice). */
 data class InfoSong(val key: String, val title: String, val artist: String) {
@@ -41,7 +40,6 @@ data class NowPlayingState(
     /** The queue's rows and the current one: the cover swipe's neighbours. */
     val queue: List<Song> = emptyList(),
     val currentIndex: Int = 0,
-    val spotify: Boolean = false,
 ) {
     /**
      * The song a swipe on the cover goes to, toward [next] or back, or null when the queue has none that way. However long this one has
@@ -51,17 +49,6 @@ data class NowPlayingState(
         neighbourRow(queue.size, currentIndex, next, available = if (next) hasNext else hasPrevious)?.let { CoverSwipe.Beside(it, queue[it].thumbnailUrl) }
 
     companion object {
-        internal fun from(snapshot: PlayerSnapshot, track: ConnectPlayer?): NowPlayingState {
-            if (track == null) return from(snapshot)
-            return NowPlayingState(
-                idle = false, spotify = true, playing = track.playing, buffering = track.buffering,
-                artUri = track.cover, durationMs = track.position.durationMs,
-                song = InfoSong(track.uri.ifEmpty { "spotify:" + track.title }, track.title, track.artist),
-                source = "Spotify", hasNext = true, hasPrevious = true,
-                shuffle = track.shuffle, repeatMode = track.repeatMode,
-            )
-        }
-
         fun from(snapshot: PlayerSnapshot): NowPlayingState {
             val song = snapshot.current ?: return NowPlayingState()
             return NowPlayingState(

@@ -19,7 +19,6 @@ import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.engine.youtube.LocaleTags
-import com.fahadali.onemusic.ui.spotify.PlayerSources
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.share.LyricsPicker
 import com.fahadali.onemusic.share.LyricsShareRequest
@@ -395,10 +394,7 @@ class LyricsViewModel(
                     repository = { graph.lyricsRepository },
                     choices = graph.lyricsChoices,
                     settings = graph.settings,
-                    current = combine(graph.playbackClient.snapshot, PlayerSources.spotify) { local, track ->
-                        if (track != null) track.lyricsSong() to track.position.durationMs
-                        else local.current to local.durationMs
-                    },
+                    current = graph.playbackClient.snapshot.map { it.current to it.durationMs },
                     offlineMode = { graph.device[DeviceKeys.OFFLINE_MODE] },
                     downloadedUri = { id -> graph.downloads.fileFor(id)?.uri },
                     translation = { graph.lyricsTranslation },

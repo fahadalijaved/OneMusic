@@ -35,8 +35,6 @@ import com.fahadali.onemusic.ui.player.BarTint
 import com.fahadali.onemusic.ui.player.MiniPlayerPull
 import com.fahadali.onemusic.ui.player.MiniPlayerView
 import dev.oneuiproject.oneui.layout.ToolbarLayout
-import com.fahadali.onemusic.ui.spotify.PlayerSources
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -546,9 +544,7 @@ class NowPlayingPanel(
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 // Nothing left to show once connected (the queue was cleared): back into the (now idle) mini player.
-                combine(activity.graph.playbackClient.snapshot, PlayerSources.spotify) { local, spotify ->
-                    local.connected && local.idle && spotify == null
-                }.collect { empty -> if (empty && motion.opening) collapse() }
+                activity.graph.playbackClient.snapshot.collect { if (it.connected && it.idle && motion.opening) collapse() }
             }
         }
         activity.lifecycle.addObserver(object : DefaultLifecycleObserver {

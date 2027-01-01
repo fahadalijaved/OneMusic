@@ -104,7 +104,6 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
     private val subtitle: TextView
     private val art: ImageView
     private val artBefore: ImageView
-    private val spotifyBadge: View
     private val artGlyph: View
 
     /** The cover's box (the full player's cover flies to and from it). */
@@ -193,7 +192,6 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         subtitle = findViewById(R.id.mini_subtitle)
         art = findViewById(R.id.mini_art)
         artBefore = findViewById(R.id.mini_art_before)
-        spotifyBadge = findViewById(R.id.mini_spotify_badge)
         artGlyph = findViewById(R.id.mini_cover_glyph)
         previous = findViewById(R.id.mini_previous)
         play = findViewById(R.id.mini_play)
@@ -209,7 +207,7 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         background = tint
         cover = findViewById(R.id.mini_cover)
         words = findViewById(R.id.mini_words)
-        Artwork.styleBox(findViewById(R.id.mini_art_frame), resources.getDimension(R.dimen.mini_player_cover_radius), outlinePx = 0)
+        Artwork.styleBox(cover, resources.getDimension(R.dimen.mini_player_cover_radius), outlinePx = 0)
         (spinner as? com.fahadali.onemusic.ui.common.BusySpinner)?.tint(ON_COVER)
         play.setImageDrawable(playGlyph)
         for (button in listOf(previous, play, next, queue)) recoil(button)
@@ -284,7 +282,6 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
             loadCover(state.artUri)
             loadAccent(state.artUri)
         }
-        spotifyBadge.visibility = if (state.spotify && !state.idle) VISIBLE else GONE
         val another = bound && !old.idle && !state.idle && (old.title != state.title || old.artist != state.artist)
         bound = true
         render(state)
@@ -376,7 +373,6 @@ class MiniPlayerView @JvmOverloads constructor(context: Context, attrs: Attribut
         contentDescription =
             if (state.idle) context.getString(R.string.mini_player_idle)
             else context.getString(R.string.mini_player_now_playing, state.title, state.artist)
-        if (state.spotify) contentDescription = context.getString(R.string.spotify_mini_source, contentDescription)
         wave.visibility = if (nowBar && !state.idle) VISIBLE else GONE
         wave.running = state.playing && !state.buffering && !state.error && !lent
         progress.visibility = if (nowBar || state.idle || state.durationMs <= 0) INVISIBLE else VISIBLE

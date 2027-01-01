@@ -197,10 +197,6 @@ class SpotifySettingsTest {
         assertEquals(feed.songs, shelves.first().cards.map { it.song })
         assertEquals(listOf("likes", "local"), shelves.last().cards.map { (it.target as CardTarget.Kept).key })
         assertEquals("cover", shelves.first().cards.first().art)
-        assertFalse(SpotifyChip.CONNECT in feed.items.filterIsInstance<PageItem.Chips>().single().chips)
-        val receiver = SpotifyHome.build(Screens.app().resources, listOf(saved), emptyList(), connect = true)
-        assertEquals(listOf(SpotifyChip.SHUFFLE, SpotifyChip.IMPORT, SpotifyChip.CONNECT),
-            receiver.items.filterIsInstance<PageItem.Chips>().single().chips)
         assertEquals("Another playlist", feed.items.filterIsInstance<PageItem.Tile>().single().card.title)
     }
 

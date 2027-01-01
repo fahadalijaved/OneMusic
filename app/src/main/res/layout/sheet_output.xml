@@ -12,26 +12,6 @@
         android:paddingTop="@dimen/space_l"
         android:paddingBottom="@dimen/space_l">
 
-        <LinearLayout
-            android:id="@+id/output_sources"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_m"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/sheet_text_side"
-                android:accessibilityHeading="true"
-                android:text="@string/output_source_title"
-                android:textAppearance="@style/TextAppearance.OneMusic.SheetTitle" />
-
-            <include android:id="@+id/source_youtube" layout="@layout/item_output" />
-            <include android:id="@+id/source_spotify" layout="@layout/item_output" />
-        </LinearLayout>
-
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

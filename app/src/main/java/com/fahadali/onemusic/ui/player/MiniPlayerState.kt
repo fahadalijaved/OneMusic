@@ -1,7 +1,6 @@
 package com.fahadali.onemusic.ui.player
 
 import com.fahadali.onemusic.engine.playback.client.PlayerSnapshot
-import com.fahadali.onemusic.ui.spotify.ConnectPlayer
 
 /** What the mini player shows, worked out from the playback snapshot ([from]). */
 data class MiniPlayerState(
@@ -22,18 +21,8 @@ data class MiniPlayerState(
     val canNext: Boolean = false,
     /** The track's length, 0 while unknown (the progress line stays empty). */
     val durationMs: Long = 0,
-    val spotify: Boolean = false,
 ) {
     companion object {
-        internal fun from(snapshot: PlayerSnapshot, track: ConnectPlayer?): MiniPlayerState {
-            if (track == null) return from(snapshot)
-            return MiniPlayerState(
-                idle = false, spotify = true, playing = track.playing, buffering = track.buffering,
-                artUri = track.cover, durationMs = track.position.durationMs,
-                title = track.title, artist = track.artist, canNext = true, canPrevious = true,
-            )
-        }
-
         fun from(snapshot: PlayerSnapshot): MiniPlayerState {
             val song = snapshot.current ?: return MiniPlayerState()
             return MiniPlayerState(

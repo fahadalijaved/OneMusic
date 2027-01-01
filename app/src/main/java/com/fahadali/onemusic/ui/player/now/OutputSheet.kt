@@ -27,7 +27,6 @@ import com.fahadali.onemusic.engine.sound.BluetoothCodec
 import com.fahadali.onemusic.engine.sound.BluetoothCodecs
 import com.fahadali.onemusic.engine.sound.SoundRuntime
 import com.fahadali.onemusic.graph
-import com.fahadali.onemusic.ui.spotify.PlayerSources
 import com.fahadali.onemusic.ui.common.BusySpinner
 import com.fahadali.onemusic.ui.common.Haptics
 import com.fahadali.onemusic.ui.common.ThemeColors
@@ -40,7 +39,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -98,36 +96,6 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
         cast = ctx.graph.cast
         rows = view.findViewById(R.id.output_rows)
         shown = emptyMap()
-        val connect = Intent().setClassName(ctx, "com.fahadali.onemusic.ui.spotify.SoloistActivity")
-        if (connect.resolveActivityInfo(ctx.packageManager, 0) != null) {
-            view.findViewById<View>(R.id.output_sources).isVisible = true
-            val youtube = view.findViewById<View>(R.id.source_youtube)
-            val spotify = view.findViewById<View>(R.id.source_spotify)
-            for (source in listOf(youtube, spotify)) {
-                source.background = ThemeColors.roundedRipple(ctx, ROW_RADIUS_DP)
-                RadioRow.of(source, source.findViewById<RadioButton>(R.id.output_check))
-            }
-            viewLifecycleOwner.lifecycleScope.launch {
-                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                    combine(PlayerSources.spotify, PlayerSources.receiverStatus) { track, status ->
-                        track?.title to status
-                    }.distinctUntilChanged().collect { (title, status) ->
-                        bind(youtube, Place("youtube", Output.Kind.PHONE, getString(R.string.tab_youtube_music),
-                            null, title == null, icon = OuiR.drawable.ic_oui_listen_outline) {
-                            PlayerSources.youtube()
-                        })
-                        bind(spotify, Place("spotify", Output.Kind.PHONE, getString(R.string.soloist_title),
-                            title ?: status ?: getString(R.string.output_spotify_connect), title != null,
-                            icon = R.drawable.ic_music_import) {
-                            if (title == null && PlayerSources.selectSpotify()) {
-                                lifecycleScope.launch { ctx.graph.playbackActions.pause() }
-                            } else if (title == null) open(connect)
-                        })
-                        show()
-                    }
-                }
-            }
-        }
         val bar = view.findViewById<VolumeBarView>(R.id.output_volume)
         bar.setColors(ThemeColors.textPrimary(ctx))
         volume = NowPlayingVolume(ctx, bar, hidden = View.GONE)
@@ -183,9 +151,8 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
     }
 
     private fun show() {
-        val spotify = PlayerSources.spotify.value != null
-        val away = if (spotify) CastState.Phone else cast.state.value
-        val places = if (spotify) here(away) else here(away) + onTheWifi(away)
+        val away = cast.state.value
+        val places = here(away) + onTheWifi(away)
         val views = places.associate { it.key to (shown[it.key] ?: newRow()) }
         if (views.keys.toList() != shown.keys.toList()) {
             rows.removeAllViews()
@@ -195,7 +162,7 @@ class OutputSheet : OneSheet(R.layout.sheet_output) {
         for (place in places) bind(views.getValue(place.key), place)
 
         val looks = searchSays == R.string.cast_searching
-        search.isVisible = !spotify && tvs.isEmpty() && away.device == null
+        search.isVisible = tvs.isEmpty() && away.device == null
         search.findViewById<View>(R.id.output_busy).isVisible = looks
         search.findViewById<TextView>(R.id.output_line).setText(searchSays)
     }

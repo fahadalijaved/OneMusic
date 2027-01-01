@@ -31,33 +31,28 @@
             android:layout_height="@dimen/mini_player_cover"
             android:importantForAccessibility="no">
 
-            <FrameLayout
-                android:id="@+id/mini_art_frame"
+            <ImageView
+                android:id="@+id/mini_cover_glyph"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
-                <ImageView
-                    android:id="@+id/mini_cover_glyph"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_cover_note" />
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_cover_note" />
 
-                <!-- The last song's cover, while the new one fades in over it. -->
-                <ImageView
-                    android:id="@+id/mini_art_before"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop" />
+            <!-- The last song's cover, while the new one fades in over it. -->
+            <ImageView
+                android:id="@+id/mini_art_before"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
 
-                <ImageView
-                    android:id="@+id/mini_art"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:scaleType="centerCrop" />
-            </FrameLayout>
+            <ImageView
+                android:id="@+id/mini_art"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop" />
 
             <com.fahadali.onemusic.ui.common.BusySpinner
                 android:id="@+id/mini_spinner"
@@ -67,18 +62,6 @@
                 android:importantForAccessibility="no"
                 android:indeterminate="true"
                 android:visibility="gone" />
-
-            <!-- Outside the round artwork clip, inside the cover's transition and swipe bounds. -->
-            <ImageView
-                android:id="@+id/mini_spotify_badge"
-                android:layout_width="14dp"
-                android:layout_height="14dp"
-                android:layout_gravity="bottom|end"
-                android:background="@drawable/mini_spotify_badge"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_music_import"
-                android:visibility="gone"
-                app:tint="@color/settings_green" />
         </FrameLayout>
 
         <LinearLayout

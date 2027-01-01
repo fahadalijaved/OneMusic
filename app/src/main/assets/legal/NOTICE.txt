@@ -94,10 +94,6 @@ Settings > About OneMusic > Third-party licences, with their licence texts):
   Apache License 2.0.
 - oneui-design, by Tribalfs, Yanndroid and BlackMesa123. MIT License.
 - One UI icons, by Yanndroid and BlackMesa123 (OneUI Project). MIT License.
-- Optional Spotify Connect support adapts SoloistRuntime.kt and the audio
-  protocol from Square by Lelonio and contributors (GPL-3.0).
-  https://github.com/Lelonio/Square/tree/d4a624329d7c83d0f444a03d1c2f678595d9e5d8/soloist
-  See tools/soloist/README.md for runtime sources and licences.
 - oneui-icons by Josh Skinner (@thatjoshguy/oneui-icons 1.4.0) supplies
   the Galaxy audio output icons. Converted from SVG for Android.
   Copyright (c) 2026 OneUI Icons. The package code uses the MIT License.

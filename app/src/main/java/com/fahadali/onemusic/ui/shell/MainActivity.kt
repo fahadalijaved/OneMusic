@@ -81,7 +81,6 @@ import com.fahadali.onemusic.ui.player.BarColour
 import com.fahadali.onemusic.ui.player.MiniPlayerView
 import com.fahadali.onemusic.ui.player.MiniPlayerViewModel
 import com.fahadali.onemusic.ui.player.motion.Ease
-import com.fahadali.onemusic.ui.player.now.ConnectQueueSheet
 import com.fahadali.onemusic.ui.player.now.NowPlayingPanel
 import com.fahadali.onemusic.ui.player.now.NowPlayingViewModel
 import com.fahadali.onemusic.ui.player.queue.QueueActivity
@@ -399,8 +398,7 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
             override fun onOpen() = openPlayer()
 
             override fun onQueue() {
-                if (miniPlayer.state.spotify) ConnectQueueSheet.show(this@MainActivity)
-                else if (!miniPlayer.state.idle) QueueActivity.open(this@MainActivity)
+                if (!miniPlayer.state.idle) QueueActivity.open(this@MainActivity)
             }
         }
         lifecycleScope.launch {

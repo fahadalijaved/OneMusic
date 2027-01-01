@@ -27,7 +27,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.Player
-import com.fahadali.onemusic.ui.spotify.PlayerSources
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.cast.CastState
 import com.fahadali.onemusic.engine.library.storeKey
@@ -145,7 +144,6 @@ class NowPlayingPage(
     private val letGo = ViewTreeObserver.OnWindowFocusChangeListener { focused -> if (!focused) releasePresses() }
 
     private val outputs = OutputDevices(activity, activity.graph.runtime)
-    private val connectSource: TextView = root.findViewById(R.id.np_connect_source)
     private val outputButton: ImageButton = root.findViewById(R.id.np_output)
     private var favourite = false
 
@@ -452,7 +450,7 @@ class NowPlayingPage(
                         }
                     }
                 }
-                launch { viewModel.actionSong.collect(::renderLinks) }
+                launch { activity.graph.playbackClient.snapshot.map { it.current }.distinctUntilChanged().collect(::renderLinks) }
                 // The Nearby devices prompt can return without an audio route change.
                 launch {
                     activity.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -468,7 +466,7 @@ class NowPlayingPage(
                 }
                 launch {
                     combine(Keys.playerOptions.map { settings.flow(it) } + settings.flow(Keys.PLAYER_ORDER) + settings.flow(Keys.PLAYER_SHORTCUTS)) { Unit }.collect {
-                        page.applyControls(settings, colors.dark, state.spotify)
+                        page.applyControls(settings, colors.dark)
                         menu.updateShortcuts(playing())
                         if (shown && page.withVolume) volume?.start() else volume?.stop()
                         frost.livingEnabled = settings[Keys.MOVING_BACKGROUND]
@@ -480,7 +478,7 @@ class NowPlayingPage(
                 launch {
                     val graph = activity.graph
                     graph.userLists.load()
-                    combine(viewModel.actionSong.map { it?.storeKey }.distinctUntilChanged(), graph.userLists.favouriteKeys) { key, keys ->
+                    combine(graph.playbackClient.snapshot.map { it.current?.storeKey }.distinctUntilChanged(), graph.userLists.favouriteKeys) { key, keys ->
                         key != null && key in keys
                     }.distinctUntilChanged().collect(::renderHeart)
                 }
@@ -502,14 +500,6 @@ class NowPlayingPage(
         partyButton.setOnClickListener { SettingsActivity.open(activity, SettingsActivity.Page.LISTEN_TOGETHER, SubPages.Place.MIDDLE) }
         for (button in shortcuts) button.setOnClickListener { menu.pickShortcut(button.id, playing()) }
         outputButton.setOnClickListener { OutputSheet.show(activity) }
-        connectSource.apply {
-            val size = ThemeColors.dp(activity, 18f).toInt()
-            val glyph = activity.getDrawable(R.drawable.ic_music_import)?.mutate()
-            glyph?.setBounds(0, 0, size, size)
-            setCompoundDrawablesRelative(glyph, null, null, null)
-            background = ThemeColors.roundedRipple(activity, BUTTON_RADIUS_DP)
-            setOnClickListener { OutputSheet.show(activity) }
-        }
         heart.setOnClickListener { toggleFavourite() }
         add.setOnClickListener { playing()?.let { AddToPlaylistActivity.open(activity, listOf(it)) } }
         for (b in barButtons) b.background = ThemeColors.roundedRipple(activity, BUTTON_RADIUS_DP)
@@ -766,12 +756,6 @@ class NowPlayingPage(
     private fun render(state: NowPlayingState) {
         val old = this.state
         this.state = state
-        if (old.spotify != state.spotify) {
-            queue.onSpotify(state.spotify)
-            page.applyControls(settings, colors.dark, state.spotify)
-            renderLinks(playing())
-            renderStatus(animate = false)
-        }
         if (state.idle) return
         val animate = bound && animate()
         updateAwake()
@@ -806,7 +790,7 @@ class NowPlayingPage(
         partyButton.isVisible = listeners > 0
         partyButton.contentDescription = if (listeners == 0) null
         else activity.getString(R.string.listen_together_button, activity.resources.getQuantityString(R.plurals.listen_together_people, listeners, listeners))
-        repeat.isEnabled = state.spotify || listeners == 0
+        repeat.isEnabled = listeners == 0
     }
 
     private fun renderModes(state: NowPlayingState, animate: Boolean) {
@@ -875,8 +859,6 @@ class NowPlayingPage(
 
     private fun applyColors(c: PageColors) {
         songVideo.applyColors(c) // Song / Video
-        connectSource.setTextColor(c.title)
-        connectSource.compoundDrawablesRelative[0]?.setTint(c.title)
         info.setColor(c.title)
         headTitle.setTextColor(c.title)
         headArtist.setTextColor(c.secondary)
@@ -948,7 +930,6 @@ class NowPlayingPage(
         val place = placeNote()
         val waits = tellsVideo()
         val line = when {
-            state.spotify -> null
             failed -> activity.getString(R.string.now_playing_failed, told ?: activity.getString(R.string.now_playing_error))
             place != null -> listOfNotNull(place, sleepNote()).joinToString(activity.getString(R.string.stream_separator))
             waits -> activity.getString(R.string.now_playing_video_loading)
@@ -956,7 +937,7 @@ class NowPlayingPage(
             else -> listOfNotNull(speedNote(), sleepNote(), told).joinToString(activity.getString(R.string.stream_separator)).ifEmpty { null }
         }
         // Keep the default layout steady during transitions. Reclaim the row when its details are switched off.
-        page.showStatus(!state.spotify && (failed || (settings[Keys.PLAYER_INFO] && line != null) || (showFormat && showStreaming && settings[Keys.PLAYER_PROGRESS])))
+        page.showStatus(failed || (settings[Keys.PLAYER_INFO] && line != null) || (showFormat && showStreaming && settings[Keys.PLAYER_PROGRESS]))
         status.setText(line, if (failed) FAILED_KEY else if (place != null) PLACE_KEY else if (waits) VIDEO_KEY else StreamStatusText.keyOf(st), animate)
         status.contentDescription = if (waits || place != null && !failed) line else spokenPhase
         sayTap(if (failed) R.string.ytm_try_again else if (place != null) R.string.output_choose else R.string.stream_a11y_open_details)
@@ -967,7 +948,7 @@ class NowPlayingPage(
     }
 
     /** The TV or speaker the music plays on, or is about to. */
-    private fun placeNote(): String? = if (state.spotify) activity.getString(R.string.soloist_title) else when (val at = activity.graph.cast.state.value) {
+    private fun placeNote(): String? = when (val at = activity.graph.cast.state.value) {
         CastState.Phone -> null
         is CastState.Connecting -> activity.getString(R.string.cast_connecting_to, at.device.name)
         is CastState.There -> activity.getString(if (at.waiting) R.string.cast_waiting_for else R.string.cast_on, at.device.name)
@@ -1037,10 +1018,7 @@ class NowPlayingPage(
         }
     }
 
-    private fun playing(): Song? {
-        val connect = PlayerSources.spotify.value
-        return if (connect == null && !state.spotify) activity.graph.playbackClient.snapshot.value.current else connect?.match
-    }
+    private fun playing(): Song? = activity.graph.playbackClient.snapshot.value.current
 
     private fun toggleFavourite() {
         val song = playing() ?: return
@@ -1059,7 +1037,6 @@ class NowPlayingPage(
 
     /** The title leads to the album and the artist's name to the artist, where the song has them; and what can go into a playlist. */
     private fun renderLinks(song: Song?) {
-        heart.isEnabled = song != null
         menu.updateShortcuts(song)
         val pages = song?.let(::SongPages)
         info.setLinks(
