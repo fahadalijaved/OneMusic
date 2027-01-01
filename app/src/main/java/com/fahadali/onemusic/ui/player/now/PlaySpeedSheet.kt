@@ -6,6 +6,8 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.SeslSeekBar
+import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.descendants
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -55,6 +57,8 @@ class PlaySpeedSheet : OneSheet(R.layout.sheet_play_speed) {
         }
         val silence = view.findViewById<SwitchItemView>(R.id.speed_skip_silence)
         silence.isChecked = settings[Keys.SKIP_SILENCE]
+        // Its switch is a stop of its own for TalkBack, and said only "Off".
+        silence.descendants.firstOrNull { it is SwitchCompat }?.contentDescription = silence.title
         silence.onCheckedChangedListener = { _, on -> settings[Keys.SKIP_SILENCE] = on }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

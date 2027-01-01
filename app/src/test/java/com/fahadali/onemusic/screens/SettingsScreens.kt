@@ -55,7 +55,7 @@ object SettingsScreens {
         // The song cache rows show a fixed size.
         Screens.app().graph.songCacheWork = cache.work()
         before()
-        val intent = SettingsActivity.intent(Screens.app(), page).apply(extras)
+        val intent = Screens.opened(SettingsActivity.intent(Screens.app(), page)).apply(extras)
         ActivityScenario.launch<SettingsActivity>(intent).use { sc ->
             sc.onActivity { a ->
                 Screens.systemBars(a)

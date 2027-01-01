@@ -82,4 +82,8 @@
     <string name="storage_hidden_hint">Untick a folder to show its songs again.</string>
     <string name="storage_hidden_empty">You can hide a folder from its page or its More options in Folders.</string>
     <string name="storage_done">Done</string>
+
+    <!-- Only spoken, by TalkBack: the plus and the minus at a slider's ends. %1$s: what it sets ("Bass"). -->
+    <string name="slider_more">%1$s, increase</string>
+    <string name="slider_less">%1$s, decrease</string>
 </resources>

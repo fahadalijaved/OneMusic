@@ -3,6 +3,7 @@ package com.fahadali.onemusic.screens
 import android.app.Activity
 import android.app.Application
 import android.content.ComponentName
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.Looper
@@ -16,6 +17,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.fahadali.onemusic.engine.playback.PlaybackService
 import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.ui.common.SubPages
 import com.fahadali.onemusic.ui.permissions.Permissions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.robolectric.RuntimeEnvironment
@@ -48,6 +50,14 @@ object Screens {
 
     /** A large screen: the main screen has the side menu (layout-sw600dp). */
     fun rail(a: Activity): Boolean = a.resources.configuration.smallestScreenWidthDp >= 600
+
+    /**
+     * The [page] as the app opens it on this screen: a window on a large one. Opened there as a full page, it would close and open itself
+     * again in a window, and the test would hold the closed one.
+     */
+    fun opened(page: Intent): Intent = page
+        .putExtra(SubPages.EXTRA_POP_OVER, app().resources.configuration.smallestScreenWidthDp >= SubPages.LARGE_SCREEN_DP)
+        .putExtra(SubPages.EXTRA_FIRST, true)
 
     /** "light" or "dark", from the qualifiers the test runs with. */
     fun mode(): String = if ("night" in RuntimeEnvironment.getQualifiers().split('-')) "dark" else "light"
@@ -187,10 +197,12 @@ object Screens {
 
     /**
      * The picture of the screen: the activity's window and every window of the process over it. Frames are stepped until two renders
-     * in a row agree (at most about 0.6 s of app time). Saved as <out>/<name>[-w<width>]-<light|dark>.png; returns the file.
+     * in a row agree (at most about 0.6 s of app time). Fails if there is something to tap that TalkBack has no name for. Saved as <out>/<name>[-w<width>]-<light|dark>.png; returns the file.
      */
     fun shot(activity: Activity, name: String): File {
         repeat(MIN_CAPTURE_FRAMES) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
+        val nameless = windowRoots().filter { it.isShown }.flatMap(Spoken::nameless)
+        check(nameless.isEmpty()) { "$name: TalkBack has no name for $nameless" }
         var last: Bitmap? = null
         for (i in 0 until 40) {
             val now = renderWindows(activity)
