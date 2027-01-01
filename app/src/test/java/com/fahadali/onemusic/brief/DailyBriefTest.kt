@@ -5,11 +5,15 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.job.JobScheduler
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.graphics.ColorUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.engine.settings.Keys
+import com.fahadali.onemusic.engine.soundtrack.Mix
 import com.fahadali.onemusic.engine.soundtrack.Mood
 import com.fahadali.onemusic.engine.soundtrack.Soundtrack
 import com.fahadali.onemusic.engine.stats.DayStats
@@ -19,8 +23,10 @@ import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.screens.ListeningScreens
 import com.fahadali.onemusic.screens.Screens
 import com.fahadali.onemusic.ui.detail.PageAddress
+import com.fahadali.onemusic.ui.listening.BriefHour
 import com.fahadali.onemusic.ui.listening.ListeningFragment
 import com.fahadali.onemusic.ui.listening.ListeningText
+import com.fahadali.onemusic.ui.listening.SoundtrackCard
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -127,6 +133,28 @@ class DailyBriefTest {
     }
 
     @Test
+    fun theCardIsLitInTheColourOfTheTimeOfDay() {
+        allow()
+        ListeningScreens.useSoundtracks()
+        val colours = listOf(7, 15).map { hour ->
+            runBlocking { DailyBrief.show(app, null, day.atTime(hour, 5)) }
+            posted()!!.color
+        } + DailyBrief.evening(app, words, DailyBrief.today(heard(day to 72), day)!!).let { DailyBrief.notification(app, it, null, 1_000, BriefHour.EVENING).color }
+        assertEquals(listOf(BriefHour.MORNING, BriefHour.AFTERNOON, BriefHour.EVENING).map { it.lead }, colours)
+        for (hour in BriefHour.entries) assertTrue("white reads on $hour", ColorUtils.calculateContrast(Color.WHITE, hour.lead) >= 4.5)
+    }
+
+    @Test
+    fun aMixThatCannotBeHadSaysWhy() {
+        Screens.prepare()
+        ListeningScreens.useSoundtracks(online = false)
+        assertEquals(R.string.soundtrack_failed, runBlocking { DailyBrief.play(app, Soundtrack.NEW_TO_YOU, Mood.WAKE) })
+        val none = Mix(emptyList())
+        assertEquals(R.string.soundtrack_nothing_new, SoundtrackCard.sorry(Soundtrack.YOUR_ARTISTS, none))
+        assertEquals(R.string.soundtrack_too_early, SoundtrackCard.sorry(Soundtrack.LONG_MIX, none))
+    }
+
+    @Test
     fun aWeekBeginsWithTheLastOne() {
         val monday = LocalDate.of(2026, 6, 15)
         val months = heard(LocalDate.of(2026, 6, 7) to 500, LocalDate.of(2026, 6, 9) to 60, LocalDate.of(2026, 6, 14) to 32, monday to 9)
@@ -182,6 +210,8 @@ class DailyBriefTest {
     fun anOlderAndroidHasNoBriefEvenIfABackupSaysSo() {
         allow()
         ListeningScreens.useSoundtracks()
+        // The app follows the switch by itself: first what it plans on this Android, then the older one.
+        Screens.settleUntil { jobs().isNotEmpty() }
         val now = Build.VERSION.SDK_INT
         ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 35)
         try {

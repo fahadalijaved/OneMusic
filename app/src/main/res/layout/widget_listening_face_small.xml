@@ -1,18 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The listening widget one cell high (ListeningWidgets): how long, and since when, in the middle. -->
+<!-- A face of the listening widget one cell high (ListeningWidgets): two lines in the middle. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@android:id/background"
+    android:id="@+id/listening_widget_box"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-
-    <ImageView
-        android:id="@+id/listening_widget_ground"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:src="@drawable/widget_brief_morning" />
 
     <LinearLayout
         android:layout_width="match_parent"

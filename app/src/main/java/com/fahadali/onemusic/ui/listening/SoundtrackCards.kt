@@ -2,6 +2,7 @@ package com.fahadali.onemusic.ui.listening
 
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
@@ -23,11 +24,13 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.StringRes
 import androidx.core.graphics.withRotation
+import androidx.core.graphics.withTranslation
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.engine.soundtrack.Mix
 import com.fahadali.onemusic.engine.soundtrack.Mood
 import com.fahadali.onemusic.engine.soundtrack.Soundtrack
 import com.fahadali.onemusic.ui.common.OneUiFont
@@ -45,6 +48,17 @@ internal enum class SoundtrackCard(val soundtrack: Soundtrack?) {
     @StringRes
     fun name(mood: Mood): Int = soundtrack?.let { nameOf(it, mood) } ?: R.string.soundtrack_new_albums
 
+    /** What is in it, under its [name]. */
+    @get:StringRes
+    val about: Int
+        get() = when (this) {
+            NEW_TO_YOU -> R.string.soundtrack_about_new_to_you
+            LONG_MIX -> R.string.soundtrack_about_long_mix
+            YOUR_ARTISTS -> R.string.brief_day_your_artists
+            NEW_ALBUMS -> R.string.soundtrack_new_albums
+            MOOD -> R.string.brief_day_mood
+        }
+
     companion object {
         /** What a mix is called. */
         @StringRes
@@ -58,6 +72,14 @@ internal enum class SoundtrackCard(val soundtrack: Soundtrack?) {
                 Mood.RELAX -> R.string.soundtrack_mood_relax
                 Mood.SLEEP -> R.string.soundtrack_mood_sleep
             }
+        }
+
+        /** What to say where a [mix] of [soundtrack] could not be had. */
+        @StringRes
+        fun sorry(soundtrack: Soundtrack, mix: Mix): Int = when {
+            mix.missed -> R.string.soundtrack_failed
+            soundtrack == Soundtrack.YOUR_ARTISTS -> R.string.soundtrack_nothing_new
+            else -> R.string.soundtrack_too_early
         }
 
         /** What there is before anything was played. */
@@ -158,6 +180,9 @@ internal class SoundtrackArt(private val card: SoundtrackCard, private val mood:
             invalidateSelf()
         }
 
+    /** Drawn by [picture]: only what is whole in it, a little to the left of its place. */
+    private var small = false
+
     private val shades: Pair<Int, Int> = when (card) {
         SoundtrackCard.NEW_TO_YOU -> 0xFF4C6FFF.toInt() to 0xFF2436A8.toInt()
         SoundtrackCard.LONG_MIX -> 0xFF9A5CF0.toInt() to 0xFF4B2199.toInt()
@@ -191,12 +216,14 @@ internal class SoundtrackArt(private val card: SoundtrackCard, private val mood:
         canvas.drawRect(bounds, ground)
         canvas.translate(bounds.left.toFloat(), bounds.top.toFloat())
         val side = bounds.width().toFloat()
-        when (card) {
-            SoundtrackCard.NEW_TO_YOU -> rings(canvas, side)
-            SoundtrackCard.LONG_MIX -> waves(canvas, side)
-            SoundtrackCard.YOUR_ARTISTS -> microphone(canvas, side)
-            SoundtrackCard.NEW_ALBUMS -> records(canvas, side)
-            SoundtrackCard.MOOD -> sky(canvas, side)
+        canvas.withTranslation(if (small) -ASIDE * side else 0f, 0f) {
+            when (card) {
+                SoundtrackCard.NEW_TO_YOU -> rings(this, side)
+                SoundtrackCard.LONG_MIX -> waves(this, side)
+                SoundtrackCard.YOUR_ARTISTS -> microphone(this, side)
+                SoundtrackCard.NEW_ALBUMS -> records(this, side)
+                SoundtrackCard.MOOD -> sky(this, side)
+            }
         }
         // Nothing of it is behind the words.
         canvas.drawRect(0f, fadeTop.coerceAtLeast(0f), side, bounds.height().toFloat(), fade)
@@ -220,7 +247,8 @@ internal class SoundtrackArt(private val card: SoundtrackCard, private val mood:
     /** Something never heard before, spreading. */
     private fun rings(canvas: Canvas, side: Float) {
         canvas.drawCircle(side * 0.8f, side * 0.2f, side * 0.07f, fill(0.95f))
-        for (i in 1..6) canvas.drawCircle(side * 0.8f, side * 0.2f, side * (0.07f + i * 0.115f), stroke(side, 0.022f, 0.62f - i * 0.085f))
+        val step = if (small) 0.055f else 0.115f
+        for (i in 1..if (small) 2 else 6) canvas.drawCircle(side * 0.8f, side * 0.2f, side * (0.07f + i * step), stroke(side, 0.022f, 0.62f - i * 0.085f))
     }
 
     /** One line after another, on and on. */
@@ -245,7 +273,7 @@ internal class SoundtrackArt(private val card: SoundtrackCard, private val mood:
             drawArc(x - side * 0.125f, y - side * 0.1f, x + side * 0.125f, y + side * 0.15f, 15f, 150f, false, stroke(side, 0.026f, 0.72f))
             drawLine(x, y + side * 0.15f, x, y + side * 0.235f, stroke(side, 0.026f, 0.72f))
         }
-        for (i in 0..2) {
+        if (!small) for (i in 0..2) {
             val r = side * (0.25f + i * 0.1f)
             canvas.drawArc(x - r, y - r, x + r, y + r, 150f, 60f, false, stroke(side, 0.022f, 0.5f - i * 0.13f))
         }
@@ -269,14 +297,15 @@ internal class SoundtrackArt(private val card: SoundtrackCard, private val mood:
                 val bite = Path().apply { addCircle(side * 0.7f, side * 0.19f, side * 0.115f, Path.Direction.CW) }
                 path.op(bite, Path.Op.DIFFERENCE)
                 canvas.drawPath(path, fill(0.95f))
-                for ((x, y, r) in STARS) canvas.drawCircle(side * x, side * y, side * r, fill(0.7f))
+                if (!small) for ((x, y, r) in STARS) canvas.drawCircle(side * x, side * y, side * r, fill(0.7f))
             }
             Mood.FOCUS -> {
                 // What one looks at, between the corners of a viewfinder.
                 val x = side * 0.72f
                 val y = side * 0.27f
                 canvas.drawCircle(x, y, side * 0.065f, fill(0.95f))
-                for (corner in 0..3) canvas.withRotation(corner * 90f, x, y) {
+                // Where Play stands there is no corner.
+                for (corner in 0..3) if (!small || corner != 2) canvas.withRotation(corner * 90f, x, y) {
                     path.rewind()
                     path.moveTo(x - side * 0.18f, y - side * 0.09f)
                     path.lineTo(x - side * 0.18f, y - side * 0.13f)
@@ -306,8 +335,36 @@ internal class SoundtrackArt(private val card: SoundtrackCard, private val mood:
     @Deprecated("Deprecated in Java")
     override fun getOpacity(): Int = PixelFormat.OPAQUE
 
-    private companion object {
-        const val STEPS = 48
-        val STARS = listOf(Triple(0.2f, 0.16f, 0.012f), Triple(0.38f, 0.3f, 0.016f), Triple(0.5f, 0.12f, 0.01f), Triple(0.28f, 0.42f, 0.01f), Triple(0.9f, 0.45f, 0.012f))
+    companion object {
+        /**
+         * The card as a small picture of its own ([side] pixels, [corner] a part of that), without words: its figure in the middle, and Play on it;
+         * [making]: room for a ring that turns.
+         */
+        fun picture(card: SoundtrackCard, mood: Mood, side: Int, corner: Float, making: Boolean): Bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).also { out ->
+            val canvas = Canvas(out)
+            canvas.clipPath(Path().apply { addRoundRect(0f, 0f, side.toFloat(), side.toFloat(), side * corner, side * corner, Path.Direction.CW) })
+            val whole = (side / CUT).toInt()
+            val art = SoundtrackArt(card, mood)
+            art.wordsFrom = 2 * whole
+            art.quiet = making
+            // Clear of Play; the waves run from side to side.
+            art.small = card != SoundtrackCard.LONG_MIX
+            art.setBounds(0, 0, whole, whole)
+            canvas.withTranslation(-CUT_FROM * whole, 0f) { art.draw(this) }
+            if (making) return@also
+            val at = side * 0.76f
+            val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE }
+            canvas.drawCircle(at, at, side * 0.18f, paint)
+            val mark = side * 0.08f
+            paint.color = art.shades.second
+            canvas.drawPath(Path().apply { moveTo(at - mark * 0.72f, at - mark); lineTo(at + mark * 1.05f, at); lineTo(at - mark * 0.72f, at + mark); close() }, paint)
+        }
+
+        /** The part of a card its figure is in: from here on, so much of it. */
+        private const val CUT_FROM = 0.4f
+        private const val CUT = 0.6f
+        private const val ASIDE = 0.1f
+        private const val STEPS = 48
+        private val STARS = listOf(Triple(0.2f, 0.16f, 0.012f), Triple(0.38f, 0.3f, 0.016f), Triple(0.5f, 0.12f, 0.01f), Triple(0.28f, 0.42f, 0.01f), Triple(0.9f, 0.45f, 0.012f))
     }
 }

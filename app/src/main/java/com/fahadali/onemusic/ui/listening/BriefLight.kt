@@ -104,6 +104,15 @@ internal class BriefGlow(
 internal enum class BriefHour {
     MORNING, WEEKEND, AFTERNOON, EVENING;
 
+    /** One of its [lights] for all of them, where there is room for one colour only; deep enough for white words on it. */
+    val lead: Int
+        get() = when (this) {
+            MORNING -> 0xFF0077B8.toInt()
+            WEEKEND -> 0xFF793E71.toInt()
+            AFTERNOON -> 0xFF1B835B.toInt()
+            EVENING -> 0xFF6800B8.toInt()
+        }
+
     fun lights(night: Boolean): List<BriefGlow> = when (this) {
         MORNING -> if (night) BriefGlows.MORNING_NIGHT else BriefGlows.MORNING
         WEEKEND -> if (night) BriefGlows.MORNING_NIGHT else BriefGlows.WEEKEND

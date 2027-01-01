@@ -102,7 +102,7 @@
     <color name="widget_brief_evening_top_dark">#18011E</color>
     <color name="widget_brief_evening_foot_light">#D7CDE6</color>
     <color name="widget_brief_evening_foot_dark">#110529</color>
-    <string name="listening_widget_description">How long you\'ve listened, and what you played most.</string>
+    <string name="listening_widget_description">How long you\'ve listened, what you played most, and music for today.</string>
     <string name="listening_music_week">Music this week</string>
     <string name="listening_music_month">Music this month</string>
     <string name="listening_music_year">Music this year</string>

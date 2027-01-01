@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The listening widget's next face: it comes up into its place as One UI's brief cards do (15dp of 133), once the one before is gone. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false"
+    android:startOffset="150">
+
+    <translate
+        android:duration="500"
+        android:fromYDelta="11%"
+        android:interpolator="@interpolator/widget_face"
+        android:toYDelta="0" />
+
+    <alpha
+        android:duration="350"
+        android:fromAlpha="0"
+        android:interpolator="@android:anim/linear_interpolator"
+        android:toAlpha="1" />
+</set>

@@ -16,6 +16,7 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
@@ -34,9 +35,11 @@ import com.fahadali.onemusic.engine.stats.StoredBucket
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.lyrics.LiveLyricsNotification
 import com.fahadali.onemusic.ui.detail.PageAddress
+import com.fahadali.onemusic.ui.listening.BriefHour
 import com.fahadali.onemusic.ui.listening.ListeningFragment
 import com.fahadali.onemusic.ui.listening.ListeningText
 import com.fahadali.onemusic.ui.listening.SoundtrackCard
+import com.fahadali.onemusic.widget.ListeningWidgets
 import com.fahadali.onemusic.widget.WidgetArt
 import dev.oneuiproject.oneui.R as OneUiR
 import java.time.DayOfWeek
@@ -52,6 +55,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -161,7 +165,7 @@ object DailyBrief {
         if (!wanted(context)) return true
         channel(context)
         try {
-            manager.notify(ID, notification(context, card, art, left))
+            manager.notify(ID, notification(context, card, art, left, BriefHour.of(now)))
         } catch (e: SecurityException) {
             Log.w(TAG, "not allowed: ${e::class.simpleName}")
         }
@@ -217,12 +221,14 @@ object DailyBrief {
         return ListeningSummary.of(months, ListeningPeriod.WEEK, day.minusDays(1), first).takeIf { it.totalMs >= ENOUGH_MS }
     }
 
-    internal fun notification(context: Context, card: Card, art: Bitmap?, leftMs: Long): Notification = NotificationCompat.Builder(context, CHANNEL)
+    internal fun notification(context: Context, card: Card, art: Bitmap?, leftMs: Long, hour: BriefHour): Notification = NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(OneUiR.drawable.ic_oui_audio_filled)
         .setContentTitle(card.title)
         .setContentText(card.line)
         .setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(card.title).bigText(card.more))
         .setLargeIcon(art)
+        // One UI lights the card with it, from the icon on: in the colour of the time of day, as Your listening is.
+        .setColor(hour.lead)
         .setContentIntent(open(context, card))
         .addAction(NotificationCompat.Action.Builder(0, card.button, play(context, card)).build())
         // Under way is what gets a card onto the lock screen; a tap ends it all the same, and so does the end of its time.
@@ -264,11 +270,15 @@ object DailyBrief {
         )
     }
 
-    /** Plays [kind]; what was made for the card is kept, so this needs no network. */
-    internal suspend fun play(context: Context, kind: Soundtrack, mood: Mood): Boolean {
+    /** Plays [kind]; what was made for the card is kept, so this needs no network. What to say if it does not play, or null. */
+    @StringRes
+    internal suspend fun play(context: Context, kind: Soundtrack, mood: Mood): Int? {
         val graph = context.graph
-        val songs = graph.soundtracks.of(kind, mood).songs
-        return graph.playbackActions.playContext(songs, 0, QueueSource(context.getString(SoundtrackCard.nameOf(kind, mood)), PlaybackSourceType.EXPLORE), shuffle = false)
+        // Made to its end even if the caller can't wait for it: the next tap then has it.
+        val mix = graph.appScope.async { graph.soundtracks.of(kind, mood) }.await()
+        if (mix.songs.isEmpty()) return SoundtrackCard.sorry(kind, mix)
+        val source = QueueSource(context.getString(SoundtrackCard.nameOf(kind, mood)), PlaybackSourceType.EXPLORE)
+        return if (graph.playbackActions.playContext(mix.songs, 0, source, shuffle = false)) null else R.string.play_failed
     }
 }
 
@@ -302,21 +312,24 @@ class DailyBriefJob : JobService() {
     }
 }
 
-/** The card's button (the app's own notification only). */
+/** The card's button, and the mixes on the listening widget (the app's own alone). */
 class DailyBriefReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != PLAY) return
         val kind = Soundtrack.entries.firstOrNull { it.name == intent.getStringExtra(KIND) } ?: return
         val mood = Mood.entries.firstOrNull { it.name == intent.getStringExtra(MOOD) } ?: return
         val app = context.applicationContext
+        // Tapped again while it is made: it comes. Another one in between: that one is meant.
+        work?.takeIf { it.second.isActive }?.let { (made, job) -> if (made == kind) return else job.cancel() }
         val pending = goAsync()
-        app.graph.appScope.launch(Dispatchers.Main) {
+        work = kind to app.graph.appScope.launch(Dispatchers.Main) {
             try {
                 // Well inside a broadcast's time.
-                val plays = withTimeoutOrNull(GIVE_UP_MS) { DailyBrief.play(app, kind, mood) } == true
+                var wrong: Int? = R.string.soundtrack_failed
+                ListeningWidgets.whileMaking(app, kind) { withTimeoutOrNull(GIVE_UP_MS) { wrong = DailyBrief.play(app, kind, mood) } }
                 // Without the music the card stays, to be tried again.
-                if (!plays) return@launch Toast.makeText(app, R.string.soundtrack_failed, Toast.LENGTH_SHORT).show()
-                NotificationManagerCompat.from(app).cancel(DailyBrief.ID)
+                wrong?.let { return@launch Toast.makeText(app, it, Toast.LENGTH_SHORT).show() }
+                if (!intent.getBooleanExtra(FROM_WIDGET, false)) NotificationManagerCompat.from(app).cancel(DailyBrief.ID)
                 // The service is still finding the stream before it keeps itself up.
                 delay(SETTLE_MS)
             } finally {
@@ -326,9 +339,15 @@ class DailyBriefReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        /** What was tapped last, and its making. Broadcasts come on the main thread, one at a time. */
+        private var work: Pair<Soundtrack, Job>? = null
+
         const val PLAY = "com.fahadali.onemusic.brief.PLAY"
         const val KIND = "kind"
         const val MOOD = "mood"
+
+        /** The brief's card then stays: it was not what was tapped. */
+        const val FROM_WIDGET = "from_widget"
         private const val GIVE_UP_MS = 7_000L
         private const val SETTLE_MS = 2_000L
     }

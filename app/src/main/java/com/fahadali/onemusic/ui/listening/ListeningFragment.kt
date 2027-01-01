@@ -546,13 +546,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
 
     /** What came of a tapped card; the listener may keep a mix that plays. */
     private fun tell(made: SoundtrackMaker.Made) = when {
-        made.mix.songs.isEmpty() -> say(
-            when {
-                made.mix.missed -> R.string.soundtrack_failed
-                made.card == SoundtrackCard.YOUR_ARTISTS -> R.string.soundtrack_nothing_new
-                else -> R.string.soundtrack_too_early
-            },
-        )
+        made.mix.songs.isEmpty() -> say(SoundtrackCard.sorry(checkNotNull(made.card.soundtrack), made.mix))
         !made.plays -> say(R.string.play_failed)
         else -> Snackbar.make(list, getString(R.string.soundtrack_playing, made.name), Snackbar.LENGTH_LONG)
             .setAction(R.string.soundtrack_save) { keep(made.name, made.mix.songs) }.aboveFloating(list).lit().show()
