@@ -366,6 +366,9 @@ class DownloadEngineTest {
         val host = drainingHost("aaaaaaaaaaa")
         downloads.cancel(setOf("aaaaaaaaaaa")).join()
         withTimeout(WAIT_MS) { host.join() }
+        // The snapshot follows the journal a moment later; and nothing the transfer still had to say brings the job back.
+        awaitJob("aaaaaaaaaaa") { it == null }
+        kotlinx.coroutines.delay(300)
         assertNull(downloads.snapshot.value.jobs["aaaaaaaaaaa"])
         assertFalse(downloads.isDownloaded("aaaaaaaaaaa"))
     }
