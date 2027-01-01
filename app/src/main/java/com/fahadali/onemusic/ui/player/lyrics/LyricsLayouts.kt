@@ -11,6 +11,7 @@ import android.util.TypedValue
 import com.fahadali.onemusic.engine.lyrics.LyricAlignment
 import com.fahadali.onemusic.engine.lyrics.LyricLine
 import com.fahadali.onemusic.engine.lyrics.isSectionHeader
+import com.fahadali.onemusic.engine.settings.LyricsSizes
 import com.fahadali.onemusic.ui.common.OneUiFont
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -41,9 +42,10 @@ data class LyricsStyle(
     val face: Typeface? = null,
 ) {
     companion object {
-        fun of(resources: Resources, synced: Boolean, gutterPx: Int, lighter: Boolean = false): LyricsStyle {
+        fun of(resources: Resources, synced: Boolean, gutterPx: Int, lighter: Boolean = false, size: String = LyricsSizes.MEDIUM): LyricsStyle {
             val dm = resources.displayMetrics
-            fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, dm)
+            val scale = LyricsSizes.scale(size)
+            fun sp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v * scale, dm)
             fun dp(v: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, dm)
             return LyricsStyle(
                 synced = synced,

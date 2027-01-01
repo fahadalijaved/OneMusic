@@ -27,6 +27,7 @@ import com.fahadali.onemusic.engine.lyrics.LyricLine
 import com.fahadali.onemusic.engine.lyrics.LyricsSync
 import com.fahadali.onemusic.engine.playback.client.PositionReading
 import com.fahadali.onemusic.engine.settings.Keys
+import com.fahadali.onemusic.engine.settings.LyricsSizes
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.common.BusySpinner
 import com.fahadali.onemusic.ui.common.EmptyStateView
@@ -174,6 +175,7 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private var lifecycleOwner: LifecycleOwner? = null
     private var settingsJob: Job? = null
     private var lighterLyrics = false
+    private var lyricsSize = LyricsSizes.MEDIUM
     private var lyricsFace: android.graphics.Typeface? = null
 
     // The hand-over in flight: the rows' settle and the list's follow scroll, both read off one animator's time.
@@ -888,7 +890,7 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         val top = if (centred) h / 2 else dp(LyricsMotion.PHONE_TOP_DP).roundToInt()
         val bottom = (h * LyricsMotion.BOTTOM_SHARE).roundToInt()
         if (list.paddingTop != top || list.paddingBottom != bottom) list.setPadding(0, top, 0, bottom)
-        if (layouts.size > 0) layouts.request(w, LyricsStyle.of(resources, frame.synced, gutterPx, lighterLyrics).copy(face = lyricsFace))
+        if (layouts.size > 0) layouts.request(w, LyricsStyle.of(resources, frame.synced, gutterPx, lighterLyrics, lyricsSize).copy(face = lyricsFace))
     }
 
     private fun onLayoutsReady() {
@@ -936,6 +938,14 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
                 settings.flow(Keys.PLAYER_ROUNDED).collect { lighter ->
                     if (lighter != lighterLyrics) {
                         lighterLyrics = lighter
+                        requestLayouts()
+                    }
+                }
+            }
+            launch {
+                settings.flow(Keys.LYRICS_SIZE).collect { size ->
+                    if (size != lyricsSize) {
+                        lyricsSize = size
                         requestLayouts()
                     }
                 }

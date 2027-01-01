@@ -35,6 +35,32 @@ class PlayerPlacesTest {
     }
 
     @Test
+    fun aLargerCoverTakesTheRoomThereIsAndCoversNothing() {
+        fun larger(w: PageWindow, queue: Boolean, volume: Boolean) = PlayerPlaces.of(w, 44f, 60f, queue, volume, largeCover = true)
+        val phone = larger(coverScreen, queue = false, volume = true)
+        assertEquals("nearly the whole width", 378f, phone.cover.width, 1f)
+        assertEquals("as much free over it as under the artist", phone.cover.top - phone.bar.bottom, phone.options.top - phone.info.bottom, 8f)
+        val windows = listOf(
+            coverScreen, window(384f, 832f, 384), window(393f, 720f, 393, rtl = true), window(360f, 560f, 360), window(411f, 420f, 411), window(891f, 411f, 411),
+            window(841f, 701f, 701), window(701f, 841f, 701), window(920f, 698f, 698), window(1280f, 800f, 800), window(800f, 1280f, 800),
+        )
+        for (w in windows) for (queue in listOf(false, true)) for (volume in listOf(false, true)) {
+            val usual = places(w, queue, volume)
+            val p = larger(w, queue, volume)
+            val where = "$w queue $queue volume $volume: ${p.cover}"
+            assertTrue(where, p.cover.width >= usual.cover.width - 0.01f)
+            assertTrue(where, p.coverPaused.width <= p.cover.width + 0.01f && p.coverPaused.bottom <= p.cover.bottom + 0.01f)
+            assertEquals("the buttons stay", usual.options.top, p.options.top, if (w.landscape) 40f else 0.01f)
+            if (w.landscape && !(w.large && queue)) {
+                assertTrue(where, p.cover.left >= 0f && p.cover.right <= p.column.left + 0.01f)
+            } else if (p.cover.width > 0f) {
+                assertTrue(where, p.cover.top >= p.bar.bottom && p.info.top >= p.cover.bottom && p.info.bottom <= p.options.top)
+                assertTrue(where, p.cover.left >= p.column.left && p.cover.right <= p.column.right)
+            }
+        }
+    }
+
+    @Test
     fun theTitleIsRightUnderTheCoverAndComesAlongWithIt() {
         val p = places(coverScreen)
         assertEquals(p.cover.bottom + 24f, p.info.top, 0.5f)

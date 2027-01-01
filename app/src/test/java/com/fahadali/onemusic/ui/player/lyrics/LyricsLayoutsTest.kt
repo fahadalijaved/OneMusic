@@ -69,6 +69,18 @@ class LyricsLayoutsTest {
     }
 
     @Test
+    fun theChosenSizeScalesEveryLine() {
+        fun of(size: String) = LyricsStyle.of(context.resources, synced = true, gutterPx = 60, size = size)
+        val small = of("small")
+        val large = of("large")
+        assertEquals("medium is as it always was", style, of("medium"))
+        for (part in listOf(LyricsStyle::textSizePx, LyricsStyle::lineHeightPx, LyricsStyle::backingSizePx, LyricsStyle::subSizePx)) {
+            assertTrue(part.get(small) < part.get(style) && part.get(style) < part.get(large))
+        }
+        assertEquals("the margins stay", style.gutterPx, small.gutterPx)
+    }
+
+    @Test
     fun layoutsAreBuiltOffTheMainThreadAndSwappedInWhole() {
         var ready = 0
         layouts.onReady = { ready++ }

@@ -59,6 +59,10 @@
     <com.fahadali.onemusic.ui.settings.HeadingCategory
         android:title="@string/player_artwork">
         <SwitchPreferenceCompat
+            android:key="player_large_cover"
+            android:summary="@string/player_large_cover_summary"
+            android:title="@string/player_large_cover" />
+        <SwitchPreferenceCompat
             android:key="moving_background"
             android:summary="@string/settings_moving_background_summary"
             android:title="@string/settings_moving_background" />

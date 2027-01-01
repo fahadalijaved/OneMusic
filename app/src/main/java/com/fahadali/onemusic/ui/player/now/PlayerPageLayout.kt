@@ -41,6 +41,7 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
     private var rounded = false
     private var withStatus = true
     private var withProgress = true
+    private var largeCover = false
     private var order: List<PlayerRow> = PlayerRow.entries
 
     /** The preview and the real player use the same controls and sizing rules. */
@@ -75,6 +76,10 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         if (withProgress != settings[Keys.PLAYER_PROGRESS]) {
             withProgress = settings[Keys.PLAYER_PROGRESS]
+            requestLayout()
+        }
+        if (largeCover != settings[Keys.PLAYER_LARGE_COVER]) {
+            largeCover = settings[Keys.PLAYER_LARGE_COVER]
             requestLayout()
         }
         part(R.id.np_info).isVisible = settings[Keys.PLAYER_TITLE]
@@ -162,7 +167,7 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         val anyHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         info.measure(anyWidth, anyHeight)
         head.measure(anyWidth, anyHeight)
-        fun of(queueOpen: Boolean) = PlayerPlaces.of(window, if (PlayerRow.TITLE in order) info.measuredHeight - spare else 0f, head.measuredHeight.toFloat(), queueOpen, withVolume, withStatus, order, withProgress)
+        fun of(queueOpen: Boolean) = PlayerPlaces.of(window, if (PlayerRow.TITLE in order) info.measuredHeight - spare else 0f, head.measuredHeight.toFloat(), queueOpen, withVolume, withStatus, order, withProgress, largeCover)
         val alone = of(queueOpen = false)
         val now = if (window.large && queueShare > 0f) alone.toward(of(queueOpen = true), queueShare) else alone
         places = now

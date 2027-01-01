@@ -21,6 +21,9 @@
         <com.fahadali.onemusic.ui.settings.ChoicePreference
             android:key="lyrics_flex"
             android:title="@string/lyrics_font" />
+        <com.fahadali.onemusic.ui.settings.ChoicePreference
+            android:key="lyrics_size"
+            android:title="@string/lyrics_size" />
         <SwitchPreferenceCompat
             android:key="lyrics_current_word_only"
             android:summary="@string/lyrics_word_summary"

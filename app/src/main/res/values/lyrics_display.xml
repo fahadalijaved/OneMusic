@@ -3,6 +3,10 @@
     <string name="lyrics_flex_title">One UI Sans Flex</string>
     <string name="lyrics_font">Lyrics font</string>
     <string name="lyrics_font_system">System</string>
+    <string name="lyrics_size">Lyrics text size</string>
+    <string name="lyrics_size_small">Small</string>
+    <string name="lyrics_size_medium">Medium</string>
+    <string name="lyrics_size_large">Large</string>
     <string name="lyrics_word_title">Highlight only the current word</string>
     <string name="lyrics_word_summary">Leave off to fill each line as it’s sung. For word timings, turn on lrc.red or NetEase Cloud Music in Sources.</string>
     <string name="lyrics_source_netease">NetEase Cloud Music</string>

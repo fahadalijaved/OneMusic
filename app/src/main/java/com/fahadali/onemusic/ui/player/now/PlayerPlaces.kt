@@ -144,14 +144,15 @@ data class PlayerPlaces(
     companion object {
         /**
          * The places in [window], with the queue ([queueOpen]) at the start of a large screen. [infoHeight]: the title and the artist as
-         * they are; [headHeight]: the row over the lyrics. [withVolume]: the volume bar is there.
+         * they are; [headHeight]: the row over the lyrics. [withVolume]: the volume bar is there. [largeCover]: the cover takes what room there
+         * is, and stands in the middle of it; else it is as large as One UI has it.
          */
-        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean = true, order: List<PlayerRow> = PlayerRow.entries, withProgress: Boolean = true): PlayerPlaces {
-            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume, withStatus, order, withProgress)
+        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean = true, order: List<PlayerRow> = PlayerRow.entries, withProgress: Boolean = true, largeCover: Boolean = false): PlayerPlaces {
+            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume, withStatus, order, withProgress, largeCover)
             return if (window.rtl) places.mirrored(window.width) else places
         }
 
-        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean, order: List<PlayerRow>, withProgress: Boolean): PlayerPlaces {
+        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean, order: List<PlayerRow>, withProgress: Boolean, largeCover: Boolean): PlayerPlaces {
             val w = window.width
             val h = window.height
             val large = window.large
@@ -273,7 +274,7 @@ data class PlayerPlaces(
             val seek = Box(rowStart, seekTop, rowEnd, seekTop + if (withProgress) dp(SEEK_DP) else 0f)
 
             // From the top down: the cover, and the title under or beside it.
-            val small: Float
+            var small: Float
             var size: Float
             when {
                 besideQueue && land -> {
@@ -305,6 +306,15 @@ data class PlayerPlaces(
                     small = maxOf(0.47f * w, dp(SMALLEST_DP))
                 }
             }
+            if (largeCover) {
+                val usual = size
+                size = when {
+                    beside -> minOf(LARGER * size, 0.75f * h)
+                    large -> LARGER * size
+                    else -> LARGE_COVER * w
+                }
+                small *= size / usual
+            }
             val cover: Box
             val coverPaused: Box
             val infoTop: Float
@@ -322,12 +332,14 @@ data class PlayerPlaces(
                 infoPausedTop = infoTop
             } else {
                 val x = (columnStart + end) / 2f
-                val from = maxOf((if (!large) 0.12f else if (window.smallest >= 800 && !land) 0.14f else 0.11f) * h, bar.bottom)
+                var from = maxOf((if (!large) 0.12f else if (window.smallest >= 800 && !land) 0.14f else 0.11f) * h, bar.bottom)
                 val gap = 0.025f * h
                 // No larger than the room it has over the small buttons, its title and artist included.
-                val room = lowest - from - gap - titleRoom - dp(4f)
+                val highest = minOf(from, bar.bottom + dp(8f))
+                val room = lowest - (if (largeCover) highest else from) - gap - titleRoom - dp(4f)
                 size = minOf(size, room).coerceAtLeast(0f)
                 if (size < dp(LEAST_DP)) size = 0f
+                if (largeCover && size > 0f) from = highest + (room - size) / 2f
                 cover = square(x, from, size)
                 val less = minOf(small, size)
                 val drop = if (land) 0f else dp(if (window.smallest >= 800) 50f else 30f)
@@ -407,6 +419,10 @@ data class PlayerPlaces(
 
         /** The title and the artist's part of their column. */
         private const val WORDS = 0.85f
+
+        /** The larger cover: its part of an upright phone's width, and how much more than usual it is elsewhere. */
+        private const val LARGE_COVER = 0.92f
+        private const val LARGER = 1.2f
 
         /** The paused cover is no smaller; and one with less room than this is not there at all. */
         private const val SMALLEST_DP = 136f

@@ -25,6 +25,7 @@ import com.fahadali.onemusic.engine.lyrics.LyricsSource
 import com.fahadali.onemusic.engine.lyrics.translate.TRANSLATION_LANGUAGES
 import com.fahadali.onemusic.engine.lyrics.translate.translationLanguageName
 import com.fahadali.onemusic.engine.settings.Keys
+import com.fahadali.onemusic.engine.settings.LyricsSizes
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.permissions.Access
@@ -50,6 +51,7 @@ class LyricsSettingsFragment : SettingsPageFragment() {
 
     private lateinit var sources: Preference
     private lateinit var flex: ChoicePreference
+    private lateinit var size: ChoicePreference
     private lateinit var currentWordOnly: TwoStatePreference
     private var blur: TwoStatePreference? = null
 
@@ -113,6 +115,13 @@ class LyricsSettingsFragment : SettingsPageFragment() {
                 listOf(getString(R.string.lyrics_font_system), getString(R.string.lyrics_flex_title)),
                 if (settings[Keys.LYRICS_FLEX]) "flex" else "system",
             ) { settings[Keys.LYRICS_FLEX] = it == "flex" }
+        }
+        size = requireNotNull(findPreference<ChoicePreference>("lyrics_size")).apply {
+            offer(
+                LyricsSizes.ALL,
+                listOf(R.string.lyrics_size_small, R.string.lyrics_size_medium, R.string.lyrics_size_large).map(::getString),
+                settings[Keys.LYRICS_SIZE],
+            ) { settings[Keys.LYRICS_SIZE] = it }
         }
         currentWordOnly = requireNotNull(findPreference<TwoStatePreference>("lyrics_current_word_only")).apply {
             isChecked = settings[Keys.LYRICS_CURRENT_WORD_ONLY]
@@ -196,6 +205,7 @@ class LyricsSettingsFragment : SettingsPageFragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { settings.flow(Keys.LYRICS_SOURCES).collect { sources.summary = sourcesSummary(requireContext(), it) } }
                 launch { settings.flow(Keys.LYRICS_FLEX).collect { flex.show(if (it) "flex" else "system") } }
+                launch { settings.flow(Keys.LYRICS_SIZE).collect { size.show(it) } }
                 launch { settings.flow(Keys.LYRICS_CURRENT_WORD_ONLY).collect { currentWordOnly.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_BLUR).collect { blur?.isChecked = it } }
                 launch { settings.flow(Keys.LYRICS_OFFSET_MS).collect { ms -> stepOf(ms).let { if (offset.value != it) offset.value = it } } }

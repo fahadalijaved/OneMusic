@@ -175,6 +175,8 @@
     <string name="player_stream">Streaming and buffering</string>
     <string name="player_stream_summary">Show loading progress, network speed and download status. Playback errors always appear.</string>
     <string name="player_artwork">Album cover</string>
+    <string name="player_large_cover">Larger cover</string>
+    <string name="player_large_cover_summary">The cover takes nearly the whole width of the player.</string>
     <string name="player_gestures">Cover gestures</string>
     <string name="player_gestures_summary">Tap for lyrics, double tap to skip 10 seconds or swipe to change songs.</string>
     <string name="player_preview_title">Afterglow</string>

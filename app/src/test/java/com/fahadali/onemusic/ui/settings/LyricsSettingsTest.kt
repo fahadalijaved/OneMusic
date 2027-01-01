@@ -84,6 +84,12 @@ class LyricsSettingsTest {
         assertTrue(settings[Keys.LYRICS_FLEX])
         assertTrue(font.callChangeListener("system"))
         assertFalse(settings[Keys.LYRICS_FLEX])
+        val size = f.row("lyrics_size") as ChoicePreference
+        assertEquals("Medium", size.summary.toString())
+        assertTrue(size.callChangeListener("small"))
+        Screens.settle(200)
+        assertEquals("Small", size.summary.toString())
+        assertEquals("small", settings[Keys.LYRICS_SIZE])
 
         val blur = f.row("lyrics_blur") as TwoStatePreference
         assertTrue(blur.isChecked)

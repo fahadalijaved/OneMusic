@@ -19,6 +19,7 @@ import com.fahadali.onemusic.screens.Screens
 import com.fahadali.onemusic.ui.player.now.PlayerPageLayout
 import com.fahadali.onemusic.ui.player.now.PlayerRow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -213,6 +214,12 @@ class PlayerSettingsTest {
                 assertEquals(listOf("player_rounded", "player_menu", "player_modes", "player_video"), (0 until controls.preferenceCount).map { controls.getPreference(it).key })
                 val preview = a.findViewById<PlayerPageLayout>(R.id.np_column)
                 assertTrue(preview.width > 0 && preview.height > 0)
+                val larger = requireNotNull(fragment.findPreference<TwoStatePreference>("player_large_cover"))
+                assertFalse(larger.isChecked)
+                val usual = preview.places!!.cover.width
+                larger.performClick()
+                Screens.settle(250)
+                assertTrue("the preview shows it at once", preview.places!!.cover.width > usual)
                 val rounded = requireNotNull(fragment.findPreference<TwoStatePreference>("player_rounded"))
                 assertTrue(!rounded.isChecked)
                 rounded.performClick()
@@ -255,7 +262,7 @@ class PlayerSettingsTest {
                 assertTrue(Keys.PLAYER_ORDER.name in backup)
                 for (key in Keys.playerOptions - Keys.PLAYER_FAVOURITE) {
                     assertTrue(key.name, key.name in backup)
-                    assertEquals(key.name, key == Keys.PLAYER_ROUNDED, settings[key])
+                    assertEquals(key.name, key == Keys.PLAYER_ROUNDED || key == Keys.PLAYER_LARGE_COVER, settings[key])
                 }
             }
             scenario.recreate()
