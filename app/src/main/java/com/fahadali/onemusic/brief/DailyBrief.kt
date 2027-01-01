@@ -20,6 +20,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.os.bundleOf
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.engine.account.AccountState
 import com.fahadali.onemusic.engine.model.PlaybackSourceType
 import com.fahadali.onemusic.engine.model.cardArtworkAt
 import com.fahadali.onemusic.engine.playback.queue.QueueSource
@@ -31,6 +32,7 @@ import com.fahadali.onemusic.engine.stats.ListeningPeriod
 import com.fahadali.onemusic.engine.stats.ListeningSummary
 import com.fahadali.onemusic.engine.stats.StoredBucket
 import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.lyrics.LiveLyricsNotification
 import com.fahadali.onemusic.ui.detail.PageAddress
 import com.fahadali.onemusic.ui.listening.ListeningFragment
 import com.fahadali.onemusic.ui.listening.ListeningText
@@ -52,6 +54,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -74,6 +77,7 @@ object DailyBrief {
     private val JOBS = listOf(0x0D18, 0x0D19)
     private const val AGAIN_MINUTES = 30L
     private const val ART_PX = 256
+    private const val ACCOUNT_WAIT_MS = 10_000L
     private const val SHOWN_BY_DAY_MS = 4L * 60 * 60 * 1000
 
     /** Less than this is no day's music to speak of. */
@@ -86,11 +90,12 @@ object DailyBrief {
     internal fun nextAfter(now: ZonedDateTime): ZonedDateTime =
         listOf(0L, 1L).flatMap { day -> Part.entries.map { now.toLocalDate().plusDays(day).atTime(it.from).atZone(now.zone) } }.first { it > now }
 
-    /** The looks go with the setting; planning them again while one waits changes nothing. */
+    /** The looks go with the setting, which may have come from a newer Android with a backup; planning them again while one waits changes nothing. */
     fun follow(context: Context, on: Boolean) {
+        val wanted = on && LiveLyricsNotification.possible()
         val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
         runCatching {
-            if (!on) {
+            if (!wanted) {
                 JOBS.forEach(scheduler::cancel)
                 NotificationManagerCompat.from(context).cancel(ID)
             } else if (JOBS.none { scheduler.getPendingJob(it) != null }) {
@@ -110,7 +115,7 @@ object DailyBrief {
 
     /** One look ([job]): the card of this part of the day, and the next look planned. */
     internal suspend fun run(context: Context, job: Int) {
-        if (!context.graph.settings[Keys.DAILY_BRIEF]) return
+        if (!wanted(context)) return
         val now = ZonedDateTime.now()
         var next = nextAfter(now)
         try {
@@ -131,11 +136,15 @@ object DailyBrief {
         show(context, partAt(now.toLocalTime())?.takeIf { it == Part.MORNING }, now)
     }
 
+    private fun wanted(context: Context) = LiveLyricsNotification.possible() && context.graph.settings[Keys.DAILY_BRIEF]
+
     /** False: there was nothing to put on it for want of the music. [part] null: by day, as an example. */
     internal suspend fun show(context: Context, part: Part?, now: LocalDateTime): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return true
         val graph = context.graph
+        // The app may only just have started for this: a mix is made as the listener, not as anybody.
+        withTimeoutOrNull(ACCOUNT_WAIT_MS) { graph.accountManager.state.first { it !is AccountState.Restoring } }
         val months = graph.listening.exportAll()
         val words = ListeningText(context.resources)
         val card = if (part == Part.EVENING) {
@@ -148,6 +157,8 @@ object DailyBrief {
         }
         val art = WidgetArt.load(context, card.art.cardArtworkAt(ART_PX), ART_PX, ART_PX, keepColour = false)?.bitmap
         val left = part?.let { Duration.between(now.toLocalTime(), it.until).toMillis() } ?: SHOWN_BY_DAY_MS
+        // Making it took a while: the listener may have turned it off meanwhile.
+        if (!wanted(context)) return true
         channel(context)
         try {
             manager.notify(ID, notification(context, card, art, left))

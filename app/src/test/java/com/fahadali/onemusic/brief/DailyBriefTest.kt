@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.job.JobScheduler
 import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.engine.model.Song
@@ -36,6 +37,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.util.ReflectionHelpers
 
 /** When the daily brief comes, what is on it, and that it may stand on the lock screen. */
 @RunWith(AndroidJUnit4::class)
@@ -168,8 +170,33 @@ class DailyBriefTest {
         assertNull(posted())
     }
 
+    @Test
+    fun switchedOffWhileItIsMadeItDoesNotCome() {
+        allow()
+        ListeningScreens.useSoundtracks(wait = { app.graph.settings[Keys.DAILY_BRIEF] = false })
+        runBlocking { DailyBrief.showFirst(app) }
+        assertNull(posted())
+    }
+
+    @Test
+    fun anOlderAndroidHasNoBriefEvenIfABackupSaysSo() {
+        allow()
+        ListeningScreens.useSoundtracks()
+        val now = Build.VERSION.SDK_INT
+        ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", 35)
+        try {
+            DailyBrief.follow(app, on = true)
+            runBlocking { DailyBrief.run(app, 0x0D18) }
+            assertTrue(jobs().isEmpty())
+            assertNull(posted())
+        } finally {
+            ReflectionHelpers.setStaticField(Build.VERSION::class.java, "SDK_INT", now)
+        }
+    }
+
     private fun allow() {
         Screens.prepare()
+        app.graph.settings[Keys.DAILY_BRIEF] = true
         shadowOf(Screens.app()).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
     }
 

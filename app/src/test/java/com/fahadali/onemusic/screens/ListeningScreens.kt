@@ -91,8 +91,8 @@ object ListeningScreens {
     /** As far down as it goes: nothing stays under the player's bar. */
     fun monthBottom() = page("listening-3", ::seed, down = 9f)
 
-    /** Music for today made of made-up songs, without the network; [online] false: nothing comes. */
-    fun useSoundtracks(online: Boolean = true) {
+    /** Music for today made of made-up songs, without the network; [online] false: nothing comes; [wait]: how long it takes. */
+    fun useSoundtracks(online: Boolean = true, wait: suspend () -> Unit = {}) {
         val app = Screens.app()
         val songs = (1..12).map { Song(videoId = "vnewsong%03d".format(it), title = "New song $it", artist = "Artist $it", thumbnailUrl = null) }
         fun <T> come(what: T): Result<T> = if (online) Result.success(what) else Result.failure(java.io.IOException("offline"))
@@ -101,7 +101,7 @@ object ListeningScreens {
             File(app.cacheDir, "soundtracks-${System.nanoTime()}.json"), app.graph.appScope,
             history = { listOf(StoredBucket(month = YearMonth.now().toString(), tracks = listOf(played))) }, favourites = { emptyList() },
             fetch = SoundtrackFetchers(
-                radio = { come(songs) }, seedFor = { it }, artistNamed = { come(null) }, artist = { Result.failure(java.io.IOException("none")) },
+                radio = { wait(); come(songs) }, seedFor = { Result.success(it) }, artistNamed = { come(null) }, artist = { Result.failure(java.io.IOException("none")) },
                 moodShelves = { come(emptyList()) }, songsOf = { come(emptyList()) },
             ),
         )

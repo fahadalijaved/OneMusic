@@ -64,7 +64,7 @@ class SoundtracksTest {
         file, scope, Dispatchers.IO, { months }, { hearts },
         SoundtrackFetchers(
             radio = { seed -> answer("radio:$seed") { radios[seed] } },
-            seedFor = { local -> answer("match:${local.title}") { song(local.title, local.artist) }.getOrNull() },
+            seedFor = { local -> answer("match:${local.title}") { song(local.title, local.artist) } },
             artistNamed = { name -> answer("name:$name") { "UC$name" } },
             artist = { page -> answer("artist:$page") { pages[page] } },
             moodShelves = { mood -> answer("mood:$mood") { listOf(HomeShelf("Lists", shelf)) } },
@@ -157,6 +157,23 @@ class SoundtracksTest {
         assertEquals(emptyList<String>(), of(Soundtrack.MOOD, from = one))
         online = true
         assertEquals(8, of(Soundtrack.MOOD, from = one).size)
+    }
+
+    @Test
+    fun aSongDislikedSinceIsNotInItAnyMore() {
+        shelf = listOf(item("VLhere"))
+        lists["VLhere"] = (1..8).map { song("Calm $it") }
+        val one = soundtracks()
+        val first = of(Soundtrack.MOOD, from = one)
+        disliked = setOf(id("Calm 3"))
+        assertEquals(first - "Calm 3", of(Soundtrack.MOOD, from = one))
+    }
+
+    @Test
+    fun withOnlySongsOnThePhoneNoNetworkIsSaidToo() {
+        months = listOf(StoredBucket(month = "2026-06", tracks = listOf(track("Halo", id = "content://media/external/audio/media/7"))))
+        online = false
+        assertTrue(runBlocking { soundtracks().of(Soundtrack.LONG_MIX, Mood.RELAX) }.missed)
     }
 
     @Test

@@ -74,6 +74,32 @@ class OnlineLibraryTest {
     private fun TestScope.cache() = OnlineCache(folder.root, work(), io = StandardTestDispatcher(testScheduler))
 
     @Test
+    fun aLongLibraryShowsItsBeginningFirstAndAfterThatOnlyWhole() = runTest {
+        val rest = CompletableDeferred<Unit>()
+        val asked = mutableListOf<Boolean>()
+        val accounts = MutableStateFlow<AccountState>(signedIn("a"))
+        val whole = firstPage.copy(librarySongs = listOf(song("x1"), song("x2")), likedContinuation = null)
+        val fetch = LibraryFetchers({ quick ->
+            asked += quick
+            if (!quick) rest.await()
+            Result.success(if (quick) whole.copy(librarySongs = listOf(song("x1")), cut = true) else whole)
+        }, { null })
+        val library = OnlineLibrary(fetch, cache(), accounts, work())
+        library.refresh()
+        advanceUntilIdle()
+        assertEquals(listOf("x1"), library.state.value.librarySongs.map { it.videoId })
+        assertEquals(listOf("l1", "l2"), library.state.value.liked.map { it.videoId })
+        rest.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf("x1", "x2"), library.state.value.librarySongs.map { it.videoId })
+        assertEquals(listOf("PLmine"), library.state.value.playlists.map { it.playlistId })
+        library.refresh()
+        advanceUntilIdle()
+        assertEquals("a refresh never shrinks it", listOf(true, false, false), asked)
+        assertEquals(2, cache().library(AccountKeys.of(accounts.value))!!.librarySongs.size)
+    }
+
+    @Test
     fun theLikedFirstPageIsPublishedBeforeTheBackgroundSyncEnds() = runTest {
         val gate = CompletableDeferred<SongPage?>()
         val accounts = MutableStateFlow<AccountState>(signedIn("a"))

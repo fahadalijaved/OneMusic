@@ -28,6 +28,15 @@ class FollowPagesTest {
     }
 
     @Test
+    fun thatThereIsMoreIsSaidOnlyWhenItIsCut() = runTest {
+        var cut = 0
+        for ((last, most) in listOf(9 to 10, 8 to 10, 36 to 100)) OnlineMusic.followPages(0, most, { it.toInt() }, { cut++ }) { n -> "${n + 1}".takeIf { n < last } }
+        assertEquals("whole lists", 0, cut)
+        OnlineMusic.followPages(0, 10, { it.toInt() }, { cut++ }) { n -> "${n + 1}".takeIf { n < 10 } }
+        assertEquals(1, cut)
+    }
+
+    @Test
     fun aPartThatPointsBackEndsTheList() = runTest {
         follow(last = 36, most = 100) { n -> if (n == 3) "1" else "${n + 1}" }
         assertEquals(listOf(0, 1, 2, 3), read)

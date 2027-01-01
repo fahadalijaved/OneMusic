@@ -33,6 +33,7 @@ import com.fahadali.onemusic.engine.youtube.model.UserPlaylist
 import com.fahadali.onemusic.engine.youtube.model.SongVideoPair
 import com.fahadali.onemusic.engine.youtube.model.VersionTimeMap
 import com.fahadali.onemusic.engine.youtube.model.WatchTarget
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -516,7 +517,9 @@ object OnlineMusic {
      * parallel and a feed that fails or is simply empty (a fresh account has
      * no saved albums) is dropped rather than failing the whole page.
      */
-    suspend fun library(): Result<LibraryPage> = call("library") {
+    suspend fun library(quick: Boolean = false): Result<LibraryPage> = call("library:$quick") {
+        val most = if (quick) MAX_PAGES else LIBRARY_PAGES
+        val cut = AtomicBoolean()
         coroutineScope {
             // Liked Music is read one page at a time. The first page is what
             // the Library tab needs to fill and is published straight away;
@@ -525,11 +528,11 @@ object OnlineMusic {
             // liked without holding this page open behind the whole list —
             // see [syncLikedMusic] and MainViewModel's fetchLibrary.
             val liked = async { browseSongs(LIKED_MUSIC).getOrNull() }
-            val added = async { runCatching { songsPaged(LIBRARY_SONGS, LIBRARY_PAGES) }.getOrDefault(emptyList()) }
+            val added = async { runCatching { songsPaged(LIBRARY_SONGS, most) { cut.set(true) } }.getOrDefault(emptyList()) }
             val shelves = LIBRARY_FEEDS
                 .map { (title, browseId) ->
                     async {
-                        HomeShelf(title, runCatching { libraryItemsPaged(browseId) }.getOrDefault(emptyList()))
+                        HomeShelf(title, runCatching { itemsPaged(browseId, most = most) { cut.set(true) } }.getOrDefault(emptyList()))
                     }
                 }
                 .awaitAll()
@@ -547,6 +550,7 @@ object OnlineMusic {
                 librarySongs = added.await().filterNot { it.videoId in likedIds },
                 shelves = shelves,
                 likedContinuation = likedPage?.continuation,
+                cut = cut.get(),
             )
         }
     }
@@ -849,7 +853,7 @@ object OnlineMusic {
      * nobody is watching — the library sync, an artist's back catalogue. For
      * anything a screen is waiting on, use [browseSongs] and [moreSongs].
      */
-    private suspend fun songsPaged(browseId: String, most: Int = MAX_PAGES): List<Song> {
+    private suspend fun songsPaged(browseId: String, most: Int = MAX_PAGES, onCut: () -> Unit = {}): List<Song> {
         val out = LinkedHashMap<String, Song>()
         var response = Innertube.browse(browseId)
         if (browseId.startsWith("MPREb")) {
@@ -858,7 +862,7 @@ object OnlineMusic {
         }
         // Named by the first page alone; see [InnertubeParser.podcastShow].
         val show = InnertubeParser.podcastShow(response)
-        followPages(response, most, { Innertube.browseContinuation(it) }) { page ->
+        followPages(response, most, { Innertube.browseContinuation(it) }, onCut) { page ->
             // Same shelf-scoping as pageOf: a playlist (Liked Music and the
             // Library Songs auto-playlist included) is read from its own
             // shelf so a trailing "Suggested tracks" shelf never joins in.
@@ -878,9 +882,9 @@ object OnlineMusic {
      * so collecting the full bounded set before publishing is preferable to a
      * shelf that looks complete and silently is not.
      */
-    private suspend fun itemsPaged(browseId: String, params: String? = null, most: Int = MAX_PAGES): List<ShelfItem> {
+    private suspend fun itemsPaged(browseId: String, params: String? = null, most: Int = MAX_PAGES, onCut: () -> Unit = {}): List<ShelfItem> {
         val out = LinkedHashMap<String, ShelfItem>()
-        followPages(Innertube.browse(browseId, params), most, { Innertube.browseContinuation(it) }) { page ->
+        followPages(Innertube.browse(browseId, params), most, { Innertube.browseContinuation(it) }, onCut) { page ->
             val parsed = InnertubeParser.parseLibraryItemPage(page)
             parsed.items.forEach { item ->
                 val key = item.browseId ?: item.videoId ?: "${item.title}\n${item.subtitle}"
@@ -893,15 +897,17 @@ object OnlineMusic {
 
     /**
      * Hands [first] and each page after it to [read], which says where the
-     * next one is. Ends with the list, after [most] pages, at a page that does
-     * not come, and at one that points back to a page already read.
+     * next one is. Ends with the list, after [most] pages ([onCut]: there are
+     * more), at a page that does not come, and at one that points back to a
+     * page already read.
      */
-    internal suspend fun <T : Any> followPages(first: T, most: Int, load: suspend (String) -> T, read: (T) -> String?) {
+    internal suspend fun <T : Any> followPages(first: T, most: Int, load: suspend (String) -> T, onCut: () -> Unit = {}, read: (T) -> String?) {
         val seen = HashSet<String>()
         var page = first
         while (true) {
             val token = read(page) ?: return
-            if (seen.size + 1 >= most || !seen.add(token)) return
+            if (!seen.add(token)) return
+            if (seen.size >= most) return onCut()
             page = try {
                 load(token)
             } catch (e: CancellationException) {
@@ -911,8 +917,6 @@ object OnlineMusic {
             }
         }
     }
-
-    private suspend fun libraryItemsPaged(browseId: String): List<ShelfItem> = itemsPaged(browseId, null, LIBRARY_PAGES)
 
     const val MAX_PAGES = 10
 
@@ -1005,7 +1009,7 @@ object OnlineMusic {
      * library-feed response.
      */
     suspend fun userPlaylists(): Result<List<UserPlaylist>> = call("playlists") {
-        InnertubeParser.parseUserPlaylists(libraryItemsPaged(LIBRARY_PLAYLISTS))
+        InnertubeParser.parseUserPlaylists(itemsPaged(LIBRARY_PLAYLISTS, most = LIBRARY_PAGES))
     }
 
     /**

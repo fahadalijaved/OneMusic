@@ -8,7 +8,7 @@ import com.fahadali.onemusic.engine.stats.StoredBucket
 import com.fahadali.onemusic.engine.store.JsonFileStore
 import com.fahadali.onemusic.engine.youtube.LikeState
 import com.fahadali.onemusic.engine.youtube.OnlineMusic
-import com.fahadali.onemusic.engine.youtube.match.youTubeSeedFor
+import com.fahadali.onemusic.engine.youtube.match.lookForSeed
 import com.fahadali.onemusic.engine.youtube.model.ArtistPage
 import com.fahadali.onemusic.engine.youtube.model.HomeShelf
 import com.fahadali.onemusic.engine.youtube.model.LikeStatus
@@ -72,8 +72,8 @@ enum class Mood(val params: String) {
 data class SoundtrackFetchers(
     /** The songs that go with one: its radio. */
     val radio: suspend (videoId: String) -> Result<List<Song>> = { OnlineMusic.radio(it) },
-    /** A song on the phone as YouTube Music has it. */
-    val seedFor: suspend (Song) -> Song? = { youTubeSeedFor(it) },
+    /** A song on the phone as YouTube Music has it; null: it has not. */
+    val seedFor: suspend (Song) -> Result<Song?> = { lookForSeed(it) },
     val artistNamed: suspend (name: String) -> Result<String?> = { OnlineMusic.findArtistPageId(it) },
     val artist: suspend (browseId: String) -> Result<ArtistPage> = { OnlineMusic.artistLanding(it) },
     val moodShelves: suspend (Mood) -> Result<List<HomeShelf>> = { OnlineMusic.moodGenreShelves(MOODS, it.params) },
@@ -115,7 +115,9 @@ class Soundtracks(
     suspend fun of(kind: Soundtrack, mood: Mood): Mix {
         val day = today()
         val key = if (kind == Soundtrack.MOOD) "$kind:$mood" else kind.name
-        store.load().kept[key]?.takeIf { it.day == day.toString() && it.songs.isNotEmpty() }?.let { kept -> return Mix(kept.songs.map { it.toSong("") }) }
+        val kept = store.load().kept[key]?.takeIf { it.day == day.toString() }?.songs.orEmpty()
+        // Without what the listener has come to dislike since it was made.
+        withoutDisliked(kept.map { it.toSong("") }, likeOf).takeIf { it.isNotEmpty() }?.let { return Mix(it) }
         val maker = Maker(mood, day, chance = Random(day.toEpochDay() * Soundtrack.entries.size + kind.ordinal))
         val made = withTimeoutOrNull(PATIENCE_MS) { withContext(io) { maker.make(kind) } } ?: return Mix(emptyList(), missed = true)
         if (made.isEmpty()) return Mix(made, maker.missed)
@@ -205,7 +207,7 @@ class Soundtracks(
                 .sortedByDescending { heard -> heard.sumOf { it.plays } }.take(MOST_PLAYED).map { it.first() }
                 .map { StoredSong(id = it.id, uri = it.id.takeIf { id -> id.startsWith("content:") }, title = it.title, artist = it.artist, album = it.album, artworkUrl = it.art) }
             val from = (played.shuffled(chance) + hearts.shuffled(chance)).distinctBy { it.id }.take(SEEDS)
-            return all(from) { stored -> stored.toSong("").let { if (it.isOnline()) it else fetch.seedFor(it) } }.filter { likeOf(it.videoId) != LikeStatus.DISLIKE }
+            return all(from) { stored -> stored.toSong("").let { if (it.isOnline()) it else fetch.seedFor(it).orMissed() } }.filter { likeOf(it.videoId) != LikeStatus.DISLIKE }
         }
     }
 

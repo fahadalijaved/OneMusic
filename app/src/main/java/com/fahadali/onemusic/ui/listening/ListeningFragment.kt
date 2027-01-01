@@ -19,7 +19,10 @@ import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.fahadali.onemusic.R
@@ -29,7 +32,6 @@ import com.fahadali.onemusic.engine.model.PlaybackSourceType
 import com.fahadali.onemusic.engine.model.Song
 import com.fahadali.onemusic.engine.playback.queue.QueueSource
 import com.fahadali.onemusic.engine.soundtrack.Mood
-import com.fahadali.onemusic.engine.soundtrack.Soundtrack
 import com.fahadali.onemusic.engine.stats.Heard
 import com.fahadali.onemusic.engine.stats.ListeningPeriod
 import com.fahadali.onemusic.engine.stats.ListeningSummary
@@ -56,7 +58,6 @@ import com.fahadali.onemusic.ui.library.SongPages
 import com.fahadali.onemusic.ui.shell.openPage
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
@@ -92,9 +93,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
     /** Music for today is right under the headline and not at the end: the page was opened for it. */
     private var musicFirst = false
 
-    /** The card of it that is being made. */
-    private var making: SoundtrackCard? = null
-    private var maker: Job? = null
+    private val maker: SoundtrackMaker by viewModels { SoundtrackMaker.Factory }
 
     override fun onPage(view: View, saved: Bundle?) {
         words = ListeningText(resources)
@@ -120,6 +119,12 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
             })
         }
         list.itemAnimator = null
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { maker.making.collect { SoundtrackCard.mark(list, it) } }
+                maker.made.collect(::tell)
+            }
+        }
         chrome.floatBar(list, setTopRoom = list::leaveTopRoom)
         onceBarIsSetUp {
             share = frame.toolbar.menu.add(Menu.NONE, R.id.menu_share, 0, R.string.menu_share).apply {
@@ -148,7 +153,6 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
     override fun onDestroyView() {
         riser?.cancel()
         riser = null
-        making = null
         rising = null
         super.onDestroyView()
         share = null
@@ -297,6 +301,11 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
 
         override fun onBindViewHolder(holder: Holder, position: Int) = bind(holder.itemView, rows[position])
 
+        /** A row that was only out of sight comes back as it was: its ring may have stopped meanwhile. */
+        override fun onViewAttachedToWindow(holder: Holder) {
+            (holder.itemView as? ViewGroup)?.let { SoundtrackCard.mark(it, maker.making.value) }
+        }
+
         private fun kindOf(row: Row): Int = when (row) {
             Row.Periods -> R.layout.item_listening_periods
             is Row.Hero, Row.First -> R.layout.item_listening_hero
@@ -369,7 +378,7 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
                 is Row.Shelf -> bindShelf(view, row)
                 is Row.Mixes -> {
                     val room = list.width - list.paddingLeft - list.paddingRight - 2 * resources.getDimensionPixelSize(R.dimen.brief_card_inner)
-                    SoundtrackCard.fill(view.findViewById(R.id.listening_shelf), row.cards, row.mood, making, room) { play(it, row.mood) }
+                    SoundtrackCard.fill(view.findViewById(R.id.listening_shelf), row.cards, row.mood, maker.making.value, room) { play(it, row.mood) }
                 }
             }
         }
@@ -530,34 +539,23 @@ class ListeningFragment : OpenedPage(PageAddress.Kind.LISTENING) {
         }
     }
 
-    /** A mix is made, or today's taken again, and plays; the listener may keep it. Tapped while another one is made, that one is let go. */
     private fun play(card: SoundtrackCard, mood: Mood) {
-        val kind = card.soundtrack ?: return BrowsePageFragment.open(requireActivity(), BrowseKind.NEW_RELEASES, getString(BrowseKind.NEW_RELEASES.titleRes))
-        if (making == card) return
-        maker?.cancel()
-        making = card
-        SoundtrackCard.mark(list, card)
-        maker = viewLifecycleOwner.lifecycleScope.launch {
-            val graph = requireContext().graph
-            val name = getString(card.name(mood))
-            val mix = graph.soundtracks.of(kind, mood)
-            val songs = mix.songs
-            val plays = songs.isNotEmpty() && graph.playbackActions.playContext(songs, 0, QueueSource(name, PlaybackSourceType.EXPLORE), shuffle = false)
-            making = null
-            SoundtrackCard.mark(list, null)
+        if (card.soundtrack == null) BrowsePageFragment.open(requireActivity(), BrowseKind.NEW_RELEASES, getString(BrowseKind.NEW_RELEASES.titleRes))
+        else maker.make(card, mood, getString(card.name(mood)))
+    }
+
+    /** What came of a tapped card; the listener may keep a mix that plays. */
+    private fun tell(made: SoundtrackMaker.Made) = when {
+        made.mix.songs.isEmpty() -> say(
             when {
-                songs.isEmpty() -> say(
-                    when {
-                        mix.missed -> R.string.soundtrack_failed
-                        kind == Soundtrack.YOUR_ARTISTS -> R.string.soundtrack_nothing_new
-                        else -> R.string.soundtrack_too_early
-                    },
-                )
-                !plays -> say(R.string.play_failed)
-                else -> Snackbar.make(list, getString(R.string.soundtrack_playing, name), Snackbar.LENGTH_LONG)
-                    .setAction(R.string.soundtrack_save) { keep(name, songs) }.aboveFloating(list).lit().show()
-            }
-        }
+                made.mix.missed -> R.string.soundtrack_failed
+                made.card == SoundtrackCard.YOUR_ARTISTS -> R.string.soundtrack_nothing_new
+                else -> R.string.soundtrack_too_early
+            },
+        )
+        !made.plays -> say(R.string.play_failed)
+        else -> Snackbar.make(list, getString(R.string.soundtrack_playing, made.name), Snackbar.LENGTH_LONG)
+            .setAction(R.string.soundtrack_save) { keep(made.name, made.mix.songs) }.aboveFloating(list).lit().show()
     }
 
     /** The mix as one of the listener's playlists, with its day: tomorrow's is another one. */

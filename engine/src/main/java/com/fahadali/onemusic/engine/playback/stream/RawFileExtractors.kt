@@ -20,6 +20,7 @@ import androidx.media3.extractor.PositionHolder
 import androidx.media3.extractor.SeekMap
 import androidx.media3.extractor.TrackOutput
 import androidx.media3.extractor.ts.Ac3Extractor
+import java.io.EOFException
 
 /**
  * The stock extractors, able to seek in files that are nothing but sound: AAC, AMR and MP3 without an index by their bitrate (Media3
@@ -46,6 +47,7 @@ class RawFileExtractors : ExtractorsFactory {
 internal class SeekableAc3Extractor(inner: Extractor = Ac3Extractor()) : ForwardingExtractor(inner) {
     private lateinit var output: ExtractorOutput
     private var places: SeekMap? = null
+    private var sound: Timed? = null
 
     /** Where reading began, and the sound since: all before this moment, and this moment's own. */
     private var startUs = 0L
@@ -55,7 +57,7 @@ internal class SeekableAc3Extractor(inner: Extractor = Ac3Extractor()) : Forward
     override fun init(output: ExtractorOutput) {
         this.output = output
         super.init(object : ForwardingExtractorOutput(output) {
-            override fun track(id: Int, type: Int): TrackOutput = Timed(super.track(id, type))
+            override fun track(id: Int, type: Int): TrackOutput = Timed(super.track(id, type)).also { sound = it }
 
             /** Not its word, that there is no seeking: [read] says it once the first frames are measured. */
             override fun seekMap(seekMap: SeekMap) = Unit
@@ -72,6 +74,8 @@ internal class SeekableAc3Extractor(inner: Extractor = Ac3Extractor()) : Forward
         startUs = (places as? ConstantBitrateSeekMap)?.getTimeUsAtPosition(position) ?: 0L
         samplesBefore = 0L
         samplesNow = 0
+        // What was being read is let go in the middle of a frame.
+        sound?.starts = true
     }
 
     /** Where each moment is, by the frames of the first [MEASURED] bytes; null when they can't tell. */
@@ -87,8 +91,7 @@ internal class SeekableAc3Extractor(inner: Extractor = Ac3Extractor()) : Forward
         var wholeBytes = 0
         var wholeSamples = 0L
         while (bytes < MEASURED) {
-            input.resetPeekPosition()
-            if (!input.advancePeekPosition((first - input.position).toInt() + bytes, true) || !input.peekFully(header, 0, HEADER, true)) break
+            if (!input.peekAt((first - input.position).toInt() + bytes, header, HEADER)) break
             if (header[0] != SYNC_1 || header[1] != SYNC_2) break
             val frame = frameAt(header) ?: break
             if (!frame.adds(header)) {
@@ -117,16 +120,25 @@ internal class SeekableAc3Extractor(inner: Extractor = Ac3Extractor()) : Forward
     private fun skipTags(input: ExtractorInput, header: ByteArray): Int {
         var size = 0
         while (true) {
-            input.resetPeekPosition()
-            if (!input.advancePeekPosition(size, true) || !input.peekFully(header, 0, ID3_HEADER, true)) return size
+            if (!input.peekAt(size, header, ID3_HEADER)) return size
             if (header[0] != 'I'.code.toByte() || header[1] != 'D'.code.toByte() || header[2] != '3'.code.toByte()) return size
             size += ID3_HEADER + (6..9).fold(0) { all, i -> all shl 7 or (header[i].toInt() and 0x7F) }
         }
     }
 
+    /** The [length] bytes that are [ahead]; false: the file ends before, or within them. */
+    private fun ExtractorInput.peekAt(ahead: Int, into: ByteArray, length: Int): Boolean {
+        resetPeekPosition()
+        return try {
+            advancePeekPosition(ahead, true) && peekFully(into, 0, length, true)
+        } catch (_: EOFException) {
+            false
+        }
+    }
+
     private inner class Timed(track: TrackOutput) : ForwardingTrackOutput(track) {
         private val header = ByteArray(HEADER)
-        private var starts = true
+        var starts = true
         private var timeUs = 0L
 
         override fun sampleData(data: ParsableByteArray, length: Int) {

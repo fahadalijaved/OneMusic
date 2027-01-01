@@ -101,6 +101,31 @@ class RawFileExtractorsTest {
     }
 
     @Test
+    fun aJumpBackInTheMiddleOfAFrameHasTheRightTimeFromTheStart() {
+        val file = file(1000, frame())
+        val extractor = RawFileExtractors().createExtractors().first { it.sniff(input(file)) }
+        val heard = Heard()
+        extractor.init(heard)
+        val started = input(file)
+        // 2786 bytes at a time: three frames and a part of the fourth.
+        repeat(20) { extractor.read(started, PositionHolder()) }
+        assertTrue(heard.times.last() > 1_000_000L)
+        heard.times.clear()
+        extractor.seek(0, 0)
+        extractor.readAll(input(file))
+        assertEquals(listOf(0L, 32_000L, 64_000L), heard.times.take(3))
+    }
+
+    @Test
+    fun aShortFileCutOffInItsLastFrameStillPlays() {
+        for (stray in listOf(1, 100, 400)) {
+            val (_, heard) = opened(file(20, frame()) + frame().copyOf(stray))
+            assertEquals("$stray bytes more", 20, heard.times.size)
+            assertEquals(640_000.0, heard.places!!.durationUs.toDouble(), 20_000.0)
+        }
+    }
+
+    @Test
     fun framesWithMoreChannelsTakeNoTimeOfTheirOwn() {
         val (_, heard) = opened(file(500, frame(), frame(size = 512, type = 1)))
         assertEquals(16_000_000L, heard.places!!.durationUs)
