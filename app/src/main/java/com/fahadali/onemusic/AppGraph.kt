@@ -449,6 +449,9 @@ class AppGraph(private val app: Application) {
         appScope.launch(Dispatchers.IO) { lyricsCache.trim() }
     }
 
+    /** The last Spotify scan stays on this device. */
+    val spotifyLibrary by lazy { com.fahadali.onemusic.ui.spotify.SpotifyLibrary(app.noBackupFilesDir, appScope) }
+
     /** The user's playlists (filesDir/playlists.json). */
     val playlists: PlaylistStore by lazy { PlaylistStore(File(app.filesDir, PlaylistStore.FILE_NAME), appScope) }
 

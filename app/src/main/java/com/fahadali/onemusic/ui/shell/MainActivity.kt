@@ -19,6 +19,8 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import com.fahadali.onemusic.ui.spotify.SpotifyTabFragment
+import com.fahadali.onemusic.ui.spotify.SpotifyViewModel
 import androidx.appcompat.app.AppCompatActivity
 import com.fahadali.onemusic.ui.common.pageBars
 import com.fahadali.onemusic.open.FileDrop
@@ -79,6 +81,7 @@ import com.fahadali.onemusic.ui.player.BarColour
 import com.fahadali.onemusic.ui.player.MiniPlayerView
 import com.fahadali.onemusic.ui.player.MiniPlayerViewModel
 import com.fahadali.onemusic.ui.player.motion.Ease
+import com.fahadali.onemusic.ui.player.now.ConnectQueueSheet
 import com.fahadali.onemusic.ui.player.now.NowPlayingPanel
 import com.fahadali.onemusic.ui.player.now.NowPlayingViewModel
 import com.fahadali.onemusic.ui.player.queue.QueueActivity
@@ -335,6 +338,15 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
     /** A shortcut's tab ([EXTRA_TAB]), if it is one that shows. */
     private fun takeTab(intent: Intent?) {
         val tab = MainTab.byId(intent?.getStringExtra(EXTRA_TAB)) ?: return
+        if (tab == MainTab.SPOTIFY) {
+            intent?.getStringExtra(SpotifyTabFragment.EXTRA_LINK)?.let { url ->
+                intent.removeExtra(SpotifyTabFragment.EXTRA_LINK)
+                if (tab in adapter.tabs) {
+                    val spotify by viewModels<SpotifyViewModel>()
+                    spotify.shared(url)
+                } else android.widget.Toast.makeText(this, R.string.spotify_show_tab, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
         intent?.removeExtra(EXTRA_TAB)
         if (tab in adapter.tabs) showTab(tab)
     }
@@ -385,7 +397,8 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
             override fun onOpen() = openPlayer()
 
             override fun onQueue() {
-                if (!miniPlayer.state.idle) QueueActivity.open(this@MainActivity)
+                if (miniPlayer.state.spotify) ConnectQueueSheet.show(this@MainActivity)
+                else if (!miniPlayer.state.idle) QueueActivity.open(this@MainActivity)
             }
         }
         lifecycleScope.launch {

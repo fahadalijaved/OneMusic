@@ -45,7 +45,7 @@ interface PageListener : CardListener {
     fun onShowAll(header: PageItem.Header) = Unit
     fun onAccount() = Unit
     fun onSignIn() = Unit
-    fun onChip(chip: NavChip) = Unit
+    fun onChip(chip: ShelfChip) = Unit
 
     /** A mood's chip: the feed for it; [chosen] already, the whole feed again. */
     fun onMood(mood: MoodGenre, chosen: Boolean) = Unit
@@ -110,6 +110,7 @@ class ShelfPageAdapter(
     override fun getItemId(position: Int): Long = getItem(position).id
 
     override fun getItemViewType(position: Int): Int = when (val item = getItem(position)) {
+        is PageItem.Banner -> TYPE_BANNER
         is PageItem.Expired -> TYPE_ACCOUNT
         PageItem.SignIn -> TYPE_SIGN_IN
         is PageItem.Chips -> TYPE_CHIPS
@@ -136,6 +137,7 @@ class ShelfPageAdapter(
         val inflater = LayoutInflater.from(parent.context)
         val bleed = parent.paddingStart.coerceAtLeast(parent.paddingEnd)
         return when (viewType) {
+            TYPE_BANNER -> BannerHolder(parent, sizes, listener)
             TYPE_ACCOUNT -> AccountHolder(inflater.inflate(R.layout.item_online_account, parent, false), sizes, listener)
             TYPE_SIGN_IN -> SignInHolder(inflater.inflate(R.layout.item_online_sign_in, parent, false), sizes, listener)
             TYPE_CHIPS -> ChipsHolder(inflater.inflate(R.layout.item_online_chips, parent, false), sizes, listener)
@@ -162,9 +164,11 @@ class ShelfPageAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
+            is PageItem.Banner -> (holder as BannerHolder).bind(item)
             is PageItem.Expired -> (holder as AccountHolder).bind(item)
             is PageItem.Listening -> (holder as ListeningHolder).bind(item)
             is PageItem.Header -> (holder as HeaderHolder).bind(item)
+            is PageItem.Chips -> (holder as ChipsHolder).bind(item)
             is PageItem.Moods -> (holder as MoodsHolder).bind(item)
             is PageItem.Shelf -> {
                 when (holder) {
@@ -245,7 +249,7 @@ class ShelfPageAdapter(
 
         fun bind(header: PageItem.Header) {
             item = header
-            (itemView as ShelfTitleView).bind(header.title, header.showAll, header.showAllDescription, first = bindingAdapterPosition == 0)
+            (itemView as ShelfTitleView).bind(header.title, header.showAll, header.showAllDescription, first = bindingAdapterPosition == 0 || header.afterShortcuts)
         }
     }
 
@@ -290,16 +294,53 @@ class ShelfPageAdapter(
         }
     }
 
+    private class BannerHolder(parent: ViewGroup, sizes: CardSizes, private val listener: PageListener) :
+        RecyclerView.ViewHolder(LinearLayout(parent.context)) {
+        private val root = itemView as LinearLayout
+        private val message = TextView(parent.context)
+        private val action = TextView(parent.context)
+
+        init {
+            val context = root.context
+            val pad = context.resources.getDimensionPixelSize(R.dimen.space_m)
+            root.layoutParams = RecyclerView.LayoutParams(-1, -2).apply {
+                setMargins(sizes.startInset, sizes.gap, sizes.startInset, sizes.gap)
+            }
+            root.gravity = Gravity.CENTER_VERTICAL
+            root.minimumHeight = context.resources.getDimensionPixelSize(R.dimen.touch_min)
+            root.setPadding(pad, pad, pad, pad)
+            root.background = ThemeColors.roundedRect(context, ThemeColors.inset(context), 20f)
+            root.foreground = ThemeColors.roundedRipple(context, 20f)
+            root.isFocusable = true
+            message.setTextColor(ThemeColors.textPrimary(context))
+            message.textSize = 15f
+            action.setTextColor(ThemeColors.attr(context, android.R.attr.colorAccent))
+            action.setTypeface(action.typeface, android.graphics.Typeface.BOLD)
+            root.addView(message, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = pad })
+            root.addView(action)
+        }
+
+        fun bind(item: PageItem.Banner) {
+            message.text = item.message
+            action.setText(item.action.labelRes)
+            root.setOnClickListener { listener.onChip(item.action) }
+        }
+    }
+
     /** The chips, made once (they never change). */
-    class ChipsHolder(view: View, sizes: CardSizes, listener: PageListener) : RecyclerView.ViewHolder(view) {
+    class ChipsHolder(view: View, sizes: CardSizes, private val listener: PageListener) : RecyclerView.ViewHolder(view) {
+        private val row = view.findViewById<LinearLayout>(R.id.chips_row)
         init {
             val scroll = view.findViewById<View>(R.id.chips_scroll)
             scroll.updatePaddingRelative(start = sizes.startInset, end = sizes.startInset)
-            val row = view.findViewById<LinearLayout>(R.id.chips_row)
-            val res = view.resources
+        }
+
+        fun bind(item: PageItem.Chips) {
+            row.removeAllViews()
+            val res = row.resources
             val gap = res.getDimensionPixelSize(R.dimen.online_chip_gap)
-            NavChip.entries.forEachIndexed { i, chip ->
-                val label = TextView(view.context)
+            item.chips.forEachIndexed { i, chip ->
+                val label = TextView(row.context)
                 TextViewCompat.setTextAppearance(label, R.style.TextAppearance_OneMusic_PageChip)
                 label.setText(chip.labelRes)
                 label.gravity = Gravity.CENTER
@@ -472,6 +513,7 @@ class ShelfPageAdapter(
         const val TYPE_TILE = 17
         const val TYPE_MORE_FAILED = 22
         const val TYPE_LISTENING = 23
+        const val TYPE_BANNER = 24
 
         /** Quick-picks shelves one, two and three rows high ([TYPE_QUICK_PICKS] is four): a holder keeps its height. */
         const val TYPE_QUICK_PICKS_1 = 18

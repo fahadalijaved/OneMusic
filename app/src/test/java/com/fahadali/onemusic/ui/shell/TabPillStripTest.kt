@@ -184,7 +184,7 @@ class TabPillStripTest {
         settings[Keys.TAB_ORDER] = listOf("albums", "tracks", "artists", "favorites", "playlists", "folders", "youtube_music", "explore")
         settings[Keys.HIDDEN_TABS] = listOf("folders", "explore")
         Screens.settle(600)
-        assertEquals(6, strip.tabCount)
+        assertEquals(7, strip.tabCount)
         assertEquals(a.getString(MainTab.ALBUMS.labelRes), strip.labelAt(0)!!.text.toString())
         assertEquals(a.getString(MainTab.TRACKS.labelRes), strip.labelAt(1)!!.text.toString())
         assertEquals(MainTab.ALBUMS, a.currentTab)

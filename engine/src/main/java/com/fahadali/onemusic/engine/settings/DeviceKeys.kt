@@ -17,6 +17,15 @@ object DeviceKeys {
      */
     val OFFLINE_MODE = BooleanKey("offline_mode", false)
 
+    /** Last observed website state and import totals only. No account identifier or session data. */
+    val SPOTIFY_CHECKED = LongKey("spotify_checked", 0)
+    val SPOTIFY_SIGNED_IN = BooleanKey("spotify_signed_in", false)
+    val SPOTIFY_IMPORTED = LongKey("spotify_imported", 0)
+    val SPOTIFY_ADDED = IntKey("spotify_added", 0, 0..Int.MAX_VALUE)
+    val SPOTIFY_UNMATCHED = IntKey("spotify_unmatched", 0, 0..Int.MAX_VALUE)
+    val SPOTIFY_INCOMPLETE = IntKey("spotify_incomplete", 0, 0..Int.MAX_VALUE)
+    val SPOTIFY_PARTIAL = BooleanKey("spotify_partial", false)
+
     /** What Android's answers to the music permission request tell about the next request ([PermissionRefusals]). */
     val MUSIC_ACCESS = PermissionRefusals("music_access")
 
@@ -54,7 +63,11 @@ object DeviceKeys {
     val UPDATE_TESTS = BooleanKey("update_tests", true)
 
     /** All keys, for checks over the whole set. */
-    val all: List<Key<*>> = listOf(ONBOARDING_DONE, OFFLINE_MODE, DOWNLOAD_NOTIF_ASKED, SMART_LAST_RUN, LYRICS_OPEN, QUEUE_BESIDE, UPDATE_LOOKED, UPDATE_TOLD, UPDATE_STARTED, UPDATE_TESTER, UPDATE_TESTS) + MUSIC_ACCESS.keys + NOTIFICATIONS.keys
+    val all: List<Key<*>> = listOf(
+        ONBOARDING_DONE, OFFLINE_MODE, DOWNLOAD_NOTIF_ASKED, SMART_LAST_RUN, LYRICS_OPEN, QUEUE_BESIDE,
+        UPDATE_LOOKED, UPDATE_TOLD, UPDATE_STARTED, UPDATE_TESTER, UPDATE_TESTS,
+        SPOTIFY_CHECKED, SPOTIFY_SIGNED_IN, SPOTIFY_IMPORTED, SPOTIFY_ADDED, SPOTIFY_UNMATCHED, SPOTIFY_INCOMPLETE, SPOTIFY_PARTIAL,
+    ) + MUSIC_ACCESS.keys + NOTIFICATIONS.keys
 }
 
 /**

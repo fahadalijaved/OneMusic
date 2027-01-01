@@ -11,6 +11,11 @@ import com.fahadali.onemusic.screens.DownloadsScreens
 import com.fahadali.onemusic.screens.OnlineFakes
 import com.fahadali.onemusic.screens.Screens
 import com.fahadali.onemusic.ui.downloads.DownloadsFragment
+import com.fahadali.onemusic.engine.model.Song
+import com.fahadali.onemusic.ui.search.OnlineSongSearch
+import com.fahadali.onemusic.ui.spotify.SpotifyBrowserActivity
+import com.fahadali.onemusic.ui.spotify.SpotifyViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.fahadali.onemusic.ui.downloads.DownloadsTabFragment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -61,6 +66,41 @@ class MainTabTest {
                 val tab = a.supportFragmentManager.fragments.filterIsInstance<DownloadsTabFragment>().singleOrNull()
                 assertNotNull("the tab's page", tab)
                 assertTrue(tab!!.childFragmentManager.fragments.any { it is DownloadsFragment })
+            }
+        }
+    }
+
+    @Test
+    fun spotifyStartsBesideYouTubeAndOpensWithoutSignIn() {
+        Screens.watchdog("main-tab-spotify")
+        Screens.prepare()
+        OnlineFakes.install()
+        assertEquals(MainTab.SPOTIFY, TabArrangement.DEFAULT.visible[1])
+        ActivityScenario.launch<MainActivity>(Intent(Screens.app(), MainActivity::class.java)).use { sc ->
+            sc.onActivity { a ->
+                Screens.settle(600)
+                a.selectTab(MainTab.SPOTIFY)
+                Screens.settle(800)
+                assertEquals(MainTab.SPOTIFY, a.currentTab)
+                val list = a.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.spotify_home)
+                assertFalse(list.isShown)
+                assertFalse(a.findViewById<android.view.View>(R.id.spotify_list).isShown)
+                assertTrue(Screens.texts(a.window.decorView).contains(a.getString(R.string.spotify_get_started)))
+                val model = ViewModelProvider(a)[SpotifyViewModel::class.java]
+                val sample = Song("videoIdTest", "Light Test", "Band Zero", null)
+                a.graph.onlineSongSearch = OnlineSongSearch { Result.success(listOf(sample)) }
+                model.receive(Intent().putExtra(SpotifyBrowserActivity.KEY, SpotifyBrowserActivity.LIKED)
+                    .putStringArrayListExtra(SpotifyBrowserActivity.ROWS, arrayListOf("Light Test", "Band Zero")))
+                assertTrue(Screens.settleUntil { model.state.value.preview != null })
+                assertEquals(listOf(sample), model.state.value.preview!!.additions)
+                assertTrue(model.saved.value.orEmpty().none { it.spotifyId == SpotifyBrowserActivity.LIKED })
+                model.save()
+                assertTrue(Screens.settleUntil { model.saved.value.orEmpty().any { it.spotifyId == SpotifyBrowserActivity.LIKED } })
+                assertEquals("videoIdTest", model.saved.value!!.first { it.spotifyId == SpotifyBrowserActivity.LIKED }.entries.single().song.id)
+                assertTrue(Screens.settleUntil { list.isShown && "Light Test" in Screens.texts(list) })
+                assertFalse(a.getString(R.string.spotify_login) in Screens.texts(list))
+                if (System.getProperty("screens.out") != null) Screens.shot(a, "spotify-imported")
+                assertFalse(a.findViewById<android.view.View>(R.id.spotify_list).isShown)
             }
         }
     }

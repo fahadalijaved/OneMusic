@@ -11,6 +11,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.spotify.PlayerSources
 import com.fahadali.onemusic.engine.playback.video.VideoMode
 import com.fahadali.onemusic.engine.playback.video.VideoOffer
 import com.fahadali.onemusic.graph
@@ -77,7 +78,10 @@ class NowPlayingVideo(
             .addView(switch, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         activity.lifecycleScope.launch {
             activity.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(client.videoOffer, client.snapshot, FullVideoActivity.afloat) { offer, snapshot, afloat -> Triple(offer, snapshot.current?.videoId, afloat) }
+                combine(client.videoOffer, client.snapshot, FullVideoActivity.afloat, PlayerSources.spotify) { offer, snapshot, afloat, spotify ->
+                    if (spotify == null) Triple(offer, snapshot.current?.videoId, afloat)
+                    else Triple(VideoOffer.NONE, null, afloat)
+                }
                     .distinctUntilChanged()
                     .collectLatest { (offer, id) ->
                         // A song giving way to its video: the new row is heard of a moment before the offer for it. The box keeps still.

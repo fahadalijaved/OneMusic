@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.fahadali.onemusic.ui.spotify.PlayerSources
 import com.fahadali.onemusic.R
 import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.graph
@@ -101,7 +102,10 @@ class NowPlayingQueue(
             Haptics.tick(it)
             toggle()
         }
-        button.setOnLongClickListener { QueueActivity.open(activity); true }
+        button.setOnLongClickListener {
+            if (PlayerSources.spotify.value != null) ConnectQueueSheet.show(activity) else QueueActivity.open(activity)
+            true
+        }
         val registry = activity.savedStateRegistry
         val restored = if (registry.isRestored) registry.consumeRestoredStateForKey(STATE_KEY) else null
         runCatching { registry.registerSavedStateProvider(STATE_KEY) { bundleOf(STATE_ON to (on && !beside)) } }
@@ -118,7 +122,16 @@ class NowPlayingQueue(
         renderButton()
     }
 
-    fun toggle() = if (on) close(animate()) else open()
+    fun toggle() {
+        if (PlayerSources.spotify.value != null) ConnectQueueSheet.show(activity)
+        else if (on) close(animate()) else open()
+    }
+
+    /** Temporarily put away the local queue without changing its saved large-screen preference. */
+    fun onSpotify(showing: Boolean) {
+        if (showing) close(animate = false, remember = false)
+        else if (beside && activity.graph.device[DeviceKeys.QUEUE_BESIDE] && !on) open()
+    }
 
     private fun open() {
         val animate = animate()
@@ -142,11 +155,11 @@ class NowPlayingQueue(
     }
 
     /** The queue goes; a phone's cover has its place back. An undo on offer stays. */
-    fun close(animate: Boolean) {
+    fun close(animate: Boolean, remember: Boolean = true) {
         if (!on) return
         on = false
         if (beside) {
-            activity.graph.device[DeviceKeys.QUEUE_BESIDE] = false
+            if (remember) activity.graph.device[DeviceKeys.QUEUE_BESIDE] = false
             share.to(0f, if (animate) BESIDE_MS else 0)
         } else {
             shown.to(0f, if (animate) OUT_MS else 0)

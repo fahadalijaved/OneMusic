@@ -7,4 +7,6 @@
     <color name="settings_pink">#E95180</color>
     <color name="settings_orange">#F26C43</color>
     <color name="settings_teal">#00A994</color>
+    <color name="settings_youtube_music">#FF0000</color>
+    <color name="settings_spotify">#1ED760</color>
 </resources>

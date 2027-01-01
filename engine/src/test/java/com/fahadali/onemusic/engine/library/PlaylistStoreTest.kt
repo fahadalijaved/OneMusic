@@ -169,4 +169,26 @@ class PlaylistStoreTest {
         // Adding the moved song again now counts it as already there.
         assertEquals(AddResult(0, 1), store.add(id, listOf(moved)))
     }
+
+    @Test
+    fun spotifyRefreshPreservesEditsAndRejectsStalePreviews() = runBlocking {
+        val db = store()
+        val key = "AbCdEFghiJKlmno0123456"
+        assertEquals(2, db.importSpotify(key, "Trip", null, listOf(song("a"), song("a"), song("b"))))
+        val before = db.load().single()
+        assertNull(db.importSpotify(key, "Trip", null, listOf(song("c"))))
+        db.rename(before.id, "Local title")
+        assertNull(db.importSpotify(key, "Trip", before, listOf(song("c"))))
+        val edited = db.load().single()
+        assertEquals(1, db.importSpotify(key, "Trip", edited, listOf(song("b"), song("c"))))
+        assertTrue(db.flush())
+        val restored = store().load().single()
+        assertEquals(key, restored.spotifyId)
+        assertEquals("Local title", restored.title)
+        assertEquals(listOf("a", "b", "c"), restored.entries.map { it.song.title })
+        assertEquals(edited.entries, restored.entries.take(2))
+        assertEquals(0, db.importSpotify(key, "Trip", restored, listOf(song("a"))))
+        db.delete(listOf(before.id))
+        assertNull(db.importSpotify(key, "Trip", restored, listOf(song("d"))))
+    }
 }

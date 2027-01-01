@@ -21,8 +21,8 @@ enum class MainTab(
     val needsMusicAccess: Boolean = false,
 ) {
     YOUTUBE_MUSIC(
-        "youtube_music", R.string.tab_youtube_music, dev.oneuiproject.oneui.R.drawable.ic_oui_listen_outline,
-        dev.oneuiproject.oneui.R.drawable.ic_oui_listen,
+        "youtube_music", R.string.tab_youtube_music, R.drawable.ic_youtube_music_mono,
+        R.drawable.ic_youtube_music_mono,
         R.string.empty_youtube_music_title, R.string.empty_youtube_music_text,
     ),
     FAVORITES(
@@ -82,9 +82,16 @@ enum class MainTab(
         "composers", R.string.tab_composers, R.drawable.ic_composer_outline,
         R.drawable.ic_composer_filled,
         R.string.empty_composers_title, R.string.empty_composers_text, visibleByDefault = false, needsMusicAccess = true,
+    ),
+    SPOTIFY(
+        "spotify", R.string.spotify_tab, R.drawable.ic_spotify_mono,
+        R.drawable.ic_spotify_mono,
+        R.string.spotify_library, R.string.spotify_description,
     );
 
     companion object {
+        // Pager IDs are ordinals, so keep the new entry at the end of the enum.
+        val defaultOrder = entries.toMutableList().apply { remove(SPOTIFY); add(1, SPOTIFY) }.toList()
         fun byId(id: String?): MainTab? = entries.firstOrNull { it.id == id }
     }
 }

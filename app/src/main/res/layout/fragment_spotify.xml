@@ -1,0 +1,17 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+    <include layout="@layout/fragment_tab_page" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/spotify_home"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:clipToPadding="false" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/spotify_list"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:scrollbarStyle="outsideOverlay" />
+</FrameLayout>
