@@ -107,6 +107,10 @@ class SpotifyHistoryScreensTest {
     private fun history() {
         Screens.prepare()
         val app = Screens.app()
+        runBlocking {
+            app.graph.playlists.importSpotify("liked", "Liked Songs", null,
+                listOf(Song("vid00000001", "Quiet Harbour", "Blue Pines", null)))
+        }
         SpotifyHistory(app.graph.device).apply {
             checked(true)
             record(SpotifyScanService.Status.Imported(124, 3, 0, false))
