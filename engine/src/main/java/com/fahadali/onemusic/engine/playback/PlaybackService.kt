@@ -13,9 +13,11 @@ import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaConstants
@@ -115,8 +117,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
     override fun sayForTitle(line: String?): Boolean {
         val facade = facade ?: return false
         val inCar = line != null && session?.run { connectedControllers.any { isCar(it) } } == true
-        // A car's Bluetooth radio reads the artist from the same place.
-        facade.say(line.takeUnless { inCar }, alone = !BluetoothStart.mayBeCar(this))
+        facade.say(line.takeUnless { inCar })
         return !inCar
     }
 
@@ -294,6 +295,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
         session = MediaLibrarySession.Builder(this, outer, SessionCallback(this))
             .setId(SESSION_ID)
             .setSessionActivity(deps.sessionActivity(this))
+            .setBitmapLoader(ReadableCover(CacheBitmapLoader(DataSourceBitmapLoader.Builder(this).build())))
             .setSessionExtras(slotReservations())
             .build()
         refreshButtons()

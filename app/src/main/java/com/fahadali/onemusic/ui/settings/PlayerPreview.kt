@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.LayerDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -77,7 +78,8 @@ class PlayerPreview(context: Context, attrs: AttributeSet?) : FrameLayout(contex
             }
         }
         player.clipToOutline = true
-        val cover = requireNotNull(context.getDrawable(R.drawable.widget_preview_cover))
+        // Its ground alone: the page's music note stands where the picture has its sun.
+        val cover = requireNotNull(context.getDrawable(R.drawable.widget_preview_cover)).let { (it as? LayerDrawable)?.getDrawable(0) ?: it }
         page.findViewById<View>(R.id.np_art_box).background = cover
         val pixels = IntArray(64 * 64)
         cover.toBitmap(64, 64).getPixels(pixels, 0, 64, 0, 0, 64, 64)

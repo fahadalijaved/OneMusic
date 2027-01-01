@@ -84,11 +84,6 @@ class BluetoothStart(private val clock: () -> Long = SystemClock::elapsedRealtim
             return key?.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY
         }
 
-        /** Whether a car's radio may be listening: they use Bluetooth's older kind, as many headphones do, and nothing says which it is. */
-        fun mayBeCar(context: Context): Boolean = runCatching {
-            audio(context)?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-        }.getOrNull() == true
-
         /** Whether the music goes to a Bluetooth output now (asked before the service runs, when nothing knows how long it has been there). */
         fun hasBluetooth(context: Context): Boolean =
             runCatching { audio(context)?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.any { it.type in BLUETOOTH } }.getOrNull() == true

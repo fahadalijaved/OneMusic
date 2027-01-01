@@ -41,7 +41,7 @@ internal class SessionCallback(private val service: PlaybackService) : MediaLibr
         val allowed = isControllerAllowed(
             packageName = controller.packageName,
             ownPackage = service.packageName,
-            trusted = controller.isTrusted,
+            trusted = controller.isTrusted || readsNotifications(service, controller.packageName),
             automotive = session.isAutomotiveController(controller),
             autoCompanion = session.isAutoCompanionController(controller),
         )

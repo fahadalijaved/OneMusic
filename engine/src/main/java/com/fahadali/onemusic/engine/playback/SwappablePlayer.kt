@@ -90,18 +90,14 @@ class SwappablePlayer(
     var line: String? = null
         private set
 
-    /** One UI joins the artist to it, and with a few of them the line is out of sight most of the time: without them it stands [alone]. */
-    private var alone = false
-
-    fun say(line: String?, alone: Boolean = false) {
-        if (this.line == line && this.alone == alone) return
+    fun say(line: String?) {
+        if (this.line == line) return
         this.line = line
-        this.alone = alone
         refresh()
     }
 
     private fun saying(line: String, song: MediaMetadata): MediaMetadata =
-        song.buildUpon().setDisplayTitle(line).setSubtitle(song.artist).apply { if (alone) setArtist(null) }.build()
+        song.buildUpon().setDisplayTitle(line).setSubtitle(song.artist).build()
 
     /** What the inner layer shows changed without the deck saying so (a party holds a start, or no longer does). */
     fun refresh() {

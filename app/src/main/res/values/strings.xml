@@ -151,8 +151,10 @@
     <string name="settings_search_at_bottom_summary">Next to the mini player on the main page, where the queue button is on a narrow screen.</string>
     <string name="player_customise">Customise player</string>
     <string name="player_title_artist">Title and artist</string>
-    <string name="player_details_shown">Information shown</string>
+    <string name="player_details_shown">Format and streaming</string>
     <string name="player_menu_items">More options menu</string>
+    <string name="player_menu_items_summary">Choose what the three-dot menu shows.</string>
+    <string name="player_elsewhere">Lyrics and lock screen</string>
     <string name="player_buttons_help">Choose up to 6 buttons. Drag to reorder, or tap to change or remove a button.</string>
     <string name="player_move_menu">Remove button</string>
     <string name="player_add_button">Add button</string>
@@ -167,7 +169,7 @@
     <string name="player_modes">Shuffle and repeat buttons</string>
     <string name="player_video">Song and video switch</string>
     <string name="player_video_summary">Show the switch when a music video is available.</string>
-    <string name="player_information">Song information</string>
+    <string name="player_information">Format and streaming</string>
     <string name="player_format">Audio format</string>
     <string name="player_format_summary">Show the codec, bitrate and sample rate when available.</string>
     <string name="player_stream">Streaming and buffering</string>

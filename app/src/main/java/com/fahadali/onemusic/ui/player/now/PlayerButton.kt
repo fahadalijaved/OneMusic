@@ -45,8 +45,11 @@ class PlayerButton @JvmOverloads constructor(context: Context, attrs: AttributeS
         val own = maxOf(glyph.intrinsicWidth, glyph.intrinsicHeight).toFloat()
         if (own <= 0f) return
         val scale = (if (glyphSize > 0f) glyphSize / own else 1f) * glyphScale
+        // The button's own size: inside, width and height would be the canvas's.
+        val left = (width - glyph.intrinsicWidth * scale) / 2f
+        val top = (height - glyph.intrinsicHeight * scale) / 2f
         canvas.withSave {
-            translate((width - glyph.intrinsicWidth * scale) / 2f, (height - glyph.intrinsicHeight * scale) / 2f)
+            translate(left, top)
             scale(scale, scale)
             glyph.draw(this)
         }
