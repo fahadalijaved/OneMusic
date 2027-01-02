@@ -8,6 +8,7 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import androidx.core.graphics.ColorUtils
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
@@ -115,7 +116,7 @@ class SongLightTest {
     fun `words on a light page glow bright and faint, or not at all`() {
         val page = NowPlayingPage.PageColors.EMPTY
         val deep = Color.rgb(20, 60, 140)
-        assertEquals("the accent itself on a dark page", deep, NowPlayingLyrics.glowOf(page.copy(accent = deep, dark = true)))
+        assertEquals("the accent at half strength on a dark page", ColorUtils.setAlphaComponent(deep, 0x80), NowPlayingLyrics.glowOf(page.copy(accent = deep, dark = true)))
         val glow = NowPlayingLyrics.glowOf(page.copy(accent = deep))
         assertTrue("brighter", ArtworkTint.toHsl(glow)[2] > 0.5f)
         assertEquals(0x80, Color.alpha(glow))
