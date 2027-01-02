@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.animation.LinearInterpolator
@@ -41,6 +42,9 @@ class StatusLineView @JvmOverloads constructor(context: Context, attrs: Attribut
     private var animator: ValueAnimator? = null
     private val fm = android.graphics.Paint.FontMetrics()
 
+    /** The style's own text size. Declared before init, which sets it. */
+    private var ownSize = 0f
+
     init {
         var appearance = R.style.TextAppearance_OneMusic_StreamStatus
         context.withStyledAttributes(attrs, intArrayOf(android.R.attr.textAppearance, android.R.attr.gravity)) {
@@ -51,8 +55,22 @@ class StatusLineView @JvmOverloads constructor(context: Context, attrs: Attribut
         paint.set(TextView(context).apply { setTextAppearance(appearance) }.paint)
         paint.isAntiAlias = true
         oldPaint.set(paint)
+        ownSize = paint.textSize
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
+
+    /** A smaller line, for the card player's narrow pill (null: the style's own size). */
+    var sizeSp: Float? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            val size = value?.let { TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, it, resources.displayMetrics) } ?: ownSize
+            paint.textSize = size
+            oldPaint.textSize = size
+            shownFor = null
+            requestLayout()
+            invalidate()
+        }
 
     /** The text's colour. */
     var color: Int

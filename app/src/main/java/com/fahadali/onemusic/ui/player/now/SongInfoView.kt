@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.common.OneUiFont
 import com.fahadali.onemusic.ui.common.ThemeColors
 
 /**
@@ -42,6 +43,15 @@ class SongInfoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         artist.isSelected = runs
     }
 
+    private val ownArtistFace by lazy { artist.typeface }
+
+    /** The card player's weights: a bold title and a semi-bold artist; else the title as [rounded] has it. */
+    fun setWeights(card: Boolean, rounded: Boolean) {
+        val own = ownArtistFace
+        title.typeface = OneUiFont.of(if (card || rounded) OneUiFont.BOLD else OneUiFont.REGULAR)
+        artist.typeface = if (card) OneUiFont.of(OneUiFont.SEMI_BOLD) else own
+    }
+
     /** How far the lines have gone from the middle to the start (0..1). */
     var lean = 0f
         set(value) {
@@ -72,9 +82,9 @@ class SongInfoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         line.isClickable = listener != null
     }
 
-    fun setColor(color: Int) {
+    fun setColor(color: Int, artistColor: Int = color) {
         title.setTextColor(color)
-        artist.setTextColor(color)
+        artist.setTextColor(artistColor)
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {

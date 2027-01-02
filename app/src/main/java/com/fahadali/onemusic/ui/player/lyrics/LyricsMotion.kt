@@ -46,8 +46,8 @@ object LyricsMotion {
     const val SWEEP_STEP_PX = 0.5f
 
     /** The answering (backing) vocal: smaller than the lead and a shade behind it. */
-    const val BACKING_SIZE_SP = 23f
-    const val BACKING_LINE_HEIGHT_SP = 29f
+    const val BACKING_SIZE_SP = 20f
+    const val BACKING_LINE_HEIGHT_SP = 25f
     const val BACKING_ALPHA = 0.72f
 
     /** How the backing vocal comes and goes: it opens a little ahead of its first word and folds away after its last. */
@@ -78,13 +78,13 @@ object LyricsMotion {
     const val UNSYNCED_SPACER_DP = 14f
 
     /** Synced type: 34 / 41 sp, weight 800 or 700, tracking -0.7 / 34 em. Unsynced: 30 / 38 sp bold. */
-    const val SYNCED_SIZE_SP = 34f
-    const val SYNCED_LINE_HEIGHT_SP = 41f
+    const val SYNCED_SIZE_SP = 28f
+    const val SYNCED_LINE_HEIGHT_SP = 35f
     const val SYNCED_WEIGHT = 800
     const val LIGHTER_SYNCED_WEIGHT = 700
     const val SYNCED_TRACKING_EM = -0.7f / 34f
-    const val UNSYNCED_SIZE_SP = 30f
-    const val UNSYNCED_LINE_HEIGHT_SP = 38f
+    const val UNSYNCED_SIZE_SP = 25f
+    const val UNSYNCED_LINE_HEIGHT_SP = 32f
     const val UNSYNCED_WEIGHT = 700
 
     /** Room above and below each line (half the gap between two lines). */
@@ -135,8 +135,8 @@ object LyricsMotion {
     const val FINDING_TEXT_DELAY_MS = 600L
 
     /** The translation or pronunciation under a line: 20 / 25 sp, a shade behind it, tucked 6 dp up under it. */
-    const val SUB_SIZE_SP = 20f
-    const val SUB_LINE_HEIGHT_SP = 25f
+    const val SUB_SIZE_SP = 18f
+    const val SUB_LINE_HEIGHT_SP = 23f
     const val SUB_WEIGHT = 600
     const val SUB_ALPHA = 0.85f
     const val SUB_TUCK_DP = 0f

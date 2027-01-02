@@ -51,6 +51,22 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
     private val heartInRow by lazy { part(R.id.np_favourite).layoutParams }
     private var order: List<PlayerRow> = PlayerRow.entries
 
+    /** Add stands beside the title too (the card player). */
+    private var addApart = false
+    private val addInRow by lazy { part(R.id.np_add).layoutParams }
+    private val statusInControls by lazy { part(R.id.np_status).layoutParams }
+    private var cardSettings: SettingsStore? = null
+    private var darkPage = true
+    private val ownHeadArtistFace by lazy { (part(R.id.np_head_artist) as TextView).typeface }
+
+    /** The card player: an upright phone with the rows not moved (switching one off saves the order too), with the card cover or the full one. */
+    var card = false
+        private set
+
+    /** The heart, or add, stands beside the title: the page moves it with the title. */
+    val heartBeside: Boolean get() = heartApart
+    val addBeside: Boolean get() = addApart
+
     /** The preview and the real player use the same controls and sizing rules. */
     fun applyControls(settings: SettingsStore, dark: Boolean = true) {
         val newStyle = settings[Keys.PLAYER_ROUNDED]
@@ -66,16 +82,33 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
                 PlayerButton.shade(button, dark)
             }
         }
+        cardSettings = settings
+        darkPage = dark
+        val newCard = !large && resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE &&
+            PlayerRow.ordered(settings[Keys.PLAYER_ORDER]) == PlayerRow.ordered(emptyList())
+        if (card != newCard) {
+            card = newCard
+            moveStatus(newCard)
+            requestLayout()
+        }
+        part(R.id.np_play_disc).isVisible = card
+        (part(R.id.np_info) as SongInfoView).setWeights(card, newStyle)
+        (part(R.id.np_head_title) as TextView).typeface = OneUiFont.of(if (card || newStyle) OneUiFont.BOLD else OneUiFont.REGULAR)
+        val headArtist = part(R.id.np_head_artist) as TextView
+        headArtist.typeface = if (card) OneUiFont.of(OneUiFont.SEMI_BOLD) else ownHeadArtistFace
+        (part(R.id.np_status) as StatusLineView).sizeSp = if (card) CARD_TEXT_SP else null
         val selected = PlayerAction.buttons(settings)
         val options = part(R.id.np_options) as LinearLayout
-        val apart = settings[Keys.PLAYER_FULL_COVER] && settings[Keys.PLAYER_TITLE] && settings[Keys.PLAYER_ACTIONS] && PlayerAction.FAVOURITE in selected
-        if (apart != heartApart) moveHeart(apart, options)
+        val besideTitle = (card || settings[Keys.PLAYER_FULL_COVER]) && settings[Keys.PLAYER_TITLE] && settings[Keys.PLAYER_ACTIONS]
+        val apart = besideTitle && PlayerAction.FAVOURITE in selected
+        val apartAdd = card && besideTitle && PlayerAction.ADD in selected
+        if (apart != heartApart || apartAdd != addApart) moveBeside(apart, apartAdd, options)
         if (selected != buttons) {
             for (action in PlayerAction.entries) part(action.id).isVisible = action in selected
-            for (action in selected) if (!apart || action != PlayerAction.FAVOURITE) options.bringChildToFront(part(action.id))
+            for (action in selected) if (!isBeside(action)) options.bringChildToFront(part(action.id))
             buttons = selected
         }
-        options.isVisible = settings[Keys.PLAYER_ACTIONS] && selected.any { !apart || it != PlayerAction.FAVOURITE }
+        options.isVisible = settings[Keys.PLAYER_ACTIONS] && selected.any { !isBeside(it) }
         val rows = PlayerRow.ordered(settings[Keys.PLAYER_ORDER]).filter {
             when (it) {
                 PlayerRow.ACTIONS -> options.isVisible
@@ -106,23 +139,50 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         }
         withVolume = resources.getBoolean(R.bool.now_playing_volume) && settings[Keys.PLAYER_VOLUME]
         part(R.id.np_volume).isVisible = withVolume
+        if (part(R.id.np_shuffle).isVisible != settings[Keys.PLAYER_MODES]) requestLayout()
         part(R.id.np_shuffle).isVisible = settings[Keys.PLAYER_MODES]
         part(R.id.np_repeat).isVisible = settings[Keys.PLAYER_MODES]
         part(R.id.np_switch_slot).isVisible = settings[Keys.PLAYER_VIDEO]
     }
 
-    private fun moveHeart(apart: Boolean, options: LinearLayout) {
-        val heart = part(R.id.np_favourite)
-        val row = heartInRow
-        (heart.parent as ViewGroup).removeView(heart)
-        // Over the lyrics and the row with the song's name: it goes up there with that.
-        if (apart) addView(heart, indexOfChild(part(R.id.np_controls))) else options.addView(heart, row)
-        heart.translationY = 0f
-        heart.alpha = 1f
-        head.updatePaddingRelative(end = resources.getDimensionPixelSize(R.dimen.now_playing_side) + if (apart) (BUTTON_DP * density).toInt() else 0)
-        heartApart = apart
+    private fun isBeside(action: PlayerAction) =
+        heartApart && action == PlayerAction.FAVOURITE || addApart && action == PlayerAction.ADD
+
+    private fun moveBeside(heart: Boolean, add: Boolean, options: LinearLayout) {
+        fun move(id: Int, row: ViewGroup.LayoutParams, apart: Boolean) {
+            val button = part(id)
+            (button.parent as ViewGroup).removeView(button)
+            // Over the lyrics and the row with the song's name: it goes up there with that.
+            if (apart) addView(button, indexOfChild(part(R.id.np_controls))) else options.addView(button, row)
+            button.translationY = 0f
+            button.alpha = 1f
+            button.visibility = View.VISIBLE
+        }
+        if (heart != heartApart) move(R.id.np_favourite, heartInRow, heart)
+        if (add != addApart) move(R.id.np_add, addInRow, add)
+        heartApart = heart
+        addApart = add
+        val room = listOf(heart, add).count { it } * (BUTTON_DP * density).toInt()
+        head.updatePaddingRelative(end = resources.getDimensionPixelSize(R.dimen.now_playing_side) + room)
         buttons = null
         requestLayout()
+    }
+
+    /** The card player's status line stands on the page, by the cover; else it is one of the controls. */
+    private fun moveStatus(toPage: Boolean) {
+        val status = part(R.id.np_status)
+        val row = statusInControls
+        (status.parent as ViewGroup).removeView(status)
+        if (toPage) addView(status, indexOfChild(part(R.id.np_bar)))
+        else (part(R.id.np_controls) as ViewGroup).let { it.addView(status, it.indexOfChild(part(R.id.np_volume)), row) }
+        status.alpha = 1f
+        status.visibility = if (status.visibility == View.GONE) View.GONE else View.VISIBLE
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Turned or unfolded: the card player comes or goes.
+        post { cardSettings?.let { applyControls(it, darkPage) } }
     }
 
     /** How much of the full cover there is, where it is chosen: 0 for a song without a cover or with its video on, whose place is the usual one. */
@@ -208,8 +268,24 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
             fullShare >= 1f -> of(queueOpen, full = true)
             else -> of(queueOpen, full = false).toward(of(queueOpen, full = true), fullShare)
         }
-        val alone = of(queueOpen = false)
-        val now = if (window.large && queueShare > 0f) alone.toward(of(queueOpen = true), queueShare) else alone
+        val now = if (card && !window.large && !window.landscape) {
+            val row = part(R.id.np_options) as ViewGroup
+            val actions = (0 until row.childCount).count { row.getChildAt(it).isVisible }
+            fun cardPlaces(full: Boolean) = PlayerPlaces.card(
+                window, if (PlayerRow.TITLE in order) info.measuredHeight - spare else 0f, head.measuredHeight.toFloat(),
+                withVolume, PlayerRow.ACTIONS in order, withProgress, PlayerRow.PLAYBACK in order,
+                listOf(heartApart, addApart).count { it }, full, withStatus, actions, part(R.id.np_shuffle).isVisible,
+            )
+            // The full cover has the same words and controls: only the cover differs.
+            when {
+                !fullCover || fullShare <= 0f -> cardPlaces(false)
+                fullShare >= 1f -> cardPlaces(true)
+                else -> cardPlaces(false).toward(cardPlaces(true), fullShare)
+            }
+        } else {
+            val alone = of(queueOpen = false)
+            if (window.large && queueShare > 0f) alone.toward(of(queueOpen = true), queueShare) else alone
+        }
         places = now
         place(now, window)
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -222,15 +298,22 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         art.put(part(R.id.np_art_box), at.cover)
         art.put(part(R.id.np_art_side), at.cover)
         put(info, at.info.copy(bottom = at.info.bottom + spare))
-        (info as SongInfoView).lean = at.full
+        (info as SongInfoView).lean = if (card) 1f else at.full
         put(head, at.head)
         if (heartApart) put(R.id.np_favourite, at.heart)
+        if (addApart) {
+            // After the heart, toward the end.
+            val step = if (!heartApart) 0f else if (window.rtl) -BUTTON_DP * density else BUTTON_DP * density
+            put(R.id.np_add, at.heart?.let { it.copy(left = it.left + step, right = it.right + step) })
+        }
+        if (card) put(R.id.np_status, at.status)
         put(R.id.np_lyrics_slot, at.lyrics)
         put(R.id.np_queue_slot, at.queue)
         // The cover's page, as high as the cover: what taps after a first one are read from.
         put(R.id.np_art_slot, at.touch)
 
-        val top = minOf(at.options.top, at.optionsPaused.top, at.seek.top, at.status.top, at.transport.top, at.volume?.top ?: Float.MAX_VALUE)
+        val statusTop = if (card) Float.MAX_VALUE else at.status.top
+        val top = minOf(at.options.top, at.optionsPaused.top, at.seek.top, statusTop, at.transport.top, at.volume?.top ?: Float.MAX_VALUE)
         val area = Box(at.column.left, top, at.column.right, window.height)
         put(controls, area)
         fun within(id: Int, box: Box?) = controls.put(part(id), box, area.left, area.top)
@@ -238,7 +321,7 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         within(R.id.np_seek, at.seek)
         within(R.id.np_elapsed, at.elapsed)
         within(R.id.np_remaining, at.remaining)
-        within(R.id.np_status, at.status)
+        if (!card) within(R.id.np_status, at.status)
         within(R.id.np_transport, at.transport)
         within(R.id.np_volume, at.volume)
         fun dp(value: Float) = value * density
@@ -275,7 +358,8 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         fun within(id: Int, box: Box) = bar.put(part(id), box, at.bar.left, at.bar.top)
         val close = start(0f)
         val more = end(0f)
-        val sound = end(1f)
+        val nearer = if (!card) 0f else CARD_SOUND_SHIFT_DP * density * (if (rtl) -1f else 1f)
+        val sound = end(1f).let { it.copy(left = it.left + nearer, right = it.right + nearer) }
         within(R.id.np_close, close)
         within(R.id.np_more, more)
         within(R.id.np_sound, sound)
@@ -298,6 +382,9 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
     private companion object {
         const val BUTTON_DP = 48f
         const val BAR_SIDE_DP = 4f
+        const val CARD_TEXT_SP = 11.5f
+        /** The card player's sound button stands this much nearer to More. */
+        const val CARD_SOUND_SHIFT_DP = 8f
 
         /** One UI's own: the time over the finger and the word about the speed, over the seek bar's row. */
         const val TIME_OVER_SEEK_DP = 24f

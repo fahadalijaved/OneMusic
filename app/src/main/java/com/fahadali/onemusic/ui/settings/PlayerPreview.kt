@@ -129,6 +129,8 @@ class PlayerPreview(context: Context, attrs: AttributeSet?) : FrameLayout(contex
                 }
                 combine(Keys.playerOptions.map { settings.flow(it) } + settings.flow(Keys.PLAYER_ORDER) + settings.flow(Keys.PLAYER_SHORTCUTS)) { Unit }.collect {
                     page.applyControls(settings)
+                    // The card player's play button is a white disc: its glyph is dark.
+                    page.findViewById<ImageView>(R.id.np_play_glyph).imageTintList = ColorStateList.valueOf(if (page.card) Color.BLACK else Color.WHITE)
                     frost.livingEnabled = settings[Keys.MOVING_BACKGROUND]
                     frost.setLiving(true)
                     val line = text.line(sample, settings[Keys.PLAYER_FORMAT], settings[Keys.PLAYER_STREAM])

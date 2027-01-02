@@ -52,7 +52,7 @@ class SteadyDetailsTest {
     fun onceAllOfItIsThereTheSamePlacesHaveTheFinishedFigures() {
         val before = show(part)
         val after = show(saved)
-        assertEquals("Ready offline", after.hero)
+        assertEquals("Cached", after.hero)
         assertEquals(listOf("Last speed 4.3 MB/s", "Ahead All", "Bitrate 152 kbps", "Size 4.1 MB"), after.figures())
         assertTrue("the graph of how it came", after.graph)
         assertTrue("no detail has gone", after.labels().containsAll(before.labels()))

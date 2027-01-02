@@ -217,9 +217,6 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
         }
     private val edgeRamp = dp(LyricsMotion.EDGE_FADE_DP)
 
-    /** The air under a row's last line, which may go over the cut. */
-    private val edgeSlack = dp(EDGE_SLACK_DP)
-
     /** Each row's fade by its distance from [fadeEdge]. Rows are never made or measured here. */
     private fun applyEdge() {
         val edge = fadeEdge
@@ -228,8 +225,8 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
             val centre = (child.top + child.bottom) / 2f + child.translationY
             // Lines leaving under the top of the lyrics fade too, so neither end is a hard cut.
             val top = (centre / edgeRamp).coerceIn(0f, 1f)
-            // Below by its last line: a row the cut would go through is gone by then.
-            val below = ((edge - list.top) - (child.bottom + child.translationY) + edgeSlack) / edgeRamp
+            // Below by its first line: a row the cut goes through still shows what is above it.
+            val below = ((edge - list.top) - (child.top + child.translationY)) / edgeRamp
             val factor = if (edge < 0) 1f else minOf(top, below.coerceIn(0f, 1f))
             if (child is LyricRowView) child.edgeAlpha = factor else child.alpha = factor
         }
@@ -1018,7 +1015,6 @@ class LyricsView @JvmOverloads constructor(context: Context, attrs: AttributeSet
     private companion object {
         /** The next song's words come on over this long. */
         private const val COME_MS = 220L
-        private const val EDGE_SLACK_DP = 8f
         /** WCAG's large-graphics contrast for the tick on a picked line's check. */
         const val MIN_TICK_CONTRAST = 3.0
         const val SPINNER_DP = 48f
