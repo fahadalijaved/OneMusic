@@ -22,6 +22,8 @@ data class WidgetLook(
     val shape: WidgetShape = WidgetShape.DEFAULT,
     /** Whose cover colours a playlist widget ([colourful]). */
     val colourFrom: ColourFrom = ColourFrom.SONG,
+    /** A playlist widget starts its lists shuffled. */
+    val shuffle: Boolean = false,
 ) : Serializable {
     enum class Theme { SYSTEM, LIGHT, DARK }
 
@@ -89,6 +91,7 @@ object WidgetStore {
             fullCover = p.getBoolean(key(id, "full_cover"), default.fullCover),
             colourFrom = p.getString(key(id, "colour_from"), null)
                 ?.let { name -> WidgetLook.ColourFrom.entries.firstOrNull { it.name == name } } ?: default.colourFrom,
+            shuffle = p.getBoolean(key(id, "shuffle"), default.shuffle),
             shape = p.getString(key(id, "shape"), null)?.let { name -> WidgetShape.entries.firstOrNull { it.name == name } } ?: default.shape,
         )
     }
@@ -104,6 +107,7 @@ object WidgetStore {
             .putBoolean(key(id, "full_cover"), look.fullCover)
             .putString(key(id, "shape"), look.shape.name)
             .putString(key(id, "colour_from"), look.colourFrom.name)
+            .putBoolean(key(id, "shuffle"), look.shuffle)
             .apply()
     }
 

@@ -170,11 +170,12 @@ class WidgetSettingsFragment : SettingsPageFragment() {
         switch("full_cover", look.fullCover) { change(look.copy(fullCover = it)) }
         requireNotNull(findPreference<Preference>("full_cover")).isVisible = small
         switch("cover", look.showCover) { change(look.copy(showCover = it)) }
+        switch("shuffle", look.shuffle) { change(look.copy(shuffle = it)) }
         // The playlist widget has its own: which lists, and whose colour. The rest is the music widget's.
         val others = when {
             lists -> listOf("cover", "group_type", "group_look")
-            listening -> listOf("colourful", "colour_from", "lists")
-            else -> listOf("colour_from", "lists", "group_type", "group_look")
+            listening -> listOf("colourful", "colour_from", "lists", "shuffle")
+            else -> listOf("colour_from", "lists", "shuffle", "group_type", "group_look")
         }
         for (key in others) requireNotNull(findPreference<Preference>(key)).isVisible = false
         if (listening) chooseType()

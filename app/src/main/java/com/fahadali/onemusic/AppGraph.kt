@@ -24,6 +24,7 @@ import com.fahadali.onemusic.engine.download.Downloads
 import com.fahadali.onemusic.engine.download.OfflineReady
 import com.fahadali.onemusic.engine.download.OggRemuxer
 import com.fahadali.onemusic.engine.download.SmartDownloads
+import com.fahadali.onemusic.engine.download.SongAlbums
 import com.fahadali.onemusic.engine.download.SongCacheCopies
 import com.fahadali.onemusic.engine.download.tag.MediaTagger
 import com.fahadali.onemusic.engine.library.FavouritesStore
@@ -172,6 +173,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.random.Random
 
 /**
  * The app's objects, made by hand (no DI framework): one per process, each created the first time something asks for it.
@@ -512,6 +514,7 @@ class AppGraph(private val app: Application) {
             remuxer = OggRemuxer.Platform,
             // Lyrics go into each file as it is saved (Settings > Lyrics > Save lyrics with downloads).
             lyrics = LyricsTag(repository = { lyricsRepository }, settings = settings),
+            albums = SongAlbums.YouTube,
         ).also { made ->
             made.onWork = { downloadHost.start() }
             made.start()
@@ -796,14 +799,14 @@ class AppGraph(private val app: Application) {
     }
 
     /**
-     * Plays the page [id] of YouTube Music from its first song without opening it. The first part of a long one is enough to begin, the
+     * Plays the page [id] of YouTube Music from its first song, or with [shuffle] in a mixed order, without opening it. The first part of a long one is enough to begin, the
      * queue gets the rest as it plays. What was kept of the page plays when the network is slow, and without one what is downloaded of it.
      */
-    private suspend fun playOnlinePage(id: String, source: QueueSource): Boolean {
+    private suspend fun playOnlinePage(id: String, source: QueueSource, shuffle: Boolean): Boolean {
         val here = downloadsPort.snapshot.value
         if (runtime.network.value == NetworkState.OFFLINE) {
             val downloaded = here.collections[id]?.songIds.orEmpty().mapNotNull { here.songs[it]?.takeIf { song -> !song.missing }?.song?.toSong() }
-            return playbackActions.playContext(downloaded, 0, source, shuffle = false)
+            return playbackActions.playContext(downloaded, startOf(downloaded, shuffle), source, shuffle = shuffle)
         }
         youtube.start()
         var kept: List<Song> = emptyList()
@@ -813,8 +816,11 @@ class AppGraph(private val app: Application) {
                 .firstOrNull { it is PageState.Failed || it is PageState.Ready && !it.fromCache }
         }
         val more = (page as? PageState.Ready)?.page?.continuation
-        return playbackActions.playContext(kept, 0, source, continuationToken = more, shuffle = false)
+        return playbackActions.playContext(kept, startOf(kept, shuffle), source, continuationToken = more, shuffle = shuffle)
     }
+
+    /** A shuffled queue begins with the song it is started at: any of them, then. */
+    private fun startOf(songs: List<Song>, shuffle: Boolean): Int = if (shuffle && songs.isNotEmpty()) Random.nextInt(songs.size) else 0
 
     /** What other apps and assistants ask to play. */
     val musicRequests: MusicRequests by lazy {
@@ -846,6 +852,7 @@ class AppGraph(private val app: Application) {
                 }
             },
             page = ::playOnlinePage,
+            shuffled = { songs, source -> playbackActions.playContext(songs, startOf(songs, shuffle = true), source, shuffle = true) },
             song = { id ->
                 if (runtime.network.value == NetworkState.OFFLINE) null else {
                     youtube.start()

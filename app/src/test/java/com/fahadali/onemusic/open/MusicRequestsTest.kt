@@ -73,13 +73,18 @@ class MusicRequestsTest {
             play = { songs, _ -> played += songs.map { it.title }; songs.isNotEmpty() }, resume = {},
             favourites = { listOf(Favourite(0, StoredSong.of(song(3, "/storage/emulated/0/Download/b.mp3")))) },
             smart = { list -> if (list == SmartList.MOST_PLAYED) listOf(song(1, "/storage/emulated/0/Music/One/a.mp3")) else emptyList() },
-            page = { id, _ -> played += id; true },
+            page = { id, _, shuffle -> played += if (shuffle) "$id mixed" else id; true },
+            shuffled = { songs, _ -> played += songs.map { it.title + " mixed" }; true },
         )
         assertTrue(requests.play(PlaylistTile.FAVOURITES, "Favourites", onlinePage = false))
         assertTrue(requests.play("playlist:1", "Mine", onlinePage = false))
         assertTrue("a pinned list of OneMusic's own", requests.play(SmartList.MOST_PLAYED.key, "Most played", onlinePage = false))
         assertTrue(requests.play("VLabc", "Road trip", onlinePage = true))
         assertEquals(listOf("T3", "T2", "T1", "VLabc"), played)
+        played.clear()
+        assertTrue(requests.play("playlist:1", "Mine", onlinePage = false, shuffle = true))
+        assertTrue(requests.play("VLabc", "Road trip", onlinePage = true, shuffle = true))
+        assertEquals(listOf("T2 mixed", "VLabc mixed"), played)
         assertFalse("nothing in it", requests.play(SmartList.RECENTLY_ADDED.key, "Recently added", onlinePage = false))
         assertFalse("gone since", requests.play("playlist:2", "Gone", onlinePage = false))
     }

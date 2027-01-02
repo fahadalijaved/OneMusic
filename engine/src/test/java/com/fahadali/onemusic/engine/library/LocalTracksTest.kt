@@ -163,4 +163,13 @@ class LocalTracksTest {
         val covers = listOf(1L, 2L, 3L).map { LocalTracks.artworkUri("content://media/external/audio/media/$it") }
         assertEquals(3, covers.toSet().size)
     }
+
+    @Test
+    fun theDownloadsFolderIsNoAlbum() {
+        assertNull(LocalTracks.albumName("OneMusic", "/storage/emulated/0/Music/OneMusic/NMIXX - Blue Valentine.m4a"))
+        assertEquals("Blue Valentine", LocalTracks.albumName("Blue Valentine", "/storage/emulated/0/Music/OneMusic/NMIXX - Blue Valentine.m4a"))
+        assertEquals("an album of that name elsewhere", "OneMusic", LocalTracks.albumName("OneMusic", "/storage/emulated/0/Music/Mine/a.mp3"))
+        assertEquals("a folder may be named after its album", "Abbey Road", LocalTracks.albumName("Abbey Road", "/storage/emulated/0/Music/Abbey Road/a.mp3"))
+        assertNull(LocalTracks.albumName("<unknown>", null))
+    }
 }

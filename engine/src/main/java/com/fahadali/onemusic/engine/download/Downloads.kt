@@ -57,6 +57,8 @@ class Downloads(
     remuxer: OggRemuxer = OggRemuxer.None,
     /** The lyrics written into each file ([com.fahadali.onemusic.engine.download.tag.LyricsTag]). */
     lyrics: DownloadLyrics = DownloadLyrics.None,
+    /** The album of a song that came without one. */
+    albums: SongAlbums = SongAlbums.None,
 ) : DownloadedFiles {
 
     /** Asks the app for a host to drain the queue (called off the main thread after work was added). */
@@ -72,7 +74,7 @@ class Downloads(
     private val engine by lazy {
         DownloadEngine(
             dir, index, journal, settings, runtime, destination, resolver, downloader, tagger, discardCached, batchState, io, clock, workers,
-            cacheCopies, remuxer, lyrics,
+            cacheCopies, remuxer, lyrics, albums,
         )
     }
 

@@ -19,7 +19,8 @@ class SmartPlaylistsTest {
 
     private val graph get() = Screens.app().graph
 
-    private fun titles(id: String): List<String> = graph.playlists.playlists.value.orEmpty().first { it.id == id }.entries.map { it.song.title }
+    /** Null until the list, which follows the store a moment later, has the playlist. */
+    private fun titles(id: String): List<String>? = graph.playlists.playlists.value.orEmpty().firstOrNull { it.id == id }?.entries?.map { it.song.title }
 
     private fun becomes(id: String, wanted: List<String>) {
         Screens.settleUntil(20_000) { titles(id) == wanted }

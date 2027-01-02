@@ -80,6 +80,8 @@ class DownloadEngine internal constructor(
     private val remuxer: OggRemuxer = OggRemuxer.None,
     /** The lyrics written into each file, looked up while the song arrives (Settings > Lyrics > Save lyrics with downloads). */
     private val lyrics: DownloadLyrics = DownloadLyrics.None,
+    /** The album of a song that came without one, looked up while it arrives. */
+    private val albums: SongAlbums = SongAlbums.None,
 ) {
 
     /** One transfer under way: its coroutine and how far it has got (updated by the transfer, read by the sampler). */
@@ -271,13 +273,14 @@ class DownloadEngine internal constructor(
 
     private suspend fun transfer(job: DownloadJob, run: Running) {
         val id = job.videoId
-        val song = job.song.toSong()
+        var song = job.song.toSong()
         batch.queued(id, song.title, job.collectionId)
         batch.running(id, 0, 0)
         val context = coroutineContext + TrackLog.about(id)
         withContext(context) {
             // The lyrics are looked up while the song arrives, and waited on (what is left of their 30 s) only to tag the file.
             var lyricsLookup: Deferred<LyricsTag.Embeddable?>? = null
+            var albumLookup: Deferred<Song?>? = null
             try {
                 if (alreadyHere(id)) {
                     journal.remove(setOf(id))
@@ -287,7 +290,10 @@ class DownloadEngine internal constructor(
                 val quality = settings[Keys.DOWNLOAD_QUALITY]
                 val location = DownloadStore.Location.of(settings[Keys.DOWNLOAD_LOCATION])
                 DownloadStore.requireFreeSpace(destination.freeBytes(location))
-                lyricsLookup = async { lyricsFor(song) }
+                val asked = song
+                lyricsLookup = async { lyricsFor(asked) }
+                // Not while the network holds everything but a song made from its copy: that one spends no data at all.
+                if (asked.albumName.isNullOrBlank() && !asked.isVideo && heldFor(job, ignoreCache = true) == null) albumLookup = async { albumOf(id) }
 
                 // The song cache first (no data at all), then Opus for High quality, then AAC, which every song has.
                 val copy = runCatching { cacheCopies.completeCopyOf(id) }.getOrNull()
@@ -316,6 +322,7 @@ class DownloadEngine internal constructor(
                 val ogg = result.container == Downloader.Container.OGG
                 val extension = if (ogg) OGG_EXTENSION else EXTENSION
                 val mime = if (ogg) OGG_MIME else MIME
+                albumLookup?.await()?.let { song = song.copy(albumName = it.albumName, albumId = song.albumId ?: it.albumId) }
                 val tags = tagger()
                 // Made from the song cache while the network holds everything else: no cover fetched either (no data at all).
                 val artwork = tags.artworkFor(song, fetch = heldFor(job, ignoreCache = true) == null)
@@ -325,7 +332,7 @@ class DownloadEngine internal constructor(
                 val committed = destination.commit(result.file, song, extension, mime, location)
                 index.put(
                     DownloadedSong(
-                        song = job.song,
+                        song = job.song.copy(albumName = song.albumName, albumId = song.albumId),
                         uri = committed.uri,
                         path = committed.path,
                         mime = mime,
@@ -357,10 +364,21 @@ class DownloadEngine internal constructor(
                 coroutineContext.ensureActive()
                 onFailure(job, e)
             } finally {
-                // A song that ended early (already here, held, failed) does not wait for its lyrics.
+                // A song that ended early (already here, held, failed) does not wait for its lyrics or its album.
                 lyricsLookup?.cancel()
+                albumLookup?.cancel()
             }
         }
+    }
+
+    /** The row that names [id]'s album; null on any failure or after [ALBUM_WAIT_MS] (it costs the album, never the download). */
+    private suspend fun albumOf(id: String): Song? = try {
+        withTimeoutOrNull(ALBUM_WAIT_MS) { albums.find(id) }?.takeIf { !it.albumName.isNullOrBlank() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        TrackLog.d(TAG, "no album found: ${e.javaClass.simpleName}")
+        null
     }
 
     /** [song]'s lyrics for its file; null on any failure (it costs the lyrics, never the download). */
@@ -574,6 +592,8 @@ class DownloadEngine internal constructor(
 
         /** The song cache's copy, in the partial folder while it is made into a download. */
         const val CACHE_PART = "cache.part"
+
+        private const val ALBUM_WAIT_MS = 10_000L
 
         /** Opus moved into Ogg, in the partial folder until it is tagged and put in its place. */
         const val REMUX_PART = "remux.ogg"

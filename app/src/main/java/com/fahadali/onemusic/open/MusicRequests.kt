@@ -43,10 +43,12 @@ class MusicRequests(
     private val favourites: suspend () -> List<Favourite> = { emptyList() },
     /** The songs of a list OneMusic keeps by itself. */
     private val smart: suspend (SmartList) -> List<Song> = { emptyList() },
-    /** Plays a page of YouTube Music's (an album, a playlist, an artist), by its browse id, from its first song; false when it can't. */
-    private val page: suspend (String, QueueSource) -> Boolean = { _, _ -> false },
+    /** Plays a page of YouTube Music's (an album, a playlist, an artist), by its browse id, from its first song or shuffled; false when it can't. */
+    private val page: suspend (String, QueueSource, shuffle: Boolean) -> Boolean = { _, _, _ -> false },
     /** YouTube Music's song with this id; null when it can't be had. */
     private val song: suspend (String) -> Song? = { null },
+    /** Plays the songs in a mixed order, with Shuffle on. */
+    private val shuffled: suspend (List<Song>, QueueSource) -> Boolean = play,
 ) {
 
     /** The songs [request] means: a playlist by name, else songs on the phone, else YouTube Music's answer. */
@@ -88,11 +90,11 @@ class MusicRequests(
     }
 
     /**
-     * Plays the page [key] from its first song (a tile of the playlist widget): one of YouTube Music's ([onlinePage]), the favourites, an
+     * Plays the page [key] from its first song, or with [shuffle] in a mixed order (a tile of the playlist widget): one of YouTube Music's ([onlinePage]), the favourites, an
      * album, artist or folder on the phone, or a playlist. False when there is nothing in it to play now.
      */
-    suspend fun play(key: String, title: String, onlinePage: Boolean): Boolean {
-        if (onlinePage) return page(key, QueueSource(title, PlaybackSourceType.PLAYLIST, key))
+    suspend fun play(key: String, title: String, onlinePage: Boolean, shuffle: Boolean = false): Boolean {
+        if (onlinePage) return page(key, QueueSource(title, PlaybackSourceType.PLAYLIST, key), shuffle)
         val list = SmartList.byKey(key)
         val songs = if (list != null) smart(list) else withContext(Dispatchers.Default) {
             val ready = library() as? LibraryState.Ready
@@ -110,7 +112,8 @@ class MusicRequests(
             GroupKind.FOLDER -> PlaybackSourceType.FOLDER
             else -> PlaybackSourceType.PLAYLIST
         }
-        return play(songs, QueueSource(title, type, key.takeIf { it != PlaylistTile.FAVOURITES }))
+        val source = QueueSource(title, type, key.takeIf { it != PlaylistTile.FAVOURITES })
+        return if (shuffle) shuffled(songs, source) else play(songs, source)
     }
 
     /** Plays the song [videoId], shared from YouTube Music; false when it can't be had. */

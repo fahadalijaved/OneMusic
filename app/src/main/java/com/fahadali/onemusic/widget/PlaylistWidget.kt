@@ -50,7 +50,7 @@ class PlaylistWidget : AppWidgetProvider() {
 }
 
 /**
- * A tile was tapped: it plays from its first song, with no screen opening, and its ring turns until it does. Or "More": the next page of lists.
+ * A tile was tapped: it plays from its first song, or shuffled if its widget is set so, with no screen opening, and its ring turns until it does. Or "More": the next page of lists.
  * Reached only through the app's own PendingIntents.
  */
 class PlaylistPlayReceiver : BroadcastReceiver() {
@@ -58,9 +58,10 @@ class PlaylistPlayReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext
         if (intent.action == ACTION_PAGE) return turn(app, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID))
-        val key = intent.data?.schemeSpecificPart?.takeIf { intent.action == ACTION } ?: return
+        val key = intent.data?.schemeSpecificPart?.takeIf { intent.action == ACTION || intent.action == ACTION_SHUFFLED } ?: return
         val title = intent.getStringExtra(TITLE).orEmpty()
         val online = intent.getBooleanExtra(ONLINE, false)
+        val shuffle = intent.action == ACTION_SHUFFLED
         // Kept open while the songs are found and the service starts: a widget's tap may only start music as long as this runs.
         val pending: PendingResult? = goAsync()
         // The last tap counts: the one before it stops looking for its songs.
@@ -69,7 +70,7 @@ class PlaylistPlayReceiver : BroadcastReceiver() {
             try {
                 // Beside it, never before it: the music does not wait for a picture.
                 app.graph.appScope.launch { PlaylistWidgets.setStarting(app, key) }
-                val playing = withTimeoutOrNull(TIMEOUT_MS) { app.graph.musicRequests.play(key, title, online) } == true
+                val playing = withTimeoutOrNull(TIMEOUT_MS) { app.graph.musicRequests.play(key, title, online, shuffle) } == true
                 if (playing) delay(SETTLE_MS) else Toast.makeText(app, app.getString(R.string.playlists_widget_failed, title), Toast.LENGTH_SHORT).show()
             } finally {
                 app.graph.appScope.launch { PlaylistWidgets.startingOver(app, key) }
@@ -96,6 +97,7 @@ class PlaylistPlayReceiver : BroadcastReceiver() {
 
         private const val ACTION_PAGE = "com.fahadali.onemusic.widget.action.NEXT_LISTS"
         private const val ACTION = "com.fahadali.onemusic.widget.action.PLAY_LIST"
+        private const val ACTION_SHUFFLED = "com.fahadali.onemusic.widget.action.SHUFFLE_LIST"
         private const val TITLE = "title"
         private const val ONLINE = "online"
 
@@ -112,10 +114,10 @@ class PlaylistPlayReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        /** The key is the intent's address, so that every tile has one of its own. */
-        fun pendingIntent(context: Context, tile: PlaylistTile): PendingIntent = PendingIntent.getBroadcast(
+        /** The key is the intent's address, so that every tile has one of its own; [shuffle] is another action, for two widgets with the same list. */
+        fun pendingIntent(context: Context, tile: PlaylistTile, shuffle: Boolean = false): PendingIntent = PendingIntent.getBroadcast(
             context, 0,
-            Intent(context, PlaylistPlayReceiver::class.java).setAction(ACTION).setData(Uri.fromParts("onemusic-list", tile.key, null))
+            Intent(context, PlaylistPlayReceiver::class.java).setAction(if (shuffle) ACTION_SHUFFLED else ACTION).setData(Uri.fromParts("onemusic-list", tile.key, null))
                 .putExtra(TITLE, tile.title).putExtra(ONLINE, tile.online),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

@@ -134,11 +134,15 @@ class DownloadEngineTest {
             io = Dispatchers.IO,
             clock = { NOW },
             lyrics = DownloadLyrics { song -> lyricsFor(song) },
+            albums = SongAlbums { id -> albumOf(id) },
         )
     }
 
     /** What a download's lyrics lookup gives (none unless a test says). */
     @Volatile private var lyricsFor: suspend (Song) -> LyricsTag.Embeddable? = { null }
+
+    /** What the album lookup of a song without one gives (none unless a test says). */
+    @Volatile private var albumOf: suspend (String) -> Song? = { null }
 
     private fun song(id: String) = Song(videoId = id, title = "Title $id", artist = "Artist", thumbnailUrl = null)
 
@@ -161,6 +165,30 @@ class DownloadEngineTest {
         downloads.drain()
         val file = File(awaitDownloaded("aaaaaaaaaaa").songs.getValue("aaaaaaaaaaa").path!!)
         assertEquals("[00:01.00]Paper boats along the kerb", EmbeddedLyrics.fromBytes(file.readBytes()))
+    }
+
+    @Test
+    fun `a song that came without an album is saved with the one its page names`() = runBlocking<Unit> {
+        albumOf = { id -> song(id).copy(title = "Another title", albumName = "Paper Boats", albumId = "MPREb9") }
+        ask("aaaaaaaaaaa")
+        downloads.drain()
+        val record = awaitDownloaded("aaaaaaaaaaa").songs.getValue("aaaaaaaaaaa")
+        assertEquals("Paper Boats", record.song.albumName)
+        assertEquals("MPREb9", record.song.albumId)
+        assertEquals("the rest stays as it was asked for", "Title aaaaaaaaaaa", record.song.title)
+        assertTrue(String(File(record.path!!).readBytes(), Charsets.ISO_8859_1).contains("Paper Boats"))
+    }
+
+    @Test
+    fun `no album is looked up for a song that has one, and a lookup that fails costs nothing else`() = runBlocking<Unit> {
+        val asked = Collections.synchronizedList(mutableListOf<String>())
+        albumOf = { id -> asked += id; throw java.io.IOException("down") }
+        downloads.download(listOf(song("aaaaaaaaaaa").copy(albumName = "Its own"), song("bbbbbbbbbbb")))
+        withTimeout(WAIT_MS) { downloads.snapshot.first { it.jobs.size == 2 } }
+        downloads.drain()
+        assertEquals("Its own", awaitDownloaded("aaaaaaaaaaa").songs.getValue("aaaaaaaaaaa").song.albumName)
+        assertNull(awaitDownloaded("bbbbbbbbbbb").songs.getValue("bbbbbbbbbbb").song.albumName)
+        assertEquals(listOf("bbbbbbbbbbb"), asked.toList())
     }
 
     @Test

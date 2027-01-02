@@ -64,6 +64,8 @@ object PlaylistWidgets {
         val page: Int = 0,
         /** The colour the card takes; null: One UI's own. */
         val colour: Int? = null,
+        /** A tap starts a list shuffled ([WidgetLook.shuffle]). */
+        val shuffle: Boolean = false,
     )
 
     /** The lists there are: those a widget shows [byItself], and every one of the listener's [own]. */
@@ -294,6 +296,7 @@ object PlaylistWidgets {
     ): RemoteViews {
         val plan = Plan.of(size, tiles, scene)
         val grid = plan.grid
+        val scene = scene.copy(shuffle = look.shuffle)
         val colours = WidgetColours.of(look, scene.colour, WidgetWallpaper.colour(context), frosted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val v = RemoteViews(context.packageName, R.layout.widget_playlists)
@@ -391,7 +394,7 @@ object PlaylistWidgets {
         v.setViewPadding(R.id.playlist_name, 0, dp(context, NAME_ABOVE), 0, dp(context, grid.gap))
         v.setContentDescription(R.id.playlist_play, context.getString(says, tile.title))
         v.setContentDescription(R.id.playlist_name, context.getString(R.string.playlists_widget_open, tile.title))
-        v.setOnClickPendingIntent(R.id.playlist_play, playOrPause(context, tile, current))
+        v.setOnClickPendingIntent(R.id.playlist_play, playOrPause(context, tile, current, scene.shuffle))
         v.setOnClickPendingIntent(R.id.playlist_name, openList(context, tile))
         return v
     }
@@ -425,15 +428,15 @@ object PlaylistWidgets {
         v.setViewVisibility(R.id.one_starting, if (starting) View.VISIBLE else View.GONE)
         v.setContentDescription(R.id.one_play, context.getString(if (playing) R.string.playlists_widget_pause else R.string.playlists_widget_play, tile.title))
         v.setContentDescription(R.id.one_words, context.getString(R.string.playlists_widget_open, tile.title))
-        v.setOnClickPendingIntent(R.id.one_play, playOrPause(context, tile, current))
-        v.setOnClickPendingIntent(R.id.one_cover, playOrPause(context, tile, current))
+        v.setOnClickPendingIntent(R.id.one_play, playOrPause(context, tile, current, scene.shuffle))
+        v.setOnClickPendingIntent(R.id.one_cover, playOrPause(context, tile, current, scene.shuffle))
         v.setOnClickPendingIntent(R.id.one_words, openList(context, tile))
         return v
     }
 
-    /** The one in the player goes on where it is; another starts from its first song. */
-    private fun playOrPause(context: Context, tile: PlaylistTile, current: Boolean): PendingIntent =
-        if (current) WidgetActionReceiver.pendingIntent(context, WidgetActionReceiver.ACTION_PLAY_PAUSE) else PlaylistPlayReceiver.pendingIntent(context, tile)
+    /** The one in the player goes on where it is; another starts from its first song, or shuffled. */
+    private fun playOrPause(context: Context, tile: PlaylistTile, current: Boolean, shuffle: Boolean): PendingIntent =
+        if (current) WidgetActionReceiver.pendingIntent(context, WidgetActionReceiver.ACTION_PLAY_PAUSE) else PlaylistPlayReceiver.pendingIntent(context, tile, shuffle)
 
     /** The button's size and place on a cover [side] dp large: inside its edge, and inside a [round] one's as well. */
     private fun button(v: RemoteViews, side: Float, round: Boolean) {

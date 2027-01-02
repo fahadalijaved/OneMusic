@@ -8,6 +8,7 @@ import android.provider.MediaStore
 import android.util.Log
 import com.fahadali.onemusic.engine.R
 import com.fahadali.onemusic.engine.format.formatDuration
+import com.fahadali.onemusic.engine.download.DownloadStore
 import com.fahadali.onemusic.engine.model.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -226,6 +227,13 @@ object LocalTracks {
             ?: displayName.substringBeforeLast('.').takeIf { it.isNotBlank() }
             ?: "#$rowId"
 
+    /**
+     * A song's album. MediaStore names the folder where a file names no album: in the downloads' own folder that name is no album.
+     * Elsewhere it may well be one (Music/Artist/Album), and stays.
+     */
+    fun albumName(tag: String?, path: String?): String? =
+        tag.cleanTag()?.takeUnless { it == DownloadStore.FOLDER && path?.replace('\\', '/')?.substringBeforeLast('/', "")?.substringAfterLast('/') == it }
+
     /** What MediaStore writes into a column it has nothing for, as null. */
     fun String?.cleanTag(): String? = takeUnless { it.isNullOrBlank() || it == "<unknown>" }?.trim()
 
@@ -269,7 +277,7 @@ object LocalTracks {
                 artist = cursor.getString(artist).cleanTag() ?: unknownArtist,
                 thumbnailUrl = artworkUri(uri, cursor.getLong(dateModified)),
                 durationText = durationMs.takeIf { it > 0 }?.let(::formatDuration),
-                albumName = cursor.getString(album).cleanTag(),
+                albumName = albumName(cursor.getString(album), cursor.getString(data)),
                 localUri = uri,
                 localPath = cursor.getString(data),
                 localDateAddedSeconds = cursor.getLong(dateAdded),

@@ -73,8 +73,15 @@ class PlaylistWidgetSettingsTest {
         assertTrue(row("lists").summary.toString().startsWith("Automatic"))
         (row("colourful") as TwoStatePreference).callChangeListener(false)
         assertFalse("nothing to choose a colour from", row("colour_from").isEnabled)
+        assertTrue(row("shuffle").isVisible)
+        assertFalse("in order unless asked", (row("shuffle") as TwoStatePreference).isChecked)
+        row("shuffle").callChangeListener(true)
         rows.keep()
         assertFalse(WidgetStore.look(app, id).colourful)
+        assertTrue(WidgetStore.look(app, id).shuffle)
+        val (ordered, mixed) = listOf(false, true).map { shadowOf(PlaylistPlayReceiver.pendingIntent(app, mine, it)).savedIntent }
+        assertEquals(ordered.data, mixed.data)
+        assertFalse("one widget's tap is not the other's", ordered.filterEquals(mixed))
     }
 
     @Test

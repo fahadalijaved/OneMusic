@@ -58,6 +58,8 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="widget_settings_lists_auto_summary">Automatic: your pins, Favourites, then your playlists</string>
+    <string name="widget_settings_shuffle">Shuffle</string>
+    <string name="widget_settings_shuffle_summary">Start playlists in a mixed order.</string>
     <!-- A playlist of the YouTube Music account among those on the phone. -->
     <string name="widget_settings_lists_online">%1$s · YouTube Music</string>
     <!-- The outline of a 2x2 widget: the usual corners, or a leaf with one or two sharp ones. -->
