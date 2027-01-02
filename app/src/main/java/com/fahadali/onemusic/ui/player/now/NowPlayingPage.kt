@@ -117,6 +117,7 @@ class NowPlayingPage(
     private val previous: ImageButton = root.findViewById(R.id.np_previous)
     private val next: ImageButton = root.findViewById(R.id.np_next)
     private val play: View = root.findViewById(R.id.np_play)
+    private val playDisc: View = root.findViewById(R.id.np_play_disc)
     private val playImage: ImageView = root.findViewById(R.id.np_play_glyph)
     private val playGlyph = PlayPauseDrawable(activity)
     private val shuffleGlyph = ShuffleGlyph(activity)
@@ -258,10 +259,18 @@ class NowPlayingPage(
         info.visibility = if (info.alpha > 0f && settings[Keys.PLAYER_TITLE]) View.VISIBLE else View.INVISIBLE
         // The heart beside the title goes up to the small cover's row with the song's name.
         places.heart?.let {
-            heart.translationY = info.translationY + (places.head.centerY - it.centerY - info.translationY) * taken * places.headed
-            heart.alpha = (1f - titleTaken * places.headed) * pageOpen
-            heart.visibility = if (heart.alpha > 0f) View.VISIBLE else View.INVISIBLE
-            hearts.translationY = heart.translationY
+            val up = info.translationY + (places.head.centerY - it.centerY - info.translationY) * taken * places.headed
+            for (button in listOfNotNull(heart.takeIf { page.heartBeside }, add.takeIf { page.addBeside })) {
+                button.translationY = up
+                button.alpha = (1f - titleTaken * places.headed) * pageOpen
+                button.visibility = if (button.alpha > 0f) View.VISIBLE else View.INVISIBLE
+            }
+            if (page.heartBeside) hearts.translationY = up
+        }
+        // The card player's status line is the cover's: it gives way to the lyrics and the queue.
+        if (page.card) {
+            status.alpha = (1f - titleTaken * places.headed) * (1f - taken) * pageOpen
+            if (status.visibility != View.GONE) status.visibility = if (status.alpha > 0f) View.VISIBLE else View.INVISIBLE
         }
         head.alpha = PlayerSheetPose.smoothstep(HEAD_FROM, 1f, taken) * places.headed * pageOpen
         head.visibility = if (head.alpha > 0f) View.VISIBLE else View.INVISIBLE
@@ -499,6 +508,7 @@ class NowPlayingPage(
                 launch {
                     combine(Keys.playerOptions.map { settings.flow(it) } + settings.flow(Keys.PLAYER_ORDER) + settings.flow(Keys.PLAYER_SHORTCUTS)) { Unit }.collect {
                         page.applyControls(settings, colors.dark)
+                        applyColors(colors)
                         menu.updateShortcuts(playing())
                         if (shown && page.withVolume) volume?.start() else volume?.stop()
                         frost.livingEnabled = settings[Keys.MOVING_BACKGROUND]
@@ -906,13 +916,15 @@ class NowPlayingPage(
 
     private fun applyColors(c: PageColors) {
         songVideo.applyColors(c) // Song / Video
-        info.setColor(c.title)
+        // The card player's artist is a little off the title's white.
+        val artistColor = if (page.card) ColorUtils.setAlphaComponent(c.title, ARTIST_ALPHA) else c.title
+        info.setColor(c.title, artistColor)
         headTitle.setTextColor(c.title)
-        headArtist.setTextColor(c.secondary)
+        headArtist.setTextColor(if (page.card) artistColor else c.secondary)
         elapsed.setTextColor(c.time)
         remaining.setTextColor(c.time)
         held.setColor(c.time)
-        status.color = c.secondary
+        status.color = if (page.card) ColorUtils.setAlphaComponent(c.title, STATUS_ALPHA) else c.secondary
         artGlyph.imageTintList = ColorStateList.valueOf(c.secondary)
         fun faded(color: Int) = ColorStateList(
             arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
@@ -922,13 +934,17 @@ class NowPlayingPage(
         val barIcon = faded(c.barIcon)
         for (b in plainButtons) b.imageTintList = if (b in barButtons) barIcon else icon
         for (b in pageButtons) PlayerButton.shade(b, c.dark)
-        playImage.imageTintList = icon
+        // The card player's play button is a solid disc with the glyph cut out of it in the page's colour.
+        val onPlay = if (page.card) faded(c.bottom or OPAQUE) else icon
+        playDisc.backgroundTintList = ColorStateList.valueOf(c.icon or OPAQUE)
+        playImage.imageTintList = onPlay
+        tintHeart()
         hearts.setColor(c.icon)
         volumeBar.setColors(c.secondary)
         lyrics.applyColors(c) // Lyrics
         queue.applyColors(c)
-        (spinner as? com.fahadali.onemusic.ui.common.BusySpinner)?.tint(c.icon)
-        ring.color = c.icon
+        (spinner as? com.fahadali.onemusic.ui.common.BusySpinner)?.tint(onPlay.defaultColor)
+        ring.color = onPlay.defaultColor
         seek.setColors(c.seek, c.title)
         onColors?.invoke(c)
     }
@@ -983,10 +999,16 @@ class NowPlayingPage(
             st.phase.loading && told != null -> told
             else -> listOfNotNull(speedNote(), sleepNote(), told).joinToString(activity.getString(R.string.stream_separator)).ifEmpty { null }
         }
+        // The card player also tells a kept song's sample rate and channels (a file's line has the rate already).
+        val kept = st.phase == StreamPhase.SAVED || st.phase == StreamPhase.DOWNLOADED || st.phase == StreamPhase.FROM_CACHE
+        val sound = if (!page.card || !showFormat || failed || place != null || waits || !(kept || st.phase == StreamPhase.LOCAL)) emptyList() else {
+            listOfNotNull(st.sampleRateHz.takeIf { kept && it > 0 }?.let(streamText::khz), streamText.channels(st.channels))
+        }
+        val full = line?.let { (listOf(it) + sound).joinToString(activity.getString(R.string.stream_separator)) }
         // Keep the default layout steady during transitions. Reclaim the row when its details are switched off.
         page.showStatus(failed || (settings[Keys.PLAYER_INFO] && line != null) || (showFormat && showStreaming && settings[Keys.PLAYER_PROGRESS]))
-        status.setText(line, if (failed) FAILED_KEY else if (place != null) PLACE_KEY else if (waits) VIDEO_KEY else StreamStatusText.keyOf(st), animate)
-        status.contentDescription = if (waits || place != null && !failed) line else spokenPhase
+        status.setText(full, if (failed) FAILED_KEY else if (place != null) PLACE_KEY else if (waits) VIDEO_KEY else StreamStatusText.keyOf(st), animate)
+        status.contentDescription = if (waits || place != null && !failed) full else spokenPhase
         sayTap(if (failed) R.string.ytm_try_again else if (place != null) R.string.output_choose else R.string.stream_a11y_open_details)
         val known = line != null && (st.phase != StreamPhase.NONE || failed || place != null)
         status.isClickable = known
@@ -1056,6 +1078,7 @@ class NowPlayingPage(
         heartTapped = false
         favourite = on
         heart.setImageResource(if (on) dev.oneuiproject.oneui.R.drawable.ic_oui_heart else PlayerAction.FAVOURITE.icon)
+        tintHeart()
         heart.contentDescription = activity.getString(if (on) R.string.now_playing_unfavourite else R.string.now_playing_favourite)
         if (!moves) return
         heart.dip(fades = on)
@@ -1063,6 +1086,11 @@ class NowPlayingPage(
             hearts.translationX = heart.x + heart.width / 2f - hearts.width / 2f
             hearts.rise()
         }
+    }
+
+    /** The card player's heart wears the song's accent while it is a favourite. */
+    private fun tintHeart() {
+        heart.imageTintList = ColorStateList.valueOf(if (page.card && favourite) colors.accent else colors.icon)
     }
 
     private fun playing(): Song? = activity.graph.playbackClient.snapshot.value.current
@@ -1230,6 +1258,8 @@ class NowPlayingPage(
         private const val VIDEO_KEY = -9
 
         private const val OPAQUE = 0xFF000000.toInt()
+        private const val ARTIST_ALPHA = 0xC4
+        private const val STATUS_ALPHA = 0xB8
 
         /** TalkBack hears at most one phase change in this long. */
         const val SPEAK_GAP_MS = 1_500L

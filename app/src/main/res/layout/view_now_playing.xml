@@ -220,6 +220,16 @@
                     android:contentDescription="@string/mini_player_play"
                     android:focusable="true">
 
+                    <!-- The card player's solid disc under the glyph. -->
+                    <View
+                        android:id="@+id/np_play_disc"
+                        android:layout_width="@dimen/now_playing_play_disc"
+                        android:layout_height="@dimen/now_playing_play_disc"
+                        android:layout_gravity="center"
+                        android:background="@drawable/player_play_disc"
+                        android:importantForAccessibility="no"
+                        android:visibility="gone" />
+
                     <ImageView
                         android:id="@+id/np_play_glyph"
                         android:layout_width="@dimen/now_playing_play_glyph"
@@ -365,7 +375,7 @@
                 android:background="@null"
                 android:contentDescription="@string/now_playing_sound"
                 android:scaleType="center"
-                android:src="@drawable/ic_oui_equalizer" />
+                android:src="@drawable/ic_player_sound_wave" />
 
             <ImageButton
                 android:id="@+id/np_more"

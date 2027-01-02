@@ -41,7 +41,7 @@ class StreamDetailsContentTest {
     fun aSavedSongSaysSoAndShowsOnlyWhatApplies() {
         // As the owner's phone had it: saved in full, nothing downloaded this run, the stream not looked up this run.
         val c = of(opus.copy(phase = StreamPhase.SAVED, cachedBytes = 3_300_000, loadedToEnd = true, aheadMs = 100_000))
-        assertEquals("Ready offline", c.hero)
+        assertEquals("Cached", c.hero)
         assertEquals("Plays without using data · Opus about 140 kbps", c.subline)
         assertEquals(listOf("Bitrate" to "~140 kbps", "Size" to "3.3 MB"), c.tiles.map { it.label to it.value })
         assertFalse("no graph for a saved song", c.graph)

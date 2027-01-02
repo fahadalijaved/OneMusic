@@ -182,6 +182,98 @@ data class PlayerPlaces(
             return if (window.rtl) places.mirrored(window.width) else places
         }
 
+        /**
+         * The card player of an upright phone: a large rounded cover, the title at the start with the heart and add beside it
+         * ([apart] of them), then from the bottom up the volume bar, the small buttons, the big buttons and the seek bar. The status
+         * line is small at the bottom middle of the cover: under the card one, over the full one's lower edge.
+         */
+        fun card(
+            window: PageWindow, infoHeight: Float, headHeight: Float, withVolume: Boolean, withActions: Boolean,
+            withProgress: Boolean, withPlayback: Boolean, apart: Int, fullCover: Boolean = false, withStatus: Boolean = true,
+            actions: Int = 3, withModes: Boolean = true,
+        ): PlayerPlaces {
+            fun dp(value: Float) = value * window.density
+            val w = window.width
+            val h = window.height
+            val start = if (window.rtl) window.right else window.left
+            val end = w - if (window.rtl) window.left else window.right
+            val foot = h - window.bottom
+            val short = foot - window.top < dp(700f)
+            val bar = Box(start, window.top, end, window.top + dp(BAR_DP))
+            val rowStart = start + MARGIN * w
+            val rowEnd = end - MARGIN * w
+            val ends = dp(SEEK_SIDE_DP)
+
+            val volumeHeight = if (withVolume) dp(VOLUME_DP) else 0f
+            val actionsHeight = if (withActions) dp(if (short) 48f else 56f) else 0f
+            // With the full cover all of it stands higher. Without the small buttons it keeps off the window's edge.
+            val lift = if (fullCover) dp(if (short) 20f else 48f) else 0f
+            val actionsTop = foot - dp(if (!withActions) 30f else if (short) 8f else 22f) - lift - actionsHeight
+            val volumeTop = actionsTop - volumeHeight
+            val transportHeight = if (withPlayback) dp(if (short) 72f else 88f) else 0f
+            val transportTop = volumeTop - transportHeight
+            val seekTop = transportTop - if (withProgress) dp(if (short) 42f else 44f) else 0f
+            val infoTop = seekTop - infoHeight - dp(if (short) 6f else 14f)
+
+            // A few small buttons keep closer together; many have the whole row.
+            val inset = if (actions <= 3) dp(CARD_ACTIONS_INSET_DP) else 0f
+            val options = Box(rowStart + inset, actionsTop, rowEnd - inset, actionsTop + actionsHeight)
+            // Without shuffle and repeat the three big buttons don't spread to the edges.
+            val modesInset = if (withModes) 0f else CARD_NO_MODES * w
+            val transport = Box(rowStart + modesInset, transportTop, rowEnd - modesInset, transportTop + transportHeight)
+            val seek = Box(rowStart, seekTop, rowEnd, seekTop + if (withProgress) dp(SEEK_DP) else 0f)
+            val volume = if (withVolume) Box(rowStart + ends, volumeTop, rowEnd - ends, volumeTop + volumeHeight) else null
+            val timesTop = if (withProgress) seek.top + dp(23f) else seek.top
+            val timesEnd = if (withProgress) timesTop + dp(TIMES_DP) else timesTop
+            val elapsed = Box(seek.left + ends, timesTop, seek.left + ends + dp(64f), timesEnd)
+            val remaining = Box(seek.right - ends - dp(64f), timesTop, seek.right - ends, timesEnd)
+
+            // The cover takes the room between the bar and the title, and stands in the middle of it.
+            val from = bar.bottom
+            val statusHeight = dp(20f)
+            val under = if (withStatus) statusHeight + dp(16f) else dp(if (short) 12f else 24f)
+            val room = infoTop - under - from - dp(8f)
+            val size = minOf(end - start - 2 * dp(CARD_COVER_SIDE_DP), room).coerceAtLeast(0f)
+            val middle = (start + end) / 2f
+            var cover = square(middle, from + dp(8f) + (room - size).coerceAtLeast(0f) / 2f, size)
+            val less = size * CARD_PAUSED
+            var coverPaused = square(middle, cover.centerY - less / 2f, less)
+            var melt = Melt.none(cover)
+            if (fullCover) {
+                // From edge to edge under the bar, melting into the page by the title.
+                val until = minOf(FULL_HEIGHT * w, infoTop + infoHeight / 2f)
+                val all = maxOf(w, until)
+                cover = square(w / 2f, (until - all) / 2f, all)
+                coverPaused = cover
+                melt = Melt(Box(0f, 0f, w, FULL_SOLID * until), Box(0f, 0f, w, until))
+            }
+
+            val statusTop = if (fullCover) infoTop - statusHeight - dp(6f) else cover.bottom + dp(6f)
+            val status = Box(start + dp(CARD_COVER_SIDE_DP), statusTop, end - dp(CARD_COVER_SIDE_DP), statusTop + statusHeight)
+
+            // The heart and add stand beside the title; [heart] is the first of their places.
+            val slot = dp(HEART_DP)
+            val slotsEnd = rowEnd - ends + dp(HEART_OVER_DP)
+            val slotsStart = slotsEnd - apart * slot
+            val info = Box(rowStart + ends, infoTop, if (apart > 0) slotsStart else rowEnd - ends, infoTop + infoHeight)
+            val heart = if (apart > 0) Box(slotsStart, info.centerY - slot / 2f, slotsStart + slot, info.centerY + slot / 2f) else null
+
+            val head = Box(start, bar.bottom, end, bar.bottom + headHeight)
+            // The title goes up to the head row over the lyrics and the queue: they reach down to the seek bar.
+            val list = seekTop - dp(8f)
+            val headInset = (headHeight - dp(HEAD_COVER_DP)) / 2f
+            val cornerLeft = start + dp(HEAD_SIDE_DP)
+            val places = PlayerPlaces(
+                bar = bar, cover = cover, coverPaused = coverPaused, pane = Box(start, 0f, end, h), info = info, infoPaused = info,
+                column = Box(start, 0f, end, h), options = options, optionsPaused = options, seek = seek, elapsed = elapsed,
+                remaining = remaining, status = status, statusAlone = true, transport = transport, volume = volume, head = head,
+                lyrics = Box(start, head.bottom, end, foot), lyricsCut = (list - head.bottom).coerceAtLeast(0f), optionsLow = options.top,
+                corner = Box(cornerLeft, head.top + headInset, cornerLeft + dp(HEAD_COVER_DP), head.top + headInset + dp(HEAD_COVER_DP)),
+                queue = Box(start, 0f, end, list), headed = 1f, heart = heart, full = if (fullCover) 1f else 0f, melt = melt,
+            )
+            return if (window.rtl) places.mirrored(w) else places
+        }
+
         private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean, order: List<PlayerRow>, withProgress: Boolean, largeCover: Boolean, fullCover: Boolean, heartApart: Boolean): PlayerPlaces {
             val w = window.width
             val h = window.height
@@ -462,6 +554,12 @@ data class PlayerPlaces(
         }
 
         private fun square(centerX: Float, top: Float, size: Float) = Box(centerX - size / 2f, top, centerX + size / 2f, top + size)
+
+        /** The card player: free beside its cover and the small buttons, what the big ones keep free without shuffle and repeat, and its paused cover's part. */
+        private const val CARD_COVER_SIDE_DP = 25f
+        private const val CARD_ACTIONS_INSET_DP = 40f
+        private const val CARD_NO_MODES = 0.14f
+        private const val CARD_PAUSED = 0.92f
 
         /** Where the middle line is, with something at the start. */
         const val CENTRE = 0.45f

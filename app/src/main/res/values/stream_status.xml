@@ -26,7 +26,7 @@
     <string name="stream_from_cache">From this phone</string>
     <!-- How much of the song is in the song cache. -->
     <string name="stream_saved_percent">%1$d%% saved</string>
-    <string name="stream_saved">Ready offline</string>
+    <string name="stream_saved">Cached</string>
     <string name="stream_downloaded">Downloaded</string>
     <string name="stream_waiting">Waiting for network…</string>
     <string name="stream_retrying">Retrying (%1$d)…</string>
@@ -68,7 +68,7 @@
     <string name="stream_a11y_streaming">Streaming</string>
     <string name="stream_a11y_from_cache">Playing the part kept on this phone</string>
     <string name="stream_a11y_saved">Playing from this phone, ready offline</string>
-    <string name="stream_a11y_just_saved">Ready offline</string>
+    <string name="stream_a11y_just_saved">Cached</string>
     <string name="stream_a11y_downloaded">Playing the downloaded song</string>
     <string name="stream_a11y_waiting">Waiting for network</string>
     <string name="stream_a11y_retrying">Retrying</string>

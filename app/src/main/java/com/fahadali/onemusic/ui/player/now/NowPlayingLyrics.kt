@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import androidx.appcompat.app.AppCompatActivity
@@ -121,6 +122,16 @@ class NowPlayingLyrics(
     /** The playhead's last reading, handed to the lyrics view when it is made (a paused song sends no new one). */
     private var lastReading: PositionReading? = null
 
+    /** Left alone this long over lyrics that are playing, the controls slide away. Declared before init, which uses it. */
+    private val autoHide = Runnable {
+        waiting = false
+        if (mayHideAlone()) hideControls()
+    }
+    private var waiting = false
+
+    /** The words the wait was last started for: the same ones told again don't start it over. */
+    private var waitedFor: LyricsContent? = null
+
     /** Picking lines to share. */
     private val picker = viewModel.picker
 
@@ -135,6 +146,7 @@ class NowPlayingLyrics(
     private var still = 1f
 
     init {
+        (root as? PlayerGestureLayout)?.onTouching = { down -> if (down) root.removeCallbacks(autoHide) else waitToHide() }
         button.setOnClickListener {
             Haptics.tick(it)
             toggle()
@@ -164,6 +176,10 @@ class NowPlayingLyrics(
                         val v = view ?: return@collect
                         v.show(ui.content)
                         v.setOffsetMs(ui.offsetMs)
+                        if (waitedFor != ui.content) {
+                            waitedFor = ui.content
+                            waitToHide()
+                        }
                     }
                 }
                 launch {
@@ -191,7 +207,9 @@ class NowPlayingLyrics(
 
     /** Lyrics hook: a new reading of the playhead. A pause brings the controls back. */
     fun setReading(reading: PositionReading) {
+        val played = lastReading?.playing == true
         lastReading = reading
+        if (played != reading.playing) waitToHide()
         val v = view ?: return
         v.setReading(reading)
         if (!reading.playing && controlsHidden && !picker.picking) showControls(animate = animate())
@@ -201,6 +219,7 @@ class NowPlayingLyrics(
     fun onShown(shown: Boolean) {
         pageShown = shown
         syncShown()
+        waitToHide()
     }
 
     /** Lyrics hook: the page was laid out. [queueShare]: how far a large screen's queue is on its way (0 and 1: at rest). */
@@ -241,7 +260,13 @@ class NowPlayingLyrics(
                 comeBack()
             }
         }
-        if (!expanded) return
+        if (!expanded) {
+            root.removeCallbacks(autoHide)
+            waiting = false
+            return
+        }
+        // Posed for many frames: only a wait that is not running starts here.
+        if (!waiting) waitToHide()
         if (enterPending) {
             enterPending = false
             fadeTo(1f, animate())
@@ -329,6 +354,7 @@ class NowPlayingLyrics(
         renderButton()
         if (settledOpen) fadeTo(1f, animate) else enterPending = true
         syncShown()
+        waitToHide()
     }
 
     /** The queue takes the cover's place: the lyrics give way. */
@@ -339,6 +365,8 @@ class NowPlayingLyrics(
     }
 
     private fun exit() {
+        root.removeCallbacks(autoHide)
+        waiting = false
         endPicking()
         on = false
         enterPending = false
@@ -506,6 +534,19 @@ class NowPlayingLyrics(
         controlsHidden = false
         view?.controlsShown = true
         slideTo(0f, animate)
+        waitToHide()
+    }
+
+    /** Lyrics in a column, playing, on a page at rest that no screen reader is exploring. */
+    private fun mayHideAlone() = on && inColumn && settledOpen && pageShown && !controlsHidden && !picker.picking &&
+        lastReading?.playing == true && viewModel.ui.value.content is LyricsContent.Lines &&
+        activity.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled != true
+
+    /** Starts the wait for the controls to slide away over again. */
+    private fun waitToHide() {
+        root.removeCallbacks(autoHide)
+        waiting = on
+        if (on) root.postDelayed(autoHide, HIDE_AFTER_MS)
     }
 
     private fun slideTo(target: Float, animate: Boolean) {
@@ -599,6 +640,8 @@ class NowPlayingLyrics(
     companion object {
         /** The lyrics give way to the cover as the page's openness falls below this (the sheet leaving its open place). */
         const val OPEN_FROM = 0.85f
+
+        private const val HIDE_AFTER_MS = 5_000L
 
         /** Half: the letters stay clear of it. */
         private const val GLOW_ALPHA = 0x80

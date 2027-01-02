@@ -187,7 +187,8 @@
     <!-- Now Playing: where its parts stand is in PlayerPlaces, the sizes that change with the screen in now_playing.xml. The side of its
          text over the lyrics and the queue, the cover's corners, the glyph of a song without a cover. -->
     <dimen name="now_playing_side">24dp</dimen>
-    <dimen name="now_playing_art_radius">12dp</dimen>
+    <dimen name="now_playing_art_radius">20dp</dimen>
+    <dimen name="now_playing_play_disc">64dp</dimen>
     <dimen name="now_playing_art_glyph">96dp</dimen>
     <!-- The row over the lyrics: the small cover's corners, and the song's name beside it. -->
     <dimen name="now_playing_head">60dp</dimen>

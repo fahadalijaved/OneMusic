@@ -77,9 +77,17 @@ class PlayerGestureLayout @JvmOverloads constructor(context: Context, attrs: Att
         super.dispatchDraw(canvas)
     }
 
+    /** Hears a finger come down (true) and leave (false), anywhere on the player. */
+    var onTouching: ((Boolean) -> Unit)? = null
+
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (event.actionMasked == MotionEvent.ACTION_DOWN && listener?.takesTouch(event.x, event.y) == false) return false
-        return super.dispatchTouchEvent(event)
+        val taken = super.dispatchTouchEvent(event)
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> onTouching?.invoke(true)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> onTouching?.invoke(false)
+        }
+        return taken
     }
 
     private enum class Mode { NONE, UNDECIDED, IGNORED, SWIPE, DISMISS }

@@ -168,7 +168,7 @@ class StreamDetailsSheetTest {
             }
             assertTrue("the new detail unfolds, in $steps steps", last < still && steps >= 6)
             val texts = Screens.texts(sheet.requireView())
-            assertTrue(texts.toString(), texts.containsAll(listOf("Ready offline", "Last speed", "Download speed", "Whole song")))
+            assertTrue(texts.toString(), texts.containsAll(listOf("Cached", "Last speed", "Download speed", "Whole song")))
         } finally {
             frames(byHand = false)
         }

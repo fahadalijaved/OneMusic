@@ -71,10 +71,10 @@ class StreamStatusTextTest {
     fun aSavedSongIsReadyOffline() {
         // The same words from the moment all of the song is there: they do not change once more when that is no longer news.
         val saved = StreamStatus(phase = StreamPhase.SAVED, codecMime = "audio/opus", kbps = 152)
-        assertEquals("Ready offline · Opus 152 kbps", text.line(saved))
+        assertEquals("Cached · Opus 152 kbps", text.line(saved))
         assertEquals(text.line(saved), text.line(saved.copy(justSaved = true)))
         assertEquals(StreamStatusText.keyOf(saved), StreamStatusText.keyOf(saved.copy(justSaved = true)))
-        assertEquals("Ready offline", text.line(StreamStatus(phase = StreamPhase.SAVED)))
+        assertEquals("Cached", text.line(StreamStatus(phase = StreamPhase.SAVED)))
     }
 
     @Test
