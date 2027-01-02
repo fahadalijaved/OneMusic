@@ -192,7 +192,7 @@ class CoverSwipe(
         val x = if (corner != null) PlayerSheetPose.lerp(rest.centerX, corner.centerX, cornered) else rest.centerX
         val y = if (corner != null) PlayerSheetPose.lerp(rest.centerY, corner.centerY, ahead) else rest.centerY
         val scale = size / own.width
-        val away = at * p.pane.width
+        val away = at * pageWidth()
         box.scaleX = scale
         box.scaleY = scale
         box.translationX = x - own.centerX + away * (1f - cornered)
@@ -201,16 +201,17 @@ class CoverSwipe(
         // The one coming in is the size the one leaving is.
         side.scaleX = scale
         side.scaleY = scale
-        side.translationX = box.translationX + (if (at <= 0f) 1f else -1f) * p.pane.width
+        side.translationX = box.translationX + (if (at <= 0f) 1f else -1f) * pageWidth()
         side.translationY = box.translationY
         side.alpha = box.alpha
-        // Beside the queue or the title the covers come and go at their own column's edges.
-        page.clipBounds = if (shown == null || p.pane.width >= page.width) null
+        // Beside the queue or the title the covers come and go at their own column's edges; full ones melt there (CoverArea).
+        page.clipBounds = if (shown == null || p.pane.width >= page.width || p.full > 0f) null
         else window.apply { set(p.pane.left.toInt(), 0, p.pane.right.toInt(), page.height) }
         onPlaced(scale, cornered)
     }
 
-    private fun pageWidth() = (places?.pane?.width ?: page.width.toFloat()).coerceAtLeast(1f)
+    /** How far one cover is from the next: a page, or as wide as a full cover is where that is more. */
+    private fun pageWidth() = (places?.let { maxOf(it.pane.width, it.cover.width) } ?: page.width.toFloat()).coerceAtLeast(1f)
 
     fun release() {
         settling?.cancel()

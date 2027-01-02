@@ -159,7 +159,9 @@ class SettingsFragment : SettingsPageFragment() {
             true
         }
         switch("player_rounded", Keys.PLAYER_ROUNDED)
-        switch("player_large_cover", Keys.PLAYER_LARGE_COVER)
+        // One or the other: turning one on turns the other off.
+        switch("player_large_cover", Keys.PLAYER_LARGE_COVER) { if (it) settings[Keys.PLAYER_FULL_COVER] = false }
+        switch("player_full_cover", Keys.PLAYER_FULL_COVER) { if (it) settings[Keys.PLAYER_LARGE_COVER] = false }
         switch("song_light", Keys.SONG_LIGHT)
         for (key in Keys.playerSwitches) switch(key.name, key)
         val lyrics = destination("lyrics", Page.LYRICS)
@@ -334,11 +336,12 @@ class SettingsFragment : SettingsPageFragment() {
     }
 
     /** A switch bound to [key] (its state follows the store while the page shows). */
-    private fun switch(row: String, key: BooleanKey): TwoStatePreference = pref<TwoStatePreference>(row).apply {
+    private fun switch(row: String, key: BooleanKey, also: (Boolean) -> Unit = {}): TwoStatePreference = pref<TwoStatePreference>(row).apply {
         isChecked = settings[key]
         watch { settings.flow(key).collect { isChecked = it } }
         setOnPreferenceChangeListener { _, v ->
             settings[key] = v as Boolean
+            also(v)
             true
         }
     }

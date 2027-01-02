@@ -276,6 +276,8 @@ class NowPlayingPanel(
     private fun placeCover(p: Float) {
         val area = page.artArea
         val box = page.artBox
+        // A full cover is the mini player's whole small one at first, and melts into the page as it gets there.
+        area.open = PlayerSheetPose.smoothstep(0.15f, 1f, p)
         val w = box.width.toFloat()
         val h = box.height.toFloat()
         if (p >= 1f || !measured || w <= 0f || h <= 0f) {

@@ -16,6 +16,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.fahadali.onemusic.ui.common.FrostTone
 import com.fahadali.onemusic.ui.player.now.ArtworkTint
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -137,7 +138,7 @@ object WidgetArt {
         return mean(pixels) ?: EMPTY
     }
 
-    /** Blurs [picture] from [top] down and lays the blur's own colour over it, as much of it as the ink needs to read everywhere on it. */
+    /** Blurs [picture] from [top] down and tones it as One UI does, in the clearest of its steps the ink reads everywhere on. */
     private fun frost(picture: Bitmap, top: Int, white: Boolean): Strip {
         val w = picture.width
         val h = picture.height - top
@@ -148,25 +149,19 @@ object WidgetArt {
         val sh = small.height
         var pixels = IntArray(sw * sh).also { small.getPixels(it, 0, sw, 0, 0, sw, sh) }
         repeat(3) { pixels = blurred(blurred(pixels, sw, sh), sh, sw) }
-        val own = mean(pixels) ?: EMPTY
-        val (colour, ink, share) = strip(pixels, own, white)
-        for (i in pixels.indices) pixels[i] = ArtworkTint.blend(pixels[i], colour, share) or OPAQUE
+        val ink = tone(pixels, white)
         val frosted = Bitmap.createBitmap(pixels, sw, sh, Bitmap.Config.ARGB_8888)
         Canvas(picture).drawBitmap(frosted, null, Rect(0, top, w, top + h), Paint(Paint.FILTER_BITMAP_FLAG))
-        return Strip(mean(pixels) ?: colour, ink)
+        return Strip(mean(pixels) ?: EMPTY, ink)
     }
 
-    /** The colour over [pixels], which are [own] on the whole, the ink on it, and how much of the colour there is: enough for 4.5:1 on every one. */
-    internal fun strip(pixels: IntArray, own: Int, white: Boolean): Triple<Int, Int, Float> {
+    /** Tones [pixels] for [white] words or near-black ones, whose colour comes back: 4.5:1 on every one of them (the thickest step has it on any picture). */
+    internal fun tone(pixels: IntArray, white: Boolean): Int {
         val ink = if (white) WidgetColours.WHITE else WidgetColours.INK
-        val away = if (white) OPAQUE else 0xFFFFFFFF.toInt()
-        var colour = ArtworkTint.blend(own, away, 0.1f) or OPAQUE
-        var share = FROST_LEAST
-        while (share < FROST_MOST && pixels.any { ArtworkTint.contrast(ink, ArtworkTint.blend(it, colour, share) or OPAQUE) < ArtworkTint.TEXT_CONTRAST }) {
-            share += 0.02f
-            colour = ArtworkTint.blend(colour, away, 0.06f) or OPAQUE
-        }
-        return Triple(colour, ink, share)
+        val steps = if (white) FrostTone.DARK else FrostTone.LIGHT
+        val tone = steps.firstOrNull { step -> pixels.all { ArtworkTint.contrast(ink, step.on(it)) >= ArtworkTint.TEXT_CONTRAST } } ?: steps.last()
+        for (i in pixels.indices) pixels[i] = tone.on(pixels[i])
+        return ink
     }
 
     /** Each row of [pixels] ([w] × [h]) averaged over its neighbours, and the picture turned on its side: twice is both ways. */
@@ -239,11 +234,9 @@ object WidgetArt {
     /** Under a cover with holes in it. */
     private const val EMPTY = 0xFF2A2A2E.toInt()
 
-    /** The frosted foot: how wide it is blurred at (up to twice this), how far, and how much of its colour lies over the blur. */
+    /** The frosted foot: how wide it is blurred at (up to twice this), and how far. */
     private const val FROST_PX = 36
     private const val FROST_REACH = 4
-    private const val FROST_LEAST = 0.45f
-    private const val FROST_MOST = 0.9f
 
     /** White goes on a foot darker than this, near-black on the rest. */
     private const val WHITE_BELOW = 0.3f

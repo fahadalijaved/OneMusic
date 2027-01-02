@@ -63,6 +63,10 @@
             android:summary="@string/player_large_cover_summary"
             android:title="@string/player_large_cover" />
         <SwitchPreferenceCompat
+            android:key="player_full_cover"
+            android:summary="@string/player_full_cover_summary"
+            android:title="@string/player_full_cover" />
+        <SwitchPreferenceCompat
             android:key="song_light"
             android:summary="@string/player_song_light_summary"
             android:title="@string/player_song_light" />

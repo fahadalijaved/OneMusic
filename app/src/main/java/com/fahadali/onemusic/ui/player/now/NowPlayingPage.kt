@@ -91,7 +91,7 @@ class NowPlayingPage(
 
     /** The cover's box, and the frame around it that the panel moves while the cover flies. */
     val artBox: View = root.findViewById(R.id.np_art_box)
-    val artArea: View = root.findViewById(R.id.np_art_area)
+    val artArea: CoverArea = root.findViewById(R.id.np_art_area)
     private val bar: View = root.findViewById(R.id.np_bar)
     private val controls: PlacedLayout = root.findViewById(R.id.np_controls)
 
@@ -175,6 +175,7 @@ class NowPlayingPage(
                 lyrics.onVideoShown(showing) // Lyrics
                 queue.onVideoShown(showing)
                 pauseTo(animate())
+                fillTo(animate())
                 updateAwake()
             }
             it.onVideoWaits = { late, told ->
@@ -206,10 +207,20 @@ class NowPlayingPage(
     )
 
     /** The light a new song's cover comes in (Settings > Player > Light on song change). */
-    private val songLight = SongLight(artArea as ViewGroup, artBox as ViewGroup, art)
+    private val songLight = SongLight(artArea, artBox as ViewGroup, art)
 
     private fun onCoverPlaced(scale: Float, cornered: Float) {
-        restRadius = PlayerSheetPose.lerp(ownRadius, headRadius, cornered)
+        // A full cover has neither corners nor an edge, and melts into the page; small beside the lyrics it is a cover like any other.
+        val places = page.places
+        val full = places?.full ?: 0f
+        restRadius = PlayerSheetPose.lerp(ownRadius * (1f - full), headRadius, cornered)
+        val line = (255 * (1f - full * (1f - cornered))).toInt()
+        coverEdge.alpha = line
+        besideEdge.alpha = line
+        // Nor has one that isn't there a ground of its own: a song without a cover comes in as its note on the page alone.
+        artBox.background?.alpha = line
+        besideBox.background?.alpha = line
+        if (places != null) artArea.melt(places.cover, places.melt, full * (1f - cornered))
         if (posedOpen && scale > 0f) shapeCover(restRadius, scale)
     }
 
@@ -223,6 +234,11 @@ class NowPlayingPage(
     private val pausing = Fade { covers.paused = it; placeWords() }
 
     /** The paused cover and its title, or the playing one's; a music video keeps its size. */
+    /** The full cover, for a song that has one and is not showing its video. */
+    private val filling = Fade { page.fullShare = it }
+
+    private fun fillTo(animate: Boolean) = filling.to(if (!videoShown && !state.artUri.isNullOrBlank()) 1f else 0f, if (animate) PAUSE_MS else 0L)
+
     private fun pauseTo(animate: Boolean) = pausing.to(if (state.playing || videoShown) 0f else 1f, if (animate) PAUSE_MS else 0L)
 
     /** The song's name: under the cover, or, with the lyrics up in a column, in the row beside the small one. */
@@ -233,13 +249,20 @@ class NowPlayingPage(
         val beside = places.headed == 0f && page.large && places.info.top < minOf(
             places.options.top, places.transport.top, places.seek.top, places.status.top, places.volume?.top ?: Float.MAX_VALUE,
         )
-        val lift = if (beside) (places.info.top - places.bar.bottom) * 0.5f * (1f - taken) else 0f
+        val lift = if (beside) (places.info.top - places.bar.bottom) * 0.5f * (1f - taken) * (1f - places.full) else 0f
         info.translationY = (places.infoPaused.top - places.info.top) * pausing.value - lift
         // Sideways they stand higher than over the seek bar, and make way for the lyrics as those come.
         val rest = (places.optionsPaused.top - places.options.top) * pausing.value
         options.translationY = rest + (places.optionsLow - places.options.top - rest) * taken * places.headed
         info.alpha = (1f - PlayerSheetPose.smoothstep(0f, INFO_GONE, taken) * places.headed) * (1f - titleTaken * places.headed) * pageOpen
         info.visibility = if (info.alpha > 0f && settings[Keys.PLAYER_TITLE]) View.VISIBLE else View.INVISIBLE
+        // The heart beside the title goes up to the small cover's row with the song's name.
+        places.heart?.let {
+            heart.translationY = info.translationY + (places.head.centerY - it.centerY - info.translationY) * taken * places.headed
+            heart.alpha = (1f - titleTaken * places.headed) * pageOpen
+            heart.visibility = if (heart.alpha > 0f) View.VISIBLE else View.INVISIBLE
+            hearts.translationY = heart.translationY
+        }
         head.alpha = PlayerSheetPose.smoothstep(HEAD_FROM, 1f, taken) * places.headed * pageOpen
         head.visibility = if (head.alpha > 0f) View.VISIBLE else View.INVISIBLE
         // A long name runs through once it is there.
@@ -256,6 +279,7 @@ class NowPlayingPage(
     private fun onPlaced(places: PlayerPlaces) {
         // Between the times it is level with them.
         status.lineHeight = if (places.statusAlone) 0 else elapsed.lineHeight
+        artArea.veil(veil, places.bar.bottom + places.bar.height / 2f)
         covers.put(places)
         lyrics.onPlaced(places, page.queueShare) // Lyrics
         queue.onPlaced(places)
@@ -730,11 +754,16 @@ class NowPlayingPage(
         if (covers.taken > 0f || covers.hidden > 0f || covers.landing || leftByKey != null) return false
         val places = page.places ?: return false
         val cover = if (pausing.value >= 0.5f) places.coverPaused else places.cover
-        return cover.height > 0f && x >= places.pane.left && x <= places.pane.right && y >= cover.top && y <= cover.bottom
+        val bottom = if (places.full > 0f) places.touch.bottom else cover.bottom
+        return cover.height > 0f && x >= places.pane.left && x <= places.pane.right && y >= cover.top && y <= bottom
     }
+
+    /** The veil under the bar's icons while full covers are swiped; it goes as the page takes the new cover's colours. */
+    private val veiling = Fade { artArea.swiped = it }
 
     fun onSwipeStart(): Boolean {
         if (state.song == null) return false
+        veiling.to(1f, if (animate()) PAUSE_MS / 2 else 0L)
         covers.begin(state.beside(next = true), state.beside(next = false))
         return true
     }
@@ -744,6 +773,7 @@ class NowPlayingPage(
     fun onSwipeEnd(total: Float, velocity: Float, cancelled: Boolean) {
         val beside = if (cancelled) null else covers.meant(total, velocity, flick)
         if (beside == null) {
+            veiling.to(0f, if (animate()) PAUSE_MS else 0L)
             covers.cancel()
             return
         }
@@ -751,6 +781,7 @@ class NowPlayingPage(
         val from = state.song?.key
         // The next cover comes to rest first; then the player goes to its song, and the words change with that.
         covers.finish(beside) { picture ->
+            veiling.to(0f, if (animate()) PAUSE_MS * 2 else 0L)
             if (state.song?.key != from) return@finish
             leftByKey = from
             root.removeCallbacks(stayedPut)
@@ -791,6 +822,7 @@ class NowPlayingPage(
             updateSeek()
         }
         pauseTo(animate = animate && old.playing != state.playing)
+        fillTo(animate)
         bound = true
     }
 
@@ -821,6 +853,9 @@ class NowPlayingPage(
     private fun neutralFrost(): Frost.Result =
         Frost.neutral(ThemeColors.attr(activity, android.R.attr.colorBackground) or OPAQUE, dark())
 
+    /** What a full cover has over its upper edge, under the bar's icons. */
+    private var veil = 0
+
     /** A new cover's small pixels ([size] square; none: no cover): its frost is worked out off the main thread, then shown. */
     private fun onCover(pixels: IntArray, size: Int) {
         frostJob?.cancel()
@@ -830,6 +865,8 @@ class NowPlayingPage(
             val result = withContext(Dispatchers.Default) {
                 if (pixels.isEmpty()) Frost.neutral(background, systemDark) else Frost.fromCover(pixels, size, size, systemDark)
             }
+            veil = withContext(Dispatchers.Default) { CoverArea.veilFor(pixels, size, Frost.textOn(result.dark)) }
+            page.places?.let { artArea.veil(veil, it.bar.bottom + it.bar.height / 2f) }
             showFrost(result)
         }
     }

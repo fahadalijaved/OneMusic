@@ -13,7 +13,7 @@ import com.fahadali.onemusic.R
 import com.fahadali.onemusic.ui.common.ThemeColors
 
 /**
- * Now Playing's title and artist, centred under the cover. Lines too long for their place run by for as long as they show. The title
+ * Now Playing's title and artist, centred under the cover, or at the start over the buttons with a full one ([lean]). Lines too long for their place run by for as long as they show. The title
  * leads to the song's album and the artist to their page, where it has them ([setLinks]).
  */
 class SongInfoView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
@@ -42,6 +42,19 @@ class SongInfoView @JvmOverloads constructor(context: Context, attrs: AttributeS
         artist.isSelected = runs
     }
 
+    /** How far the lines have gone from the middle to the start (0..1). */
+    var lean = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            leanLines()
+        }
+
+    private fun leanLines() {
+        val way = if (layoutDirection == LAYOUT_DIRECTION_RTL) 1f else -1f
+        for (line in listOf(title, artist)) line.translationX = way * lean * (width - line.width) / 2f
+    }
+
     /** Only what is new: the same words set again would start a long title's run from its beginning. */
     private fun put(line: TextView, words: String) {
         if (line.text.toString() != words) line.text = words
@@ -66,6 +79,7 @@ class SongInfoView @JvmOverloads constructor(context: Context, attrs: AttributeS
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         super.onLayout(changed, l, t, r, b)
+        leanLines()
         // The artist is a low line: what is free under it is its to touch too, across the whole width.
         if (changed || touchDelegate == null) touchDelegate = TouchDelegate(Rect(0, artist.top, width, height), artist)
     }

@@ -226,11 +226,19 @@ class MusicWidgetsTest {
         // Whichever ink the whole cover asked for.
         for (white in listOf(true, false)) for (p in pictures) {
             val pixels = p.toIntArray()
-            val (colour, ink, share) = WidgetArt.strip(pixels, WidgetArt.mean(pixels)!!, white)
-            for (px in pixels) {
-                val seen = com.fahadali.onemusic.ui.player.now.ArtworkTint.blend(px, colour, share) or 0xFF000000.toInt()
-                assertTrue("$p", com.fahadali.onemusic.ui.player.now.ArtworkTint.contrast(ink, seen) >= 4.5)
-            }
+            val ink = WidgetArt.tone(pixels, white)
+            for (px in pixels) assertTrue("$p", com.fahadali.onemusic.ui.player.now.ArtworkTint.contrast(ink, px) >= 4.5)
+        }
+    }
+
+    /** What a blur greys out comes back: the foot is as full of colour as the picture, or fuller. */
+    @Test
+    fun theFootKeepsTheCoversColour() {
+        fun fullness(c: Int) = FloatArray(3).also { android.graphics.Color.colorToHSV(c, it) }[1]
+        for (c in intArrayOf(0xFF6A5A78.toInt(), 0xFF7A6250.toInt(), 0xFF3F5A66.toInt())) {
+            val px = intArrayOf(c)
+            WidgetArt.tone(px, white = true)
+            assertTrue(Integer.toHexString(px[0]), fullness(px[0]) > fullness(c))
         }
     }
 

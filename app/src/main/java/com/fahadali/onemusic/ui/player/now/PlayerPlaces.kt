@@ -41,6 +41,20 @@ data class Box(val left: Float, val top: Float, val right: Float, val bottom: Fl
     fun mirrored(width: Float) = Box(width - right, top, width - left, bottom)
 }
 
+/**
+ * How a cover that fills its side of the page melts into the page's frost, in pixels: it is all there inside [solid], and nothing of it is
+ * left at the edges of [gone]. Where the two have the same edge it simply goes on to there.
+ */
+data class Melt(val solid: Box, val gone: Box) {
+    fun toward(other: Melt, t: Float) = if (t <= 0f) this else if (t >= 1f) other else Melt(solid.toward(other.solid, t), gone.toward(other.gone, t))
+    fun mirrored(width: Float) = Melt(solid.mirrored(width), gone.mirrored(width))
+
+    companion object {
+        /** Nothing of [cover] melts: it ends at its own edges, and from there a melt grows into it. */
+        fun none(cover: Box) = Melt(cover, cover)
+    }
+}
+
 /** The window the page stands in, in pixels: its size, what the system's bars take of its sides, and Android's names for it. */
 data class PageWindow(
     val width: Float,
@@ -111,7 +125,18 @@ data class PlayerPlaces(
     val queue: Box,
     /** How much of the lyrics' head there is: 1 in a column, 0 with the cover beside the title, which stays where it is. */
     val headed: Float,
+    /** The heart beside the title (the full cover has it there); null: it is one of the small buttons. */
+    val heart: Box?,
+    /** How much of a full cover there is (0..1): the title stands at the start of its line as far as that. */
+    val full: Float,
+    val melt: Melt,
 ) {
+    /** Where a finger finds the cover: in its own column, and of a full one what is over the title. */
+    val touch: Box get() = Box(
+        pane.left, minOf(cover.top, coverPaused.top), pane.right,
+        maxOf(cover.bottom, coverPaused.bottom).let { if (full > 0f && headed > 0f) minOf(it, melt.gone.bottom, info.top) else it },
+    )
+
     /** The seek time may replace the action buttons only when they immediately precede the slider. */
     val actionsAboveSeek: Boolean get() = options.top < seek.top && transport.top !in options.top..<seek.top &&
         info.top !in options.top..<seek.top && status.top !in options.top..<seek.top &&
@@ -131,6 +156,8 @@ data class PlayerPlaces(
             head.toward(other.head, t), near.lyrics, near.lyricsCut, optionsLow + (other.optionsLow - optionsLow) * t,
             if (corner != null && other.corner != null) corner.toward(other.corner, t) else near.corner,
             queue.toward(other.queue, t), PlayerSheetPose.lerp(headed, other.headed, t),
+            if (heart != null && other.heart != null) heart.toward(other.heart, t) else near.heart,
+            PlayerSheetPose.lerp(full, other.full, t), melt.toward(other.melt, t),
         )
     }
 
@@ -139,20 +166,23 @@ data class PlayerPlaces(
         infoPaused.mirrored(width), column.mirrored(width), options.mirrored(width), optionsPaused.mirrored(width), seek.mirrored(width),
         elapsed.mirrored(width), remaining.mirrored(width), status.mirrored(width), statusAlone, transport.mirrored(width), volume?.mirrored(width),
         head.mirrored(width), lyrics.mirrored(width), lyricsCut, optionsLow, corner?.mirrored(width), queue.mirrored(width), headed,
+        heart?.mirrored(width), full, melt.mirrored(width),
     )
 
     companion object {
         /**
          * The places in [window], with the queue ([queueOpen]) at the start of a large screen. [infoHeight]: the title and the artist as
          * they are; [headHeight]: the row over the lyrics. [withVolume]: the volume bar is there. [largeCover]: the cover takes what room there
-         * is, and stands in the middle of it; else it is as large as One UI has it.
+         * is, and stands in the middle of it; else it is as large as One UI has it. [fullCover]: it fills its side of the page from edge to
+         * edge instead, the same while paused, and melts into the frost before the title, which stands right over the buttons; in a window
+         * too low for that it is as it was. [heartApart]: the heart stands beside the title.
          */
-        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean = true, order: List<PlayerRow> = PlayerRow.entries, withProgress: Boolean = true, largeCover: Boolean = false): PlayerPlaces {
-            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume, withStatus, order, withProgress, largeCover)
+        fun of(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean = true, order: List<PlayerRow> = PlayerRow.entries, withProgress: Boolean = true, largeCover: Boolean = false, fullCover: Boolean = false, heartApart: Boolean = false): PlayerPlaces {
+            val places = leftToRight(window.copy(rtl = false, left = if (window.rtl) window.right else window.left, right = if (window.rtl) window.left else window.right), infoHeight, headHeight, queueOpen, withVolume, withStatus, order, withProgress, largeCover, fullCover, heartApart)
             return if (window.rtl) places.mirrored(window.width) else places
         }
 
-        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean, order: List<PlayerRow>, withProgress: Boolean, largeCover: Boolean): PlayerPlaces {
+        private fun leftToRight(window: PageWindow, infoHeight: Float, headHeight: Float, queueOpen: Boolean, withVolume: Boolean, withStatus: Boolean, order: List<PlayerRow>, withProgress: Boolean, largeCover: Boolean, fullCover: Boolean, heartApart: Boolean): PlayerPlaces {
             val w = window.width
             val h = window.height
             val large = window.large
@@ -315,10 +345,10 @@ data class PlayerPlaces(
                 }
                 small *= size / usual
             }
-            val cover: Box
-            val coverPaused: Box
-            val infoTop: Float
-            val infoPausedTop: Float
+            var cover: Box
+            var coverPaused: Box
+            var infoTop: Float
+            var infoPausedTop: Float
             if (beside) {
                 val x = (start + COVER_START * w + middle) / 2f
                 val y = (window.top + foot) / 2f
@@ -348,8 +378,33 @@ data class PlayerPlaces(
                 infoTop = if (size > 0f) cover.bottom + gap else maxOf(bar.bottom, minOf(from, lowest - infoHeight))
                 infoPausedTop = if (size > 0f) minOf(coverPaused.bottom + 0.034f * h, maxOf(infoTop, lowest - infoHeight)) else infoTop
             }
-            val across = (1 - WORDS) / 2f * (end - columnStart)
-            fun info(top: Float) = Box(columnStart + across, top, end - across, top + infoHeight)
+            val heartEnd = rowEnd - ends + dp(HEART_OVER_DP)
+            var full = 0f
+            var melt = Melt.none(cover)
+            if (fullCover) {
+                val low = if (titleAtCover) maxOf(bar.bottom, lowest - titleRoom - dp(if (compact) 4f else TITLE_OVER_DP)) else lowest
+                val from = if (besideQueue) FULL_BESIDE_QUEUE * w else 0f
+                val to = if (beside) FULL_BESIDE * w else w
+                val until = if (beside) h else minOf(FULL_HEIGHT * (to - from), low + titleRoom / 2f)
+                if (beside || until >= dp(FULL_LEAST_DP)) {
+                    full = 1f
+                    val all = maxOf(to - from, until)
+                    cover = square((from + to) / 2f, (until - all) / 2f, all)
+                    coverPaused = cover
+                    infoTop = low
+                    infoPausedTop = low
+                    melt = Melt(
+                        Box(
+                            if (besideQueue) from + FULL_START * w else from, 0f,
+                            if (beside) FULL_SOLID_BESIDE * to else to, if (beside) h else FULL_SOLID * until,
+                        ),
+                        Box(from, 0f, to, until),
+                    )
+                }
+            }
+            val across = maxOf((1 - WORDS) / 2f * (end - columnStart), if (heartApart) end - heartEnd + dp(HEART_DP) else 0f)
+            fun info(top: Float) = if (full == 0f) Box(columnStart + across, top, end - across, top + infoHeight)
+            else Box(rowStart + ends, top, if (heartApart) heartEnd - dp(HEART_DP) else rowEnd - ends, top + infoHeight)
             val info = info(if (titleAtCover) infoTop else titleTop)
             val infoPaused = if (titleAtCover) info(infoPausedTop) else info
             // In landscape only the first row has room to move toward the artist.
@@ -401,6 +456,8 @@ data class PlayerPlaces(
                 volume = volume, head = head, lyrics = lyrics, lyricsCut = if (beside) lyrics.height else (list - lyrics.top).coerceAtLeast(0f),
                 optionsLow = if (beside) options.top else maxOf(options.top, actionTop),
                 corner = corner, queue = queue, headed = if (beside) 0f else 1f,
+                heart = if (heartApart) Box(heartEnd - dp(HEART_DP), info.centerY - dp(HEART_DP) / 2f, heartEnd, info.centerY + dp(HEART_DP) / 2f) else null,
+                full = full, melt = melt,
             )
         }
 
@@ -427,6 +484,23 @@ data class PlayerPlaces(
 
         /** Free over the larger cover and under its artist, unless the usual cover has less. */
         private const val LARGE_COVER_CLEAR_DP = 12f
+
+        /**
+         * The full cover: how high it is for its width, which part of it is all there before it melts, and where it ends beside the buttons
+         * and begins beside the queue (and how long it takes to be all there), as parts of the window's width. With less height than this it is not there.
+         */
+        private const val FULL_HEIGHT = 1.14f
+        private const val FULL_SOLID = 0.62f
+        private const val FULL_SOLID_BESIDE = 0.66f
+        private const val FULL_BESIDE = 0.51f
+        private const val FULL_BESIDE_QUEUE = 0.4f
+        private const val FULL_START = 0.14f
+        private const val FULL_LEAST_DP = 200f
+
+        /** Its title is this far over the first row; the heart beside it, as large to touch as any button, ends over the seek bar's end. */
+        private const val TITLE_OVER_DP = 14f
+        private const val HEART_DP = 48f
+        private const val HEART_OVER_DP = 14f
 
         /** The paused cover is no smaller; and one with less room than this is not there at all. */
         private const val SMALLEST_DP = 136f

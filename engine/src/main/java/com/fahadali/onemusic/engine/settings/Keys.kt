@@ -241,6 +241,9 @@ object Keys {
 
     val PLAYER_ROUNDED = BooleanKey("player_rounded", false)
     val PLAYER_LARGE_COVER = BooleanKey("player_large_cover", false)
+
+    /** The cover fills its side of Now Playing from edge to edge and melts into the frost; never together with [PLAYER_LARGE_COVER]. */
+    val PLAYER_FULL_COVER = BooleanKey("player_full_cover", false)
     val PLAYER_ORDER = StringListKey("player_order", emptyList())
     val PLAYER_TITLE = BooleanKey("player_title", true)
     val PLAYER_INFO = BooleanKey("player_info", true)
@@ -258,7 +261,7 @@ object Keys {
     val PLAYER_GESTURES = BooleanKey("player_gestures", true)
 
     val playerSwitches = listOf(PLAYER_FORMAT, PLAYER_STREAM, PLAYER_MODES, PLAYER_VIDEO, MOVING_BACKGROUND, PLAYER_GESTURES)
-    val playerOptions = listOf(PLAYER_ROUNDED, PLAYER_LARGE_COVER, PLAYER_TITLE, PLAYER_INFO, PLAYER_FAVOURITE, PLAYER_ACTIONS, PLAYER_PROGRESS, PLAYER_PLAYBACK, PLAYER_VOLUME) + playerSwitches
+    val playerOptions = listOf(PLAYER_ROUNDED, PLAYER_LARGE_COVER, PLAYER_FULL_COVER, PLAYER_TITLE, PLAYER_INFO, PLAYER_FAVOURITE, PLAYER_ACTIONS, PLAYER_PROGRESS, PLAYER_PLAYBACK, PLAYER_VOLUME) + playerSwitches
 
     /** Search is a round button beside the mini player (on a narrow screen in place of its queue button), and not at the top. */
     val SEARCH_AT_BOTTOM = BooleanKey("search_at_bottom", false)

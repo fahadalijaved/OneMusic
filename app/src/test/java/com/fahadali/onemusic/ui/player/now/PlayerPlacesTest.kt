@@ -63,6 +63,40 @@ class PlayerPlacesTest {
     }
 
     @Test
+    fun aFullCoverFillsItsSideAndMeltsBeforeTheButtons() {
+        fun full(w: PageWindow, queue: Boolean = false, volume: Boolean = true) = PlayerPlaces.of(w, 44f, 60f, queue, volume, fullCover = true, heartApart = true)
+        val phone = full(coverScreen)
+        assertEquals(1f, phone.full, 0f)
+        assertTrue("from edge to edge, and behind the status bar", phone.cover.left <= 0f && phone.cover.right >= 411f && phone.cover.top <= 0f)
+        assertEquals("it keeps still while paused", phone.cover, phone.coverPaused)
+        assertEquals(phone.info, phone.infoPaused)
+        assertTrue("whole under the bar, gone before the title", phone.melt.solid.bottom > phone.bar.bottom && phone.melt.gone.bottom <= phone.info.top)
+        assertEquals("the heart is level with the title", phone.info.centerY, phone.heart!!.centerY, 0.01f)
+        val windows = listOf(
+            coverScreen, window(384f, 832f, 384), window(393f, 720f, 393, rtl = true), window(360f, 560f, 360), window(411f, 420f, 411), window(891f, 411f, 411),
+            window(841f, 701f, 701), window(701f, 841f, 701), window(841f, 701f, 701, rtl = true), window(1280f, 800f, 800), window(800f, 1280f, 800),
+        )
+        for (w in windows) for (queue in listOf(false, true)) for (volume in listOf(false, true)) {
+            val p = full(w, queue, volume)
+            val usual = places(w, queue, volume)
+            val where = "$w queue $queue volume $volume: $p"
+            assertEquals(where, usual.transport, p.transport)
+            val heart = p.heart!!
+            assertTrue(where, heart.left >= p.column.left && heart.right <= p.column.right)
+            assertTrue(where, heart.left >= p.info.right - 0.1f || heart.right <= p.info.left + 0.1f)
+            if (p.full == 0f) {
+                assertEquals(where, usual.cover, p.cover)
+                continue
+            }
+            assertEquals(where, p.cover.width, p.cover.height, 0.01f)
+            assertTrue(where, p.cover.left <= p.melt.gone.left + 0.01f && p.cover.right >= p.melt.gone.right - 0.01f && p.cover.bottom >= p.melt.gone.bottom - 0.01f)
+            assertTrue(where, p.info.top >= p.bar.bottom && p.info.bottom <= minOf(p.options.top, p.seek.top))
+            assertTrue(where, p.melt.gone.bottom <= p.info.centerY + 0.01f || w.landscape && !(w.large && queue))
+        }
+        assertEquals("no room for it in a low window", 0f, full(window(411f, 420f, 411)).full, 0f)
+    }
+
+    @Test
     fun theTitleIsRightUnderTheCoverAndComesAlongWithIt() {
         val p = places(coverScreen)
         assertEquals(p.cover.bottom + 24f, p.info.top, 0.5f)

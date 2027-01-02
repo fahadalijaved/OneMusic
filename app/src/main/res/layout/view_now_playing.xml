@@ -17,7 +17,7 @@
         android:layout_height="match_parent"
         android:clipChildren="false">
 
-        <com.fahadali.onemusic.ui.player.now.PlacedLayout
+        <com.fahadali.onemusic.ui.player.now.CoverArea
             android:id="@+id/np_art_area"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
@@ -71,7 +71,7 @@
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop" />
             </FrameLayout>
-        </com.fahadali.onemusic.ui.player.now.PlacedLayout>
+        </com.fahadali.onemusic.ui.player.now.CoverArea>
 
         <com.fahadali.onemusic.ui.player.now.SongInfoView
             android:id="@+id/np_info"

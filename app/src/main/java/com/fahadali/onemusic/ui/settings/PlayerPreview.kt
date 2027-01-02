@@ -27,6 +27,7 @@ import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.sound.SoundRuntime
 import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.player.motion.PlayPauseDrawable
+import com.fahadali.onemusic.ui.player.now.CoverArea
 import com.fahadali.onemusic.ui.player.now.Frost
 import com.fahadali.onemusic.ui.player.now.FrostDrawable
 import com.fahadali.onemusic.ui.player.now.InfoSong
@@ -84,6 +85,9 @@ class PlayerPreview(context: Context, attrs: AttributeSet?) : FrameLayout(contex
         val pixels = IntArray(64 * 64)
         cover.toBitmap(64, 64).getPixels(pixels, 0, 64, 0, 0, 64, 64)
         frost.show(Frost.fromCover(pixels, 64, 64, systemDark = true), animate = false)
+        // The full cover melts into the page here as it does in the player.
+        page.fullShare = 1f
+        page.onPlaced = { page.findViewById<CoverArea>(R.id.np_art_area).melt(it.cover, it.melt, it.full) }
         player.background = frost
         page.findViewById<SongInfoView>(R.id.np_info).apply {
             show(InfoSong("preview", context.getString(R.string.player_preview_title), context.getString(R.string.player_preview_artist)))
