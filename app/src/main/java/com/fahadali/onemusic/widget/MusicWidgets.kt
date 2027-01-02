@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.widget
 
+import android.animation.ValueAnimator
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
@@ -7,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
 import android.text.BidiFormatter
@@ -22,7 +24,9 @@ import com.fahadali.onemusic.graph
 import com.fahadali.onemusic.ui.player.queue.QueueActivity
 import com.fahadali.onemusic.ui.shell.MainActivity
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import dev.oneuiproject.oneui.R as OneUiR
@@ -87,41 +91,75 @@ object MusicWidgets {
             covers.forEach { launch { WidgetArt.load(context, state.artworkUrl, it.widthPx, it.heightPx, it.corner, strip = it.strip) } }
             queue.forEach { launch { WidgetArt.load(context, it, small, small, ROW_COVER_CORNER, keepColour = false) } }
         }
-        if (covers.size + queue.size > 0 && withTimeoutOrNull(QUICK_ART_MS) { loadAll() } == null) {
+        if (covers.size + queue.size > 0) coroutineScope {
+            val loading = launch { loadAll() }
+            if (withTimeoutOrNull(QUICK_ART_MS) { loading.join() } != null) return@coroutineScope
+            // The last song's cover stands a moment more, to slide away when the new one is there.
+            val standing = if (slides()) turns.standing(state) else null
+            if (standing != null) {
+                updateNow(context, state, targets, standing = standing)
+                if (withTimeoutOrNull(STANDING_MS) { loading.join() } != null) return@coroutineScope
+            }
             // In the last song's colour meanwhile.
             updateNow(context, state, targets, colour = WidgetArt.lastColour)
-            loadAll()
         }
         updateNow(context, state, targets)
+        // The next song's too, so that it is there when it is asked for.
+        val next = state.upNext.firstOrNull()?.art
+        if (slides() && state.playing && covers.isNotEmpty() && next != null && next != state.artworkUrl) {
+            context.graph.appScope.launch {
+                covers.forEach { WidgetArt.load(context, next, it.widthPx, it.heightPx, it.corner, keepColour = false, strip = it.strip) }
+            }
+        }
+    }
+
+    private val turns = CoverTurns()
+
+    /** Draws the widgets once more when a cover has slid, without the one that left. */
+    private var settling: Job? = null
+
+    /** From Android 12 a part of a widget that is drawn again stays what it is, so a slide goes on; and not with the phone's animations off. */
+    private fun slides(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && ValueAnimator.areAnimatorsEnabled()
+
+    private fun settle(context: Context, turn: CoverTurns.Turn) {
+        settling?.cancel()
+        val app = context.applicationContext
+        settling = app.graph.appScope.launch {
+            delay(SETTLED_MS)
+            if (turns.settled(turn)) updateNow(app, WidgetStore.nowPlaying(app))
+        }
     }
 
     /**
      * Redraws [ids] (every music widget when null) with [state] at once, with the covers already loaded (none are loaded); one that is
-     * not there yet leaves the card [colour].
+     * not there yet leaves the card [colour], or is stood in for by the one at [standing].
      */
-    fun updateNow(context: Context, state: NowPlaying, ids: IntArray? = null, colour: Int? = null) {
+    fun updateNow(context: Context, state: NowPlaying, ids: IntArray? = null, colour: Int? = null, standing: String? = null) {
         val manager = AppWidgetManager.getInstance(context)
+        val turn = if (standing != null) null else turns.to(state, slides())
         val wallpaper = WidgetWallpaper.colour(context)
         for (id in ids ?: ids(context, manager)) {
             val sizes = sizes(context, manager, id)
             val look = WidgetStore.look(context, id)
-            val views = views(context, state, look, sizes, wallpaper, colour) { size ->
-                cachedCover(context, state.artworkUrl, size, state.upNext.size, full(look, size, state))
+            fun cover(url: String?, size: Size) = cachedCover(context, url, size, state.upNext.size, full(look, size, state))
+            val views = views(context, state, look, sizes, wallpaper, colour, slide = { size -> turn?.let { Slide(it.number, it.back, cover(it.from, size)?.bitmap) } }) { size ->
+                cover(standing ?: state.artworkUrl, size)
             }
             runCatching { manager.updateAppWidget(id, views) }
         }
+        if (turn != null) settle(context, turn)
     }
 
     /**
      * The widget's views for every size in [sizes]: one layout per size on Android 12 and later (the launcher picks as it shows the
      * widget), the size of the current orientation before.
      */
-    fun views(context: Context, state: NowPlaying, look: WidgetLook, sizes: List<Size>, wallpaper: Int? = null, colour: Int? = null, art: (Size) -> WidgetArt.Art?): RemoteViews {
+    fun views(context: Context, state: NowPlaying, look: WidgetLook, sizes: List<Size>, wallpaper: Int? = null, colour: Int? = null, slide: (Size) -> Slide? = { null }, art: (Size) -> WidgetArt.Art?): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && sizes.size > 1) {
-            return RemoteViews(sizes.associate { size -> SizeF(size.widthDp.toFloat(), size.heightDp.toFloat()) to build(context, state, look, size, art(size), wallpaper, colour) })
+            return RemoteViews(sizes.associate { size -> SizeF(size.widthDp.toFloat(), size.heightDp.toFloat()) to build(context, state, look, size, art(size), wallpaper, colour, slide(size)) })
         }
         val size = sizes.first()
-        return build(context, state, look, size, art(size), wallpaper, colour)
+        return build(context, state, look, size, art(size), wallpaper, colour, slide(size))
     }
 
     /**
@@ -166,6 +204,9 @@ object MusicWidgets {
     /** A cover's box: its size in px, its corner radius as a share of its short side, and the share of its height that is the frosted foot. */
     data class Cover(val widthPx: Int, val heightPx: Int, val corner: Float, val strip: Float = 0f)
 
+    /** The cover slides in, [back] from the left, and [from] leaves before it. Drawn again under the same [number] it goes on. */
+    class Slide(val number: Int, val back: Boolean, val from: Bitmap?)
+
     /** Whether the widget is all cover at [size]: a 2x2 set to it, with a song. */
     fun full(look: WidgetLook, size: Size, state: NowPlaying): Boolean = look.fullCover && look.showCover && size.form == WidgetForm.SMALL && !state.idle
 
@@ -206,9 +247,9 @@ object MusicWidgets {
 
     /**
      * One layout: [state] in [look] at [size], with the cover [art] (null: none, or not loaded; the card is [colour] then, if given), on
-     * a wallpaper that is mostly [wallpaper].
+     * a wallpaper that is mostly [wallpaper]. The cover comes in by [slide], if it is another song's.
      */
-    fun build(context: Context, state: NowPlaying, look: WidgetLook, size: Size, art: WidgetArt.Art?, wallpaper: Int? = null, colour: Int? = null): RemoteViews {
+    fun build(context: Context, state: NowPlaying, look: WidgetLook, size: Size, art: WidgetArt.Art?, wallpaper: Int? = null, colour: Int? = null, slide: Slide? = null): RemoteViews {
         val form = size.form
         val song = if (state.idle) null else art?.colour ?: colour
         val full = full(look, size, state)
@@ -266,6 +307,18 @@ object MusicWidgets {
                 if (form == WidgetForm.LARGE) R.drawable.widget_cover_placeholder_large else R.drawable.widget_cover_placeholder,
             )
             paint.tint(R.id.widget_cover, colours.secondary)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val slid = slide?.takeIf { cover != null }
+            v.removeAllViews(R.id.widget_cover_slide)
+            if (slid != null) {
+                val both = RemoteViews(context.packageName, if (slid.back) R.layout.widget_cover_slide_back else R.layout.widget_cover_slide_next)
+                both.setImageViewBitmap(R.id.widget_slide_from, slid.from)
+                both.setImageViewBitmap(R.id.widget_slide_to, cover)
+                v.addStableView(R.id.widget_cover_slide, both, slid.number)
+            }
+            v.setViewVisibility(R.id.widget_cover_slide, if (slid != null) View.VISIBLE else View.GONE)
+            if (slid != null) v.setViewVisibility(R.id.widget_cover, View.INVISIBLE) else if (!full) v.setViewVisibility(R.id.widget_cover, View.VISIBLE)
         }
         // The empty box in the card's own colour; under a picture nothing, or it would show past the picture's corners.
         if (!full) paint.backgroundTint(R.id.widget_cover_box, if (cover != null) WidgetColours.Shade(0, 0) else colours.coverFill)
@@ -533,6 +586,12 @@ object MusicWidgets {
 
     /** How long a redraw waits for its cover before drawing without it. */
     private const val QUICK_ART_MS = 600L
+
+    /** How long after that the last song's cover stands in for a new one that is still on its way. */
+    private const val STANDING_MS = 1_500L
+
+    /** A slide takes 400 ms (res/anim/widget_cover_in_next.xml), and the home screen a moment to begin it. */
+    private const val SETTLED_MS = 1_000L
 
     /** One UI Home's name for a widget's size, in the options it gives it. */
     private const val OPTION_ONE_UI_SIZE = "semWidgetSize"

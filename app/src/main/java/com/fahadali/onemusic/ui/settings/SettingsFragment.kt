@@ -22,6 +22,7 @@ import com.fahadali.onemusic.engine.account.AccountState
 import com.fahadali.onemusic.engine.playback.stream.StreamQuality
 import com.fahadali.onemusic.engine.settings.BooleanKey
 import com.fahadali.onemusic.engine.settings.DeviceKeys
+import com.fahadali.onemusic.engine.playback.PauseFade
 import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.engine.settings.ThemeModes
@@ -46,6 +47,7 @@ import com.fahadali.onemusic.ui.sound.SoundFragment
 import com.fahadali.onemusic.update.UpdateCenter
 import com.google.android.material.snackbar.Snackbar
 import dev.oneuiproject.oneui.ktx.setSummaryUpdatable
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -88,6 +90,7 @@ class SettingsFragment : SettingsPageFragment() {
         }
         switch("bluetooth_start", Keys.BLUETOOTH_STARTS_MUSIC)
         switch("autoplay", Keys.AUTOPLAY)
+        switch("home_show_videos", Keys.HOME_SHOW_VIDEOS)
         val preferSongs = switch("prefer_songs", Keys.PREFER_AUDIO_VERSIONS)
         watch {
             launch { followSleepTimer(sleepTimer) }
@@ -130,7 +133,14 @@ class SettingsFragment : SettingsPageFragment() {
             slide(MAX_CROSSFADE, { crossfadeLabel(ctx, it) }) { settings[Keys.CROSSFADE_SECONDS] = it }
         }
         switch("skip_silence", Keys.SKIP_SILENCE)
-        switch("pause_fade", Keys.PAUSE_FADE)
+        val fade = pref<ChoicePreference>("pause_fade").apply {
+            val names = listOf(R.string.settings_pause_fade_off, R.string.settings_pause_fade_short, R.string.settings_pause_fade_medium, R.string.settings_pause_fade_long)
+            offer(listOf(NO_FADE) + PauseFade.LENGTHS.map(Long::toString), names.map(::getString), fadeChoice()) { length ->
+                if (length != NO_FADE) settings[Keys.PAUSE_FADE_MS] = length.toInt()
+                settings[Keys.PAUSE_FADE] = length != NO_FADE
+            }
+        }
+        watch { combine(settings.flow(Keys.PAUSE_FADE), settings.flow(Keys.PAUSE_FADE_MS)) { _, _ -> fadeChoice() }.collect { fade.show(it) } }
         watch {
             launch { settings.flow(Keys.CROSSFADE_SECONDS).collect { crossfade.show(it) } }
             launch {
@@ -140,6 +150,10 @@ class SettingsFragment : SettingsPageFragment() {
             }
         }
     }
+
+    /** The fade that is on, or the offered one nearest to it. */
+    private fun fadeChoice(): String =
+        if (!settings[Keys.PAUSE_FADE]) NO_FADE else PauseFade.LENGTHS.minBy { abs(it - settings[Keys.PAUSE_FADE_MS]) }.toString()
 
     private fun player() {
         inflateScreen(R.xml.prefs_player)
@@ -164,17 +178,14 @@ class SettingsFragment : SettingsPageFragment() {
         switch("player_full_cover", Keys.PLAYER_FULL_COVER) { if (it) settings[Keys.PLAYER_LARGE_COVER] = false }
         switch("song_light", Keys.SONG_LIGHT)
         for (key in Keys.playerSwitches) switch(key.name, key)
-        val lyrics = destination("lyrics", Page.LYRICS)
         switch("mini_now_bar", Keys.MINI_NOW_BAR)
         switch("mini_light", Keys.MINI_LIGHT)
         switch("bar_matches_song", Keys.BAR_MATCHES_SONG)
         switch("lock_screen", Keys.LOCK_SCREEN_CONTROLS)
-        watch { settings.flow(Keys.LYRICS_SOURCES).collect { lyrics.summary = LyricsSettingsFragment.sourcesSummary(requireContext(), it) } }
     }
 
     private fun display() {
         inflateScreen(R.xml.prefs_display)
-        switch("home_show_videos", Keys.HOME_SHOW_VIDEOS)
         val darkMode = pref<ChoicePreference>("dark_mode").apply {
             offer(
                 listOf(ThemeModes.SYSTEM, ThemeModes.DARK, ThemeModes.LIGHT),
@@ -193,6 +204,11 @@ class SettingsFragment : SettingsPageFragment() {
                 true
             }
         }
+        switch("hide_short", Keys.FILTER_SHORT_AUDIO)
+        val hiddenFolders = pref<Preference>("hidden_folders").apply {
+            setSummaryUpdatable(true)
+            setOnPreferenceClickListener { showHiddenFolders(); true }
+        }
         pref<Preference>("language").apply {
             isVisible = AppLanguage.SUPPORTED.size > 1
             setSummaryUpdatable(true)
@@ -200,6 +216,13 @@ class SettingsFragment : SettingsPageFragment() {
         }
         watch {
             launch { settings.flow(Keys.THEME_MODE).collect { darkMode.show(it) } }
+            launch {
+                settings.flow(Keys.HIDDEN_FOLDERS).collect { folders ->
+                    hiddenFolders.summary =
+                        if (folders.isEmpty()) getString(R.string.storage_hidden_none)
+                        else resources.getQuantityString(R.plurals.storage_hidden_count, folders.size, folders.size)
+                }
+            }
             launch {
                 TabSettings(settings).flow.collect { arrangement ->
                     manageTabs.summary = arrangement.visible.joinToString(", ") { getString(it.labelRes) }
@@ -229,8 +252,6 @@ class SettingsFragment : SettingsPageFragment() {
                 true
             }
         }
-        switch("update_wifi", Keys.UPDATE_ON_WIFI)
-        switch("update_daily", Keys.UPDATE_CHECK)
         val appUpdate = destination("app_update", Page.UPDATE)
         watch {
             requireContext().graph.updates.state.collect { state ->
@@ -239,6 +260,27 @@ class SettingsFragment : SettingsPageFragment() {
             }
         }
     }
+
+    /** The hidden folders, each ticked: untick one to show its songs again. */
+    private fun showHiddenFolders() {
+        val folders = settings[Keys.HIDDEN_FOLDERS]
+        val builder = OneDialog(requireContext()).setTitle(R.string.storage_hidden_folders)
+        if (folders.isEmpty()) {
+            builder.setMessage(R.string.storage_hidden_empty).setPositiveButton(R.string.storage_done, null).show()
+            return
+        }
+        val kept = BooleanArray(folders.size) { true }
+        builder
+            .setMultiChoiceItems(folders.map(::readable).toTypedArray(), kept) { _, which, checked -> kept[which] = checked }
+            .setPositiveButton(R.string.storage_done) { _, _ ->
+                settings[Keys.HIDDEN_FOLDERS] = folders.filterIndexed { i, _ -> kept[i] }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** A folder's path as a person reads it: the phone's storage left out ("/Music/Rock"). */
+    private fun readable(path: String): String = path.removePrefix(PHONE_STORAGE).ifEmpty { "/" }
 
     private fun destination(row: String, page: Page, liveSummary: Boolean = true): Preference = pref<Preference>(row).apply {
         if (liveSummary) setSummaryUpdatable(true)
@@ -352,6 +394,8 @@ class SettingsFragment : SettingsPageFragment() {
         /** Play speed's steps: tenths, from 0.5x to 2x. The player's own sheet has finer ones; a speed between two steps is said as it is. */
         const val SPEED_STEPS = 15
         const val MAX_CROSSFADE = 12
+        private const val NO_FADE = "off"
+        private const val PHONE_STORAGE = "/storage/emulated/0"
 
         fun speedAt(step: Int): Float = (step + 5) / 10f
 

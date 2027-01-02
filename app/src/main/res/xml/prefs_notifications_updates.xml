@@ -8,18 +8,8 @@
         android:key="daily_brief"
         android:summary="@string/brief_summary"
         android:title="@string/brief_title" />
-    <!-- Its value: the version, or that there is a newer one. -->
+    <!-- Its value: the version, or that there is a newer one. What the app does by itself is in that page's menu. -->
     <Preference
         android:key="app_update"
         android:title="@string/update_title" />
-    <com.fahadali.onemusic.ui.settings.HeadingCategory android:title="@string/update_auto">
-        <SwitchPreferenceCompat
-            android:key="update_wifi"
-            android:summary="@string/update_wifi_summary"
-            android:title="@string/update_wifi" />
-        <SwitchPreferenceCompat
-            android:key="update_daily"
-            android:summary="@string/update_daily_summary"
-            android:title="@string/update_daily" />
-    </com.fahadali.onemusic.ui.settings.HeadingCategory>
 </PreferenceScreen>

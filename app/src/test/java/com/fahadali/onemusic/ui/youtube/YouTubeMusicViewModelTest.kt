@@ -38,7 +38,7 @@ import java.io.IOException
 
 /**
  * The YouTube Music tab's view model: the feed starts once the account is known (and again for another one), comes back with the
- * network, follows Show music videos, and plays songs named after the tab. Only settled states are checked (after
+ * network, follows Suggest music videos, and plays songs named after the tab. Only settled states are checked (after
  * [advanceUntilIdle]), never values on the way.
  */
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -54,7 +54,6 @@ class StorageFragment : SettingsPageFragment(), SettingsActivity.Busy {
         viewModelFactory { initializer { StorageViewModel(requireActivity().application) } }
     }
 
-    private lateinit var hiddenFolders: Preference
     private lateinit var cacheLimit: ChoicePreference
     private lateinit var cacheClear: Preference
     private lateinit var downloadsUsed: Preference
@@ -114,11 +113,6 @@ class StorageFragment : SettingsPageFragment(), SettingsActivity.Busy {
         row("clear_listening").setOnPreferenceClickListener { confirmClearListening(); true }
         bind("search_history", Keys.SEARCH_HISTORY_ENABLED)
         clearSearch = row("clear_search").apply { setOnPreferenceClickListener { viewModel.clearSearches(); true } }
-        bind("hide_short", Keys.FILTER_SHORT_AUDIO)
-        hiddenFolders = row("hidden_folders").apply {
-            setSummaryUpdatable(true)
-            setOnPreferenceClickListener { showHiddenFolders(); true }
-        }
         preferenceScreen.addBottomInset()
     }
 
@@ -129,13 +123,6 @@ class StorageFragment : SettingsPageFragment(), SettingsActivity.Busy {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 for ((row, key) in switches) launch { settings.flow(key).collect { row.isChecked = it } }
-                launch {
-                    settings.flow(Keys.HIDDEN_FOLDERS).collect { folders ->
-                        hiddenFolders.summary =
-                            if (folders.isEmpty()) getString(R.string.storage_hidden_none)
-                            else resources.getQuantityString(R.plurals.storage_hidden_count, folders.size, folders.size)
-                    }
-                }
                 launch {
                     DownloadsSettingsFragment.usage(requireContext().graph.downloadsPort).collect { (count, bytes) ->
                         downloadsUsed.summary = DownloadsSettingsFragment.usageSummary(requireContext(), count, bytes)
@@ -229,27 +216,6 @@ class StorageFragment : SettingsPageFragment(), SettingsActivity.Busy {
             .show()
     }
 
-    /** The hidden folders, each ticked: untick one to show its songs again. */
-    private fun showHiddenFolders() {
-        val folders = settings[Keys.HIDDEN_FOLDERS]
-        val builder = OneDialog(requireContext()).setTitle(R.string.storage_hidden_folders)
-        if (folders.isEmpty()) {
-            builder.setMessage(R.string.storage_hidden_empty).setPositiveButton(R.string.storage_done, null).show()
-            return
-        }
-        val kept = BooleanArray(folders.size) { true }
-        builder
-            .setMultiChoiceItems(folders.map(::readable).toTypedArray(), kept) { _, which, checked -> kept[which] = checked }
-            .setPositiveButton(R.string.storage_done) { _, _ ->
-                settings[Keys.HIDDEN_FOLDERS] = folders.filterIndexed { i, _ -> kept[i] }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    /** A folder's path as a person reads it: the phone's storage left out ("/Music/Rock"). */
-    private fun readable(path: String): String = path.removePrefix(PHONE_STORAGE).ifEmpty { "/" }
-
     private fun show(outcome: StorageViewModel.Outcome) {
         val view = listView ?: return
         when (outcome) {
@@ -307,8 +273,6 @@ class StorageFragment : SettingsPageFragment(), SettingsActivity.Busy {
 
     companion object {
         const val BACKUP_TYPE = "application/json"
-
-        private const val PHONE_STORAGE = "/storage/emulated/0"
 
         /** What a [CacheLimits] value is called. */
         @StringRes

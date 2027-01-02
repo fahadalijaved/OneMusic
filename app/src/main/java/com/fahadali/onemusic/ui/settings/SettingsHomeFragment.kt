@@ -88,6 +88,7 @@ class SettingsHomeFragment : SettingsPageFragment() {
         destination("group_playback", Page.PLAYBACK, OneUiR.drawable.ic_oui_control_play, R.color.settings_green)
         destination("group_audio", Page.AUDIO, OneUiR.drawable.ic_oui_headphones, R.color.settings_violet)
         destination("group_player", Page.PLAYER, OneUiR.drawable.ic_oui_audio_filled, R.color.settings_pink)
+        destination("lyrics", Page.LYRICS, R.drawable.ic_lyrics, R.color.settings_blue)
         screen.addPreference(InsetPreferenceCategory(ctx))
         destination("group_playlists", Page.PLAYLISTS, OneUiR.drawable.ic_oui_list_audio, R.color.settings_orange)
         destination("downloads", Page.DOWNLOADS, OneUiR.drawable.ic_oui_download, R.color.settings_teal)

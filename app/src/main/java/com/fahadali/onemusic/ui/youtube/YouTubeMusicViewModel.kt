@@ -53,7 +53,7 @@ import kotlin.math.roundToInt
 data class NowPlaying(val song: Song?, val running: Boolean)
 
 /**
- * The YouTube Music tab: the home feed ([OnlineHome]) as drawn for the account, the network and the Show music videos setting
+ * The YouTube Music tab: the home feed ([OnlineHome]) as drawn for the account, the network and the Suggest music videos setting
  * ([YouTubeMusicPage], worked out off the main thread), and what its buttons do. The feed starts for each account once that account
  * is known (never while the stored one is still being read), and loads again when the network comes back to a page that has nothing
  * or failed.

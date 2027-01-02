@@ -98,9 +98,6 @@
 
     <com.fahadali.onemusic.ui.settings.HeadingCategory
         android:title="@string/player_elsewhere">
-        <Preference
-            android:key="lyrics"
-            android:title="@string/settings_lyrics" />
         <SwitchPreferenceCompat
             android:key="lock_screen"
             android:summary="@string/settings_lock_screen_summary"

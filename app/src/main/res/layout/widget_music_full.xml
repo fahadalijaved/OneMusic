@@ -49,6 +49,13 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY" />
+
+        <!-- Two songs' covers while one gives way to the other. -->
+        <FrameLayout
+            android:id="@+id/widget_cover_slide"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
     </FrameLayout>
 
     <LinearLayout

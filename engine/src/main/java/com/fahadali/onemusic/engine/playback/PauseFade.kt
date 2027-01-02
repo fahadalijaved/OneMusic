@@ -1,9 +1,11 @@
 package com.fahadali.onemusic.engine.playback
 
 import android.os.SystemClock
+import androidx.media3.common.C
 import androidx.media3.common.Player
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.min
 import kotlin.math.sin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -23,6 +25,8 @@ class PauseFade(
     private val scope: CoroutineScope,
     /** Whether it is switched on, and the sound comes from a deck whose volume can be set. */
     private val allowed: () -> Boolean,
+    /** How long a fade takes, in milliseconds. */
+    private val length: () -> Long = { SHORT_MS },
     private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) {
     /** The listener has paused, and the music is going quiet. */
@@ -44,8 +48,10 @@ class PauseFade(
             if (mine) rest(player)
             return
         }
+        val room = min(length(), left(player))
+        if (room < STEP_MS) return pause()
         pausing = true
-        ramp(player, { from, done -> from * cos(done * PI / 2).toFloat() }) { stopNow(player, pause) }
+        ramp(player, room, { from, done -> from * cos(done * PI / 2).toFloat() }) { stopNow(player, pause) }
     }
 
     /** Starts [player], or keeps it going if it was only going quiet. */
@@ -61,7 +67,7 @@ class PauseFade(
             }
         }
         play()
-        ramp(player, { from, done -> from + (1f - from) * sin(done * PI / 2).toFloat() }) { full(player) }
+        ramp(player, length(), { from, done -> from + (1f - from) * sin(done * PI / 2).toFloat() }) { full(player) }
     }
 
     /** Something else is about to happen to the song: a pause under way is done now. */
@@ -93,7 +99,15 @@ class PauseFade(
         player.volume = 1f
     }
 
-    private fun ramp(player: Player, volume: (from: Float, done: Float) -> Float, end: () -> Unit) {
+    /** What is left of the song, as the clock on the wall counts it: the next one must not start in the middle of a fade. */
+    private fun left(player: Player): Long {
+        val duration = player.duration
+        if (duration == C.TIME_UNSET || duration <= 0) return Long.MAX_VALUE
+        val speed = player.playbackParameters.speed
+        return ((duration - player.currentPosition) / speed).toLong() - END_MS
+    }
+
+    private fun ramp(player: Player, length: Long, volume: (from: Float, done: Float) -> Float, end: () -> Unit) {
         job?.cancel()
         deck = player
         val from = player.volume
@@ -101,7 +115,7 @@ class PauseFade(
         job = scope.launch {
             // Stopped by something else meanwhile, a call say: nothing is left to fade.
             while (player.playWhenReady) {
-                val done = ((clock() - started).toFloat() / FADE_MS).coerceIn(0f, 1f)
+                val done = ((clock() - started).toFloat() / length).coerceIn(0f, 1f)
                 player.volume = volume(from, done).coerceIn(0f, 1f)
                 if (done >= 1f) break
                 delay(STEP_MS)
@@ -111,8 +125,12 @@ class PauseFade(
     }
 
     companion object {
-        const val FADE_MS = 400L
+        const val SHORT_MS = 400L
+
+        /** What Settings offers. */
+        val LENGTHS = listOf(SHORT_MS, 1_000L, 2_000L)
         const val REST_MS = 150L
         private const val STEP_MS = 16L
+        private const val END_MS = 100L
     }
 }

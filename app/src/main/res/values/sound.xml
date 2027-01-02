@@ -46,7 +46,7 @@
     <string name="cast_plays_none">Music paused: %1$s can\'t play these songs</string>
 
     <!-- The Sound page. -->
-    <string name="sound_title">Sound</string>
+    <string name="sound_title">Equaliser and sound</string>
     <string name="sound_off">Off</string>
     <string name="sound_group_equalizer">Equaliser</string>
     <string name="sound_equalizer">Use equaliser</string>

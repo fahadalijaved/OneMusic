@@ -1000,7 +1000,7 @@ class MainActivity : AppCompatActivity(), TabHost, SearchFragment.SearchHost {
         if (MainTab.DOWNLOADS in adapter.tabs) showTab(MainTab.DOWNLOADS) else DownloadsPageFragment.open(this)
     }
 
-    /** What the bar has for the open tab alone: YouTube Music's items (Show music videos, Refresh), New playlist, View as. */
+    /** What the bar has for the open tab alone: YouTube Music's items (Suggest music videos, Refresh), New playlist, View as. */
     private fun updateTabMenu() {
         val menu = frame.toolbar.menu
         menu.findItem(R.id.action_new_playlist)?.isVisible = currentTab == MainTab.PLAYLISTS

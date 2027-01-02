@@ -198,7 +198,7 @@ class PlayerSettingsTest {
                 val fragment = a.supportFragmentManager.findFragmentById(R.id.settings_page) as SettingsFragment
                 assertEquals(a.getString(R.string.settings_group_player), a.getString(a.page.titleRes))
                 assertTrue(fragment.findPreference<Preference>("customise_player") == null)
-                val more = requireNotNull(fragment.findPreference<Preference>("lyrics")?.parent)
+                val more = requireNotNull(fragment.findPreference<Preference>("lock_screen")?.parent)
                 val mini = requireNotNull(fragment.findPreference<Preference>("mini_now_bar")?.parent)
                 assertEquals(listOf("mini_now_bar", "mini_light", "bar_matches_song"), (0 until mini.preferenceCount).map { mini.getPreference(it).key })
                 val style = requireNotNull(fragment.findPreference<TwoStatePreference>("mini_now_bar"))
@@ -207,7 +207,7 @@ class PlayerSettingsTest {
                 assertTrue(settings[Keys.MINI_NOW_BAR])
                 style.performClick()
                 assertTrue(!settings[Keys.MINI_NOW_BAR])
-                assertEquals(listOf("lyrics", "lock_screen"), (0 until more.preferenceCount).map { more.getPreference(it).key })
+                assertEquals(listOf("lock_screen"), (0 until more.preferenceCount).map { more.getPreference(it).key })
                 assertTrue(more.order > requireNotNull(fragment.findPreference<Preference>("player_gestures")?.parent).order)
                 val layout = requireNotNull(fragment.findPreference<Preference>("player_order")?.parent)
                 assertEquals(1, layout.preferenceCount)

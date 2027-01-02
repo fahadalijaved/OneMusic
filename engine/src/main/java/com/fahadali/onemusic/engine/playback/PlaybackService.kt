@@ -235,6 +235,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
         pauseFade = PauseFade(
             scope,
             allowed = { deps.settings[Keys.PAUSE_FADE] && !party.inParty && !DirectOutput.status.value.active && deps.cast?.away != true },
+            length = { deps.settings[Keys.PAUSE_FADE_MS].toLong() },
         )
         transition = Crossfade(
             scope = scope,

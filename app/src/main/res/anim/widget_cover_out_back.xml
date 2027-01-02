@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- and the one that played leaves to the right (MusicWidgets). -->
+<translate xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="400"
+    android:fillAfter="true"
+    android:fromXDelta="0"
+    android:interpolator="@interpolator/widget_face"
+    android:toXDelta="100%" />

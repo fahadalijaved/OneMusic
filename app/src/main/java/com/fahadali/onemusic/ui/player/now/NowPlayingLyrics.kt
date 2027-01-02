@@ -600,15 +600,18 @@ class NowPlayingLyrics(
         /** The lyrics give way to the cover as the page's openness falls below this (the sheet leaving its open place). */
         const val OPEN_FROM = 0.85f
 
+        /** Half: the letters stay clear of it. */
+        private const val GLOW_ALPHA = 0x80
+
         private const val STATE_KEY = "now_playing_lyrics"
         private const val STATE_ON = "on"
 
-        /** What the words being sung glow in: the accent; on a light page a brighter tone of it, faint, or nothing without a colour. */
+        /** What the words being sung glow in: a breath of the accent; on a light page of a brighter tone of it, or nothing without a colour. */
         fun glowOf(c: NowPlayingPage.PageColors): Int {
-            if (c.dark) return c.accent
+            if (c.dark) return ColorUtils.setAlphaComponent(c.accent, GLOW_ALPHA)
             val hsl = ArtworkTint.toHsl(c.accent)
             if (hsl[1] < 0.2f) return 0
-            return ColorUtils.setAlphaComponent(ArtworkTint.fromHsl(hsl[0], hsl[1].coerceAtLeast(0.7f), 0.56f), 0x80)
+            return ColorUtils.setAlphaComponent(ArtworkTint.fromHsl(hsl[0], hsl[1].coerceAtLeast(0.7f), 0.56f), GLOW_ALPHA)
         }
     }
 }

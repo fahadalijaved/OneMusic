@@ -1,5 +1,6 @@
 package com.fahadali.onemusic.engine.playback
 
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
@@ -19,6 +20,8 @@ class PauseFadeTest {
     private var plays = true
     private var volume = 1f
     private var on = true
+    private var length = PauseFade.SHORT_MS
+    private var duration = 0L
     private val volumes = mutableListOf<Float>()
     private val log = mutableListOf<String>()
 
@@ -30,13 +33,16 @@ class PauseFadeTest {
             "getPlayWhenReady" to { _: Array<Any?> -> plays },
             "isPlaying" to { _: Array<Any?> -> plays },
             "getPlaybackState" to Player.STATE_READY,
+            "getDuration" to { _: Array<Any?> -> duration },
+            "getCurrentPosition" to 100_000L,
+            "getPlaybackParameters" to PlaybackParameters(1f),
             "getVolume" to { _: Array<Any?> -> volume },
             "setVolume" to { args: Array<Any?> -> volume = args[0] as Float; volumes += volume; null },
         ),
     )
 
     private fun TestScope.player(): SessionPlayer =
-        SessionPlayer(deck, fade = PauseFade(this, { on }, { currentTime }))
+        SessionPlayer(deck, fade = PauseFade(this, { on }, { length }, { currentTime }))
 
     @Test
     fun `the button says paused at once, the music goes quiet first`() = runTest {
@@ -45,13 +51,47 @@ class PauseFadeTest {
         assertFalse(player.playWhenReady)
         assertFalse(player.isPlaying)
         assertTrue(plays)
-        advanceTimeBy(PauseFade.FADE_MS / 2)
+        advanceTimeBy(PauseFade.SHORT_MS / 2)
         assertTrue("$volume", volume in 0.5f..0.9f)
-        advanceTimeBy(PauseFade.FADE_MS / 2 + 30)
+        advanceTimeBy(PauseFade.SHORT_MS / 2 + 30)
         assertFalse(plays)
         assertFalse(player.playWhenReady)
         assertEquals("silent until it has stopped", 0f, volume, 0.001f)
         assertEquals(volumes.sortedDescending(), volumes)
+        advanceUntilIdle()
+        assertEquals(1f, volume)
+    }
+
+    @Test
+    fun `a long one takes its time`() = runTest {
+        length = 2_000L
+        duration = 200_000L
+        val player = player()
+        player.pause()
+        assertFalse(player.playWhenReady)
+        advanceTimeBy(1_900)
+        assertTrue(plays)
+        assertTrue("$volume", volume in 0.01f..0.2f)
+        advanceTimeBy(130)
+        assertFalse(plays)
+        advanceUntilIdle()
+        assertEquals(1f, volume)
+    }
+
+    @Test
+    fun `at the end of a song it is done before the next one starts`() = runTest {
+        length = 2_000L
+        duration = 100_700L
+        player().pause()
+        advanceTimeBy(500)
+        assertTrue(plays)
+        advanceTimeBy(150)
+        assertFalse(plays)
+        advanceUntilIdle()
+        plays = true
+        duration = 100_050L
+        player().pause()
+        assertFalse("no room for one", plays)
         advanceUntilIdle()
         assertEquals(1f, volume)
     }
@@ -91,7 +131,7 @@ class PauseFadeTest {
         val reached = volume
         volumes.clear()
         player.pause()
-        advanceTimeBy(PauseFade.FADE_MS + 30)
+        advanceTimeBy(PauseFade.SHORT_MS + 30)
         assertTrue(volumes.max() <= reached + 0.01f)
         assertFalse(plays)
         advanceUntilIdle()
@@ -102,7 +142,7 @@ class PauseFadeTest {
     fun `playing again right after the pause starts from silence, and ends at full`() = runTest {
         val player = player()
         player.pause()
-        advanceTimeBy(PauseFade.FADE_MS + 30)
+        advanceTimeBy(PauseFade.SHORT_MS + 30)
         player.play()
         assertEquals("play at 0.0", log.last())
         advanceUntilIdle()

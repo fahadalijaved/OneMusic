@@ -9,7 +9,7 @@ import com.fahadali.onemusic.engine.settings.Keys
 import com.fahadali.onemusic.engine.settings.SettingsStore
 import com.fahadali.onemusic.graph
 
-/** App update > Auto download (res/xml/prefs_update_auto.xml): what the app does about newer versions by itself. */
+/** App update > Automatic updates (res/xml/prefs_update_auto.xml): what the app does about newer versions by itself. */
 class UpdateAutoFragment : SettingsPageFragment() {
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {

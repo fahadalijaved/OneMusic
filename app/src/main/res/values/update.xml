@@ -16,10 +16,10 @@
     <string name="update_check">Check for updates</string>
     <!-- %1$s: a day and a time. -->
     <string name="update_checked">Last checked %1$s</string>
-    <string name="update_auto">Auto download</string>
-    <string name="update_wifi">Auto download on Wi-Fi</string>
+    <string name="update_auto">Automatic updates</string>
+    <string name="update_wifi">Download updates on Wi-Fi</string>
     <string name="update_wifi_summary">You choose when to install.</string>
-    <string name="update_daily">Check automatically</string>
+    <string name="update_daily">Check for updates automatically</string>
     <string name="update_daily_summary">Once a day, when you open OneMusic.</string>
     <!-- Seen only by people who have had a build for testers. -->
     <string name="update_tests">Test builds</string>

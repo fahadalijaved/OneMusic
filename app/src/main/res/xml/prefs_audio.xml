@@ -15,8 +15,9 @@
         android:title="@string/settings_crossfade" />
     <SwitchPreferenceCompat
         android:key="skip_silence"
+        android:summary="@string/settings_skip_silence_summary"
         android:title="@string/settings_skip_silence" />
-    <SwitchPreferenceCompat
+    <com.fahadali.onemusic.ui.settings.ChoicePreference
         android:key="pause_fade"
         android:title="@string/settings_pause_fade" />
     <com.fahadali.onemusic.ui.settings.HeadingCategory android:title="@string/settings_audio_quality">

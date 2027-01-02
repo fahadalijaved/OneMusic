@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Starts @anim/widget_cover_out_next by itself as the cover is put into a widget, where nothing of ours can start it. -->
+<layoutAnimation xmlns:android="http://schemas.android.com/apk/res/android"
+    android:animation="@anim/widget_cover_out_next"
+    android:delay="0" />

@@ -208,11 +208,4 @@ class LyricsSettingsTest {
         list.findViewHolderForAdapterPosition(0)!!.itemView.performClick()
         assertEquals(listOf(LyricsSource.YOUTUBE_MUSIC.word, LyricsSource.LRCLIB.word, LyricsSource.LRC_RED.word), settings[Keys.LYRICS_SOURCES])
     }
-
-    @Test
-    fun thePlayerSettingsPageHasALyricsRow() = page(SettingsActivity.Page.PLAYER) { a ->
-        val row = a.prefs().row("lyrics")
-        assertEquals(a.getString(R.string.settings_lyrics), row.title.toString())
-        assertEquals("YouTube Music, LRCLIB", row.summary.toString())
-    }
 }

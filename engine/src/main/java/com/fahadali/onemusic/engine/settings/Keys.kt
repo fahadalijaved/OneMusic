@@ -47,11 +47,14 @@ object Keys {
     /** Choose the overlap from the sound of each transition, leaving the manual setting intact. */
     val AUTO_MIX = BooleanKey("auto_mix", false)
 
-    /** Skip silent stretches between songs. */
+    /** Skip silent stretches, between songs and within them. */
     val SKIP_SILENCE = BooleanKey("skip_silence", false)
 
     /** The music goes quiet before it pauses, and comes back gently. */
     val PAUSE_FADE = BooleanKey("pause_fade", false)
+
+    /** How long that takes, in milliseconds ([PauseFade.LENGTHS][com.fahadali.onemusic.engine.playback.PauseFade.LENGTHS]). */
+    val PAUSE_FADE_MS = IntKey("pause_fade_ms", 400, 400..2000)
 
     /** Whether, and which way, lossless songs go to a DAC past Android's mixer ([BitPerfectMode]). */
     val DIRECT_OUTPUT = ChoiceKey("direct_output", BitPerfectMode.OFF.word, BitPerfectMode.entries.map { it.word })
@@ -214,7 +217,7 @@ object Keys {
      */
     val PREFER_AUDIO_VERSIONS = BooleanKey("prefer_audio_versions", true)
 
-    /** The YouTube Music tab shows music video shelves and cards (its menu's Show music videos). */
+    /** The YouTube Music tab shows music video shelves and cards (its menu's Suggest music videos). */
     val HOME_SHOW_VIDEOS = BooleanKey("home_show_videos", true)
 
     /** What is pinned to the top of the YouTube Music tab ([com.fahadali.onemusic.engine.library.Pins]). */
@@ -348,7 +351,7 @@ object Keys {
     /** All keys, for checks over the whole set. */
     val all: List<Key<*>> = listOf(
         THEME_MODE, TAB_ORDER, HIDDEN_TABS,
-        PLAY_SPEED, CROSSFADE_SECONDS, AUTO_MIX, SKIP_SILENCE, PAUSE_FADE, DIRECT_OUTPUT, DIRECT_CONVERT, DIRECT_FIXED_VOLUME, BLUETOOTH_STARTS_MUSIC, LOCK_SCREEN_CONTROLS, QUEUE_ON_TAP, NO_DUPLICATES_IN_QUEUE,
+        PLAY_SPEED, CROSSFADE_SECONDS, AUTO_MIX, SKIP_SILENCE, PAUSE_FADE, PAUSE_FADE_MS, DIRECT_OUTPUT, DIRECT_CONVERT, DIRECT_FIXED_VOLUME, BLUETOOTH_STARTS_MUSIC, LOCK_SCREEN_CONTROLS, QUEUE_ON_TAP, NO_DUPLICATES_IN_QUEUE,
         SHUFFLE_ENABLED, REPEAT_MODE, SWIPE_TO_PLAY_NEXT, SHOW_QUEUE_HISTORY, SLEEP_TIMER_FADE_OUT, STOP_ON_TASK_REMOVED,
         FILTER_SHORT_AUDIO, HIDDEN_FOLDERS,
         TRACKS_SORT, TRACKS_DESCENDING, ALBUMS_SORT, ALBUMS_DESCENDING, ALBUMS_AS_GRID, ARTISTS_SORT, ARTISTS_DESCENDING,

@@ -20,6 +20,10 @@
         android:key="prefer_songs"
         android:title="@string/settings_prefer_songs" />
     <SwitchPreferenceCompat
+        android:key="home_show_videos"
+        android:summary="@string/ytm_show_videos_summary"
+        android:title="@string/ytm_show_videos" />
+    <SwitchPreferenceCompat
         android:key="bluetooth_start"
         android:summary="@string/settings_bluetooth_start_summary"
         android:title="@string/settings_bluetooth_start" />

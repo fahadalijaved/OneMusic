@@ -56,6 +56,7 @@ class SettingsRowsTest {
             "group_playback" to Page.PLAYBACK,
             "group_audio" to Page.AUDIO,
             "group_player" to Page.PLAYER,
+            "lyrics" to Page.LYRICS,
             "group_playlists" to Page.PLAYLISTS,
             "downloads" to Page.DOWNLOADS,
             "storage" to Page.STORAGE,
@@ -96,7 +97,7 @@ class SettingsRowsTest {
             f.row<Preference>(key).performClick()
             assertEquals(target.name, shadowOf(a).nextStartedActivity?.getStringExtra(SettingsActivity.EXTRA_PAGE))
         }
-        opens(Page.PLAYER, "lyrics", Page.LYRICS)
+        opens(Page.AUDIO, "sound", Page.SOUND)
         opens(Page.PLAYBACK, "sleep_timer", Page.SLEEP_TIMER)
         opens(Page.NOTIFICATIONS_UPDATES, "app_update", Page.UPDATE)
     }
@@ -120,6 +121,45 @@ class SettingsRowsTest {
         assertFalse(autoMix.isChecked)
         assertTrue(crossfade.isEnabled)
         assertEquals(6, settings[Keys.CROSSFADE_SECONDS])
+    }
+
+    @Test
+    fun theFadeIsOffOrHasALength() = page(Page.AUDIO, before = { settings[Keys.PAUSE_FADE] = true }) { a, f ->
+        val row = f.row<ChoicePreference>("pause_fade")
+        assertEquals("who had it on keeps what they had", a.getString(R.string.settings_pause_fade_short), row.summary.toString())
+        row.callChangeListener("2000")
+        Screens.settle(200)
+        assertEquals(2000, settings[Keys.PAUSE_FADE_MS])
+        assertEquals(a.getString(R.string.settings_pause_fade_long), row.summary.toString())
+        row.callChangeListener("off")
+        Screens.settle(200)
+        assertFalse(settings[Keys.PAUSE_FADE])
+        assertEquals(a.getString(R.string.settings_pause_fade_off), row.summary.toString())
+        row.callChangeListener("1000")
+        assertTrue(settings[Keys.PAUSE_FADE])
+        assertEquals(1000, settings[Keys.PAUSE_FADE_MS])
+    }
+
+    @Test
+    fun theLibrarysFiltersAreWithItsTabs() = page(Page.DISPLAY, before = { settings[Keys.HIDDEN_FOLDERS] = listOf("/storage/emulated/0/Music/Rock") }) { a, f ->
+        val group = requireNotNull(f.findPreference<Preference>("manage_tabs")?.parent)
+        assertEquals(listOf("manage_tabs", "hide_short", "hidden_folders"), (0 until group.preferenceCount).map { group.getPreference(it).key })
+        val short = f.row<TwoStatePreference>("hide_short")
+        val was = settings[Keys.FILTER_SHORT_AUDIO]
+        short.performClick()
+        assertEquals(!was, settings[Keys.FILTER_SHORT_AUDIO])
+        val folders = f.row<Preference>("hidden_folders")
+        assertEquals(a.resources.getQuantityString(R.plurals.storage_hidden_count, 1, 1), folders.summary.toString())
+        folders.performClick()
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog() as androidx.appcompat.app.AlertDialog
+        assertEquals("/Music/Rock", dialog.listView.adapter.getItem(0).toString())
+        // Its row ticks itself as it is drawn.
+        dialog.listView.setItemChecked(0, true)
+        dialog.listView.performItemClick(null, 0, 0)
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).performClick()
+        Screens.settle(200)
+        assertTrue(settings[Keys.HIDDEN_FOLDERS].isEmpty())
+        assertEquals(a.getString(R.string.storage_hidden_none), folders.summary.toString())
     }
 
     @Test
