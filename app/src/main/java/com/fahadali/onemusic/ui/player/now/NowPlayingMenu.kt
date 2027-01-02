@@ -114,7 +114,7 @@ class NowPlayingMenu(
         val pinned = if (settings[Keys.PLAYER_ACTIONS]) PlayerAction.buttons(settings) else emptyList()
         val hidden = settings[Keys.PLAYER_MENU_HIDDEN]
         for (action in PlayerAction.entries) {
-            val shown = action !in pinned && action.key !in hidden
+            val shown = action !in pinned && action.key !in hidden && (!viewModel.state.value.spotify || action.supportsConnect)
             if (action.fromMenu) {
                 show(action.id, shown && available(action.id, song, download))
             } else if (shown && only == null) {

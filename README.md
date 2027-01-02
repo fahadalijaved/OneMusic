@@ -89,6 +89,9 @@ The Spotify tab appears after the first songs are saved. You can hide it again i
 Running it again adds new matches and keeps your edits. Liked Songs goes into one local playlist shared across imports, even if you change Spotify accounts.
 Sign out on Spotify's website to end the session. See [Privacy](PRIVACY.md) for what stays on your phone.
 
+There is also an [experimental Spotify Connect receiver for personal ARM64 builds](tools/soloist/README.md).
+It needs Spotify Premium and your own Soloist key. Standard builds include playlist import only.
+
 <details>
 <summary><b>Build it yourself</b></summary>
 

@@ -1,3 +1,5 @@
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.Properties
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedComponentResult
@@ -107,6 +109,35 @@ android {
             matchingFallbacks += "release"
             ndk { abiFilters += "arm64-v8a" }
         }
+    }
+
+    // Personal ARM64 builds only. Never package Spotify's executable or a user's API key.
+    if (providers.gradleProperty("soloist").orNull == "true") {
+        val runtime = rootProject.layout.projectDirectory.dir(".gradle/soloist")
+        val libs = runtime.dir("arm64-v8a").asFile
+        val expected = rootProject.file("tools/soloist/runtime.sha256").readLines().associate {
+            val (hash, name) = it.split("  ")
+            name to hash
+        }
+        require(libs.list()?.toSet() == expected.keys && expected.all { (name, hash) ->
+            val digest = MessageDigest.getInstance("SHA-256").digest(libs.resolve(name).readBytes())
+            HexFormat.of().formatHex(digest) == hash
+        }) { "Run python3 tools/soloist/prepare.py to install the pinned Square runtime." }
+        buildTypes.create("soloist") {
+            initWith(buildTypes.getByName("fast"))
+            matchingFallbacks += "release"
+        }
+        // Exercise the same manifest, resources and receiver in the existing debug test suite.
+        sourceSets.getByName("debug").apply {
+            manifest.srcFile("src/soloist/AndroidManifest.xml")
+            java.srcDir("src/soloist/java")
+            res.srcDir("src/soloist/res")
+            jniLibs.srcDir(runtime)
+        }
+        sourceSets.getByName("testDebug").java.srcDir("src/testSoloist/java")
+        sourceSets.getByName("soloist").jniLibs.srcDir(runtime)
+        packaging.jniLibs.useLegacyPackaging = true
+        packaging.jniLibs.keepDebugSymbols += "**/libsq*.so"
     }
 
     buildFeatures {

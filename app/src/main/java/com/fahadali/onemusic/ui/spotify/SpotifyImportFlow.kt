@@ -14,6 +14,7 @@ import com.fahadali.onemusic.engine.net.Http
 import com.fahadali.onemusic.engine.spotify.SpotifyImport
 import com.fahadali.onemusic.engine.spotify.SpotifyLinks
 import com.fahadali.onemusic.graph
+import com.fahadali.onemusic.ui.common.SubPages
 import com.fahadali.onemusic.ui.common.snack
 import com.fahadali.onemusic.ui.settings.SettingsActivity
 import com.fahadali.onemusic.ui.oneui95.OneDialog
@@ -44,6 +45,10 @@ internal class SpotifyImportFlow(private val host: Fragment) {
     }
 
     private fun songs(count: Int) = resources.getQuantityString(R.plurals.tracks_count, count, count)
+    private fun connectIntent() = Intent().setClassName(requireContext(), "com.fahadali.onemusic.ui.spotify.SoloistActivity")
+    val hasConnect get() = connectIntent().resolveActivityInfo(requireContext().packageManager, 0) != null
+    fun openConnect() = SubPages.open(host.requireActivity(), connectIntent())
+
     fun account() {
         browser.launch(Intent(requireContext(), SpotifyBrowserActivity::class.java)
             .putExtra(SpotifyBrowserActivity.KEY, SpotifyBrowserActivity.ACCOUNT))

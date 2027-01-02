@@ -44,6 +44,9 @@ class SpotifySettingsFragment : SpotifyPreferencePage(), SettingsActivity.Busy {
         val graph = requireContext().graph
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    PlayerSources.receiverStatus.collect { updateConnect(it) }
+                }
                 combine(model.state, model.saved, tabs.flow, SpotifyScanService.status, graph.runtime.network) {
                     state, saved, arrangement, scan, network ->
                     render(state, saved.orEmpty(), arrangement.isOn(MainTab.SPOTIFY), scan, network == NetworkState.OFFLINE)
@@ -51,6 +54,10 @@ class SpotifySettingsFragment : SpotifyPreferencePage(), SettingsActivity.Busy {
                 }.collect {}
             }
         }
+    }
+
+    private fun updateConnect(status: String?) {
+        findPreference<Preference>("connect")?.summary = status ?: getString(R.string.soloist_summary)
     }
 
     private fun render(state: SpotifyViewModel.State, saved: List<Playlist>, shown: Boolean, scan: Status, offline: Boolean) {
@@ -66,6 +73,7 @@ class SpotifySettingsFragment : SpotifyPreferencePage(), SettingsActivity.Busy {
             library = state.library
             copies = saved
             build(state, saved, history)
+            updateConnect(PlayerSources.receiverStatus.value)
         }
         findPreference<Preference>("account_header")?.apply {
             title = history.account
@@ -121,6 +129,9 @@ class SpotifySettingsFragment : SpotifyPreferencePage(), SettingsActivity.Busy {
                 imports.link(model.state.value.link.orEmpty())
             }
             row("last_import", history.imported, history.result)
+        }
+        if (imports.hasConnect) screen.section(getString(R.string.spotify_playback_group)) {
+            row("connect", getString(R.string.soloist_title)) { imports.openConnect() }
         }
         val local = saved.filter { it.spotifyId != null }
         screen.section(getString(R.string.spotify_library)) {

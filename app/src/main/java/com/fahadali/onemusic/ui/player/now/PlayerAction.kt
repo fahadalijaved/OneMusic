@@ -22,6 +22,9 @@ internal enum class PlayerAction(val key: String, val id: Int, val title: Int, v
     DETAILS("details", R.id.np_menu_details, R.string.menu_details, Oui.drawable.ic_oui_info_outline, true),
     SETTINGS("settings", R.id.np_menu_settings, R.string.settings_title, Oui.drawable.ic_oui_settings_outline, true);
 
+    val supportsConnect: Boolean
+        get() = this != SPEED && this != TIMER && this != TOGETHER && this != RADIO
+
     companion object {
         const val LIMIT = 6
         val menuActions = entries.filter { it.fromMenu }

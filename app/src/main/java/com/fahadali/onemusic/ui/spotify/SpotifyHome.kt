@@ -17,6 +17,7 @@ internal enum class SpotifyChip(override val labelRes: Int) : ShelfChip {
     SHUFFLE(R.string.spotify_shuffle),
     LIKED(R.string.spotify_liked),
     IMPORT(R.string.spotify_import),
+    CONNECT(R.string.soloist_title),
 }
 
 /** Saved music is playable. Synced playlists without a local copy lead to the match preview. */
@@ -29,7 +30,7 @@ internal data class SpotifyHome(
         private val colours = intArrayOf(0xff21745f.toInt(), 0xff495799.toInt(), 0xff994668.toInt(),
             0xff326781.toInt(), 0xff805343.toInt(), 0xff694a94.toInt())
 
-        fun build(res: Resources, saved: List<Playlist>, library: List<Pair<String, String>>): SpotifyHome {
+        fun build(res: Resources, saved: List<Playlist>, library: List<Pair<String, String>>, connect: Boolean = false): SpotifyHome {
             val playlists = saved.filter { it.spotifyId != null }.sortedByDescending { it.modified }
             val imported = playlists.mapTo(hashSetOf()) { it.spotifyId }
             val other = library.filterNot { it.first in imported }
@@ -42,6 +43,7 @@ internal data class SpotifyHome(
                 if (songs.isNotEmpty()) add(SpotifyChip.SHUFFLE)
                 if (SpotifyBrowserActivity.LIKED in imported) add(SpotifyChip.LIKED)
                 add(SpotifyChip.IMPORT)
+                if (connect) add(SpotifyChip.CONNECT)
             })
             fun heading(key: String, title: Int) {
                 items += PageItem.Header(key, res.getString(title), false, "", afterShortcuts = items.size == 1)

@@ -17,6 +17,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.fahadali.onemusic.R
+import com.fahadali.onemusic.ui.spotify.PlayerSources
 import com.fahadali.onemusic.engine.playback.client.PositionReading
 import com.fahadali.onemusic.engine.settings.DeviceKeys
 import com.fahadali.onemusic.engine.lyrics.LyricsSync
@@ -300,7 +301,7 @@ class NowPlayingLyrics(
         if (on) exit() else enter()
     }
 
-    private fun playing() = activity.graph.playbackClient.snapshot.value.current
+    private fun playing() = PlayerSources.spotify.value?.lyricsSong() ?: activity.graph.playbackClient.snapshot.value.current
 
     /** The lyrics left open last time come back, if the song has some. Not for a later song: the cover being looked at would go. */
     private fun comeBack() {
@@ -485,7 +486,7 @@ class NowPlayingLyrics(
 
     private fun sharePicked() {
         val lines = shownLines() ?: return endPicking()
-        val song = activity.graph.playbackClient.snapshot.value.current ?: return endPicking()
+        val song = playing() ?: return endPicking()
         val request = picker.request(song, song.thumbnailUrl, lines.lines, lines.subs, synced = lines.sync != LyricsSync.NONE) ?: return
         viewModel.shareRequest = request
         endPicking()

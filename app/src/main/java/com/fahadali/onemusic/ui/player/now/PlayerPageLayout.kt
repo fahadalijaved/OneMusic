@@ -45,7 +45,7 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
     private var order: List<PlayerRow> = PlayerRow.entries
 
     /** The preview and the real player use the same controls and sizing rules. */
-    fun applyControls(settings: SettingsStore, dark: Boolean = true) {
+    fun applyControls(settings: SettingsStore, dark: Boolean = true, spotify: Boolean = false) {
         val newStyle = settings[Keys.PLAYER_ROUNDED]
         if (rounded != newStyle) {
             rounded = newStyle
@@ -59,7 +59,9 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
                 PlayerButton.shade(button, dark)
             }
         }
-        val selected = PlayerAction.buttons(settings)
+        val selected = if (spotify) PlayerAction.buttons(settings).filter {
+            it.supportsConnect
+        }.ifEmpty { listOf(PlayerAction.OUTPUT) } else PlayerAction.buttons(settings)
         val options = part(R.id.np_options) as LinearLayout
         if (selected != buttons) {
             for (action in PlayerAction.entries) part(action.id).isVisible = action in selected
@@ -95,7 +97,8 @@ class PlayerPageLayout @JvmOverloads constructor(context: Context, attrs: Attrib
         part(R.id.np_volume).isVisible = withVolume
         part(R.id.np_shuffle).isVisible = settings[Keys.PLAYER_MODES]
         part(R.id.np_repeat).isVisible = settings[Keys.PLAYER_MODES]
-        part(R.id.np_switch_slot).isVisible = settings[Keys.PLAYER_VIDEO]
+        part(R.id.np_switch_slot).isVisible = spotify || settings[Keys.PLAYER_VIDEO]
+        part(R.id.np_connect_source).isVisible = spotify
     }
 
     fun showStatus(show: Boolean) {

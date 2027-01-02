@@ -19,7 +19,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
+import com.fahadali.onemusic.ui.spotify.PlayerSources
+import com.fahadali.onemusic.ui.spotify.PlayerSources.Command
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -34,22 +35,28 @@ class NowPlayingViewModel(
     private val settings: SettingsStore,
 ) : ViewModel() {
 
-    val state: StateFlow<NowPlayingState> = client.snapshot
-        .map(NowPlayingState::from)
+    val state: StateFlow<NowPlayingState> = combine(client.snapshot, PlayerSources.spotify, NowPlayingState::from)
         .distinctUntilChanged()
-        .stateIn(viewModelScope, SharingStarted.Eagerly, NowPlayingState.from(client.snapshot.value))
+        .stateIn(viewModelScope, SharingStarted.Eagerly, NowPlayingState.from(client.snapshot.value, PlayerSources.spotify.value))
+
+    /** Only the matched library song can receive favourite and playlist actions. */
+    val actionSong = combine(client.snapshot, PlayerSources.spotify) { local, track ->
+        if (track == null) local.current else track.match
+    }.distinctUntilChanged()
 
     /**
      * The current song's stream status (the service's, about four a second at most while it changes); [StreamStatus.NONE] while
      * the last one the service sent is about another song.
      */
-    val stream: Flow<StreamStatus> = combine(client.streamStatus, client.snapshot) { status, snapshot ->
+    val stream: Flow<StreamStatus> = combine(client.streamStatus, client.snapshot, PlayerSources.spotify) { status, snapshot, track ->
         val current = snapshot.current
-        if (current != null && status.mediaId == current.videoId) status else StreamStatus.NONE
+        if (track == null && current != null && status.mediaId == current.videoId) status else StreamStatus.NONE
     }.distinctUntilChanged()
 
     /** The playhead (ticks only while something collects it). */
-    val position: StateFlow<PositionReading> get() = client.position
+    val position: StateFlow<PositionReading> = combine(client.position, PlayerSources.spotify) { local, track ->
+        track?.position ?: local
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), PlayerSources.spotify.value?.position ?: client.position.value)
 
     /** The seek bar's drag and the wait for a released seek; kept here so a fold or rotation mid-drag keeps it. */
     val scrub = PlayerScrub()
@@ -60,15 +67,15 @@ class NowPlayingViewModel(
     /** The stored play speed (the slider's value). */
     val speed: StateFlow<Float> get() = settings.flow(Keys.PLAY_SPEED)
 
-    fun playPause() = launch { actions.playPause() }
-    fun next() = launch { actions.skipNext() }
-    fun previous() = launch { actions.skipPrevious() }
+    fun playPause() = launch { if (!PlayerSources.playPause()) actions.playPause() }
+    fun next() = launch { if (!PlayerSources.command(Command.NEXT)) actions.skipNext() }
+    fun previous() = launch { if (!PlayerSources.command(Command.PREVIOUS)) actions.skipPrevious() }
 
     /** Goes to row [index] of the queue, as a tap on it there does. */
     fun playRow(index: Int) = launch { actions.playQueueRow(index, start = false) }
-    fun seekTo(positionMs: Long) = launch { actions.seekTo(positionMs) }
-    fun toggleShuffle() = launch { actions.toggleShuffle() }
-    fun cycleRepeat() = launch { actions.cycleRepeat() }
+    fun seekTo(positionMs: Long) = launch { if (!PlayerSources.command(Command.SEEK, positionMs)) actions.seekTo(positionMs) }
+    fun toggleShuffle() = launch { if (!PlayerSources.command(Command.SHUFFLE)) actions.toggleShuffle() }
+    fun cycleRepeat() = launch { if (!PlayerSources.command(Command.REPEAT)) actions.cycleRepeat() }
 
     fun setSpeed(speed: Float) = actions.setSpeed(speed)
 
