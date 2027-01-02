@@ -87,6 +87,40 @@ class NowPlayingVolumeTest {
         assertNotEquals(12, bar.step)
     }
 
+    /** The bar is close to the edge people swipe home from (#20): such a swipe leaves the volume alone. */
+    @Test
+    fun aSwipeHomeAcrossTheBarLeavesTheVolumeAlone() = launch { a ->
+        val bar = VolumeBarView(a).apply { setRange(0, 15); setStep(5) }
+        bar.layout(0, 0, 900, 120)
+        val heard = mutableListOf<Int>()
+        bar.listener = VolumeBarView.Listener { heard += it }
+        val t0 = SystemClock.uptimeMillis()
+        fun ev(action: Int, x: Float, y: Float) = MotionEvent.obtain(t0, t0 + 20, action, x, y, 0).let { bar.onTouchEvent(it); it.recycle() }
+
+        // Up from the bar, a little to the side, lifted or taken over by the phone.
+        for (end in listOf(MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL)) {
+            ev(MotionEvent.ACTION_DOWN, 700f, 60f)
+            ev(MotionEvent.ACTION_MOVE, 715f, -150f)
+            ev(MotionEvent.ACTION_MOVE, 300f, -400f)
+            ev(end, 300f, -400f)
+        }
+        assertEquals(emptyList<Int>(), heard)
+        assertEquals(5, bar.step)
+
+        // Along the bar, then taken over by the phone: back to what it was.
+        ev(MotionEvent.ACTION_DOWN, 300f, 60f)
+        ev(MotionEvent.ACTION_MOVE, 700f, 60f)
+        assertTrue(bar.step > 5)
+        ev(MotionEvent.ACTION_CANCEL, 700f, 60f)
+        assertEquals(5, bar.step)
+        assertEquals(5, heard.last())
+
+        // A tap still sets it.
+        ev(MotionEvent.ACTION_DOWN, 700f, 60f)
+        ev(MotionEvent.ACTION_UP, 700f, 60f)
+        assertTrue(bar.step > 5)
+    }
+
     @Test
     fun talkBackReadsAndMovesTheVolumeAsARange() = launch { a ->
         val audio = a.getSystemService(AudioManager::class.java)

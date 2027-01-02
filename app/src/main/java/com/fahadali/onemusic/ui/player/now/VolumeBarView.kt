@@ -176,28 +176,48 @@ class VolumeBarView @JvmOverloads constructor(context: Context, attrs: Attribute
             MotionEvent.ACTION_DOWN -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
                 downX = event.x
+                downY = event.y
+                before = step
                 speaker = speakerAt(event.x)
+                // Nothing changes yet: the finger may be on its way home or to the recent apps, and the bar is close to that edge.
+                // A tap counts as it ends, on a speaker for one step more or less; a drag from where the finger moves along the bar.
+                waiting = true
                 isPressed = true
-                // On a speaker it is a tap for one step more or less, until the finger is drawn along the bar.
-                if (speaker == 0) startDrag(event.x)
             }
             MotionEvent.ACTION_MOVE -> {
-                if (speaker != 0 && abs(event.x - downX) > slop) {
-                    speaker = 0
-                    startDrag(event.x)
+                if (waiting) {
+                    val along = abs(event.x - downX)
+                    val across = abs(event.y - downY)
+                    if (across > slop && across > along) letGo()
+                    else if (along > slop) {
+                        waiting = false
+                        startDrag(event.x)
+                    }
                 }
                 if (dragging) follow(event.x)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> if (speaker != 0) {
-                if (event.actionMasked == MotionEvent.ACTION_UP && nudge(speaker)) Haptics.tick(this)
-                speaker = 0
-                isPressed = false
-            } else if (dragging) {
-                if (event.actionMasked == MotionEvent.ACTION_UP) follow(event.x)
-                dragging = false
-                isPressed = false
-                showStep(step, animate = true)
-                if (event.actionMasked == MotionEvent.ACTION_UP) performClick()
+            MotionEvent.ACTION_UP -> when {
+                waiting && speaker != 0 -> {
+                    if (nudge(speaker)) Haptics.tick(this)
+                    letGo()
+                }
+                waiting || dragging -> {
+                    if (waiting) startDrag(event.x) else follow(event.x)
+                    dragging = false
+                    letGo()
+                    showStep(step, animate = true)
+                    performClick()
+                }
+            }
+            // The phone took the swipe for itself: the volume is as it was.
+            MotionEvent.ACTION_CANCEL -> {
+                val moved = dragging && step != before
+                if (dragging) {
+                    dragging = false
+                    showStep(before, animate = true)
+                }
+                letGo()
+                if (moved) listener?.onStep(before)
             }
         }
         return true
@@ -206,6 +226,19 @@ class VolumeBarView @JvmOverloads constructor(context: Context, attrs: Attribute
     override fun performClick(): Boolean = super.performClick()
 
     private var downX = 0f
+    private var downY = 0f
+
+    /** The step as the finger went down. */
+    private var before = 0
+
+    /** A finger is down and has neither been lifted nor drawn along the bar. */
+    private var waiting = false
+
+    private fun letGo() {
+        waiting = false
+        speaker = 0
+        isPressed = false
+    }
 
     /** The speaker the finger went down on: -1 the quiet one, 1 the loud one, 0 neither. */
     private var speaker = 0
