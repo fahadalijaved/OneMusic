@@ -158,7 +158,7 @@ object PlayerFactory {
         private val speed: SonicAudioProcessor,
         media3: DefaultAudioSink.DefaultAudioProcessorChain = DefaultAudioSink.DefaultAudioProcessorChain(emptyArray(), silence, speed),
     ) : DefaultAudioSink.AudioProcessorChain by media3 {
-        override fun getAudioProcessors(): Array<AudioProcessor> = listOfNotNull(silence, sound, speed).toTypedArray()
+        override fun getAudioProcessors(): Array<AudioProcessor> = listOfNotNull(silence, sound, EndsOnce(speed)).toTypedArray()
     }
 
     /**
@@ -219,6 +219,38 @@ object PlayerFactory {
 
         override fun buildImageRenderers(context: Context, out: ArrayList<Renderer>) = Unit
     }
+}
+
+/**
+ * Media3's speed and pitch, told only once that the sound ends. The chain tells it again each time it asks for what is left, and every
+ * telling can round up to one more sample: with the key 3 lower at 48 kHz (2 lower at 44.1 kHz) there was always one left, and the
+ * player went round for ever, silent until the app was started again. That end comes with every change of key or speed.
+ */
+@OptIn(UnstableApi::class)
+internal class EndsOnce(private val speed: SonicAudioProcessor) : AudioProcessor by speed {
+    private var ended = false
+
+    override fun queueEndOfStream() {
+        if (ended) return
+        ended = true
+        speed.queueEndOfStream()
+    }
+
+    override fun flush(streamMetadata: AudioProcessor.StreamMetadata) {
+        ended = false
+        speed.flush(streamMetadata)
+    }
+
+    @Deprecated("Media3 calls the other one")
+    override fun flush() = flush(AudioProcessor.StreamMetadata.DEFAULT)
+
+    override fun reset() {
+        ended = false
+        speed.reset()
+    }
+
+    // Not handed on by itself: the interface has an answer of its own.
+    override fun getDurationAfterProcessorApplied(durationUs: Long): Long = speed.getDurationAfterProcessorApplied(durationUs)
 }
 
 /**
