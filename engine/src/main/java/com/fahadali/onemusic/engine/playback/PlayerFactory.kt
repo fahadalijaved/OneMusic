@@ -20,6 +20,7 @@ import androidx.media3.exoplayer.Renderer
 import androidx.media3.exoplayer.audio.AudioRendererEventListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioTrackBufferSizeProvider
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -72,6 +73,13 @@ object PlayerFactory {
 
     /** More room after a stall than at the start, so a weak connection does not stutter from one stall into the next. */
     const val RESUME_PLAYBACK_MS = 2_000
+
+    /**
+     * How much finished sound waits at the phone's output, twice Media3's least (250 to 750 ms): a small phone that is busy drawing the
+     * app's first screen is late in filling it, most of all with a Bluetooth headset. Longer, and the equalizer would answer late.
+     */
+    private const val MIN_SOUND_READY_US = 500_000
+    private const val MAX_SOUND_READY_US = 1_000_000
 
     /**
      * How far a deck reads ahead: a streamed song is loaded whole while the connection is good (googlevideo serves ranged reads at
@@ -175,6 +183,12 @@ object PlayerFactory {
             DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
+                .setAudioTrackBufferSizeProvider(
+                    DefaultAudioTrackBufferSizeProvider.Builder()
+                        .setMinPcmBufferDurationUs(MIN_SOUND_READY_US)
+                        .setMaxPcmBufferDurationUs(MAX_SOUND_READY_US)
+                        .build(),
+                )
                 .setAudioProcessorChain(
                     Chain(
                         sound,

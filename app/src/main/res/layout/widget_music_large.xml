@@ -129,6 +129,7 @@
                 android:id="@+id/widget_like"
                 android:layout_width="34dp"
                 android:layout_height="match_parent"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/now_playing_favourite">
 
                 <ImageView
@@ -146,6 +147,7 @@
                 android:id="@+id/widget_prev"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:layout_weight="2"
                 android:contentDescription="@string/mini_player_previous">
 
@@ -165,6 +167,7 @@
                 android:id="@+id/widget_play"
                 android:layout_width="46dp"
                 android:layout_height="46dp"
+                android:foreground="@drawable/widget_press_round"
                 android:layout_gravity="center_vertical"
                 android:contentDescription="@string/mini_player_play">
 
@@ -192,6 +195,7 @@
                 android:id="@+id/widget_next"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:layout_weight="2"
                 android:contentDescription="@string/mini_player_next">
 
@@ -210,6 +214,7 @@
                 android:id="@+id/widget_queue"
                 android:layout_width="34dp"
                 android:layout_height="match_parent"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/mini_player_queue">
 
                 <ImageView

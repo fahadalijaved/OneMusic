@@ -25,6 +25,7 @@
             android:id="@+id/listening_mix_top_play"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:foreground="@drawable/widget_press_cover"
             android:clickable="true">
 
             <ImageView
@@ -110,6 +111,7 @@
             android:id="@+id/listening_mix_side_play"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:foreground="@drawable/widget_press_cover"
             android:layout_marginStart="10dp"
             android:clickable="true">
 

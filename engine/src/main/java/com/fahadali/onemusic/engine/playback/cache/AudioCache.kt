@@ -384,8 +384,8 @@ class AudioCache(
     val prefetching: String? get() = prefetchTarget
 
     /**
-     * Puts [item] on disk ahead of time, when it is a YouTube track: after [prefetchDelayMs] (the seconds after a track starts are
-     * the player's, filling its own buffer), in ranges, stopping as soon as a range does not land (the player has reached the track
+     * Puts [item] on disk ahead of time, when it is a YouTube track: its first seconds almost at once, the rest after
+     * [prefetchDelayMs] (the seconds after a track starts are the player's, filling its own buffer), in ranges, stopping as soon as a range does not land (the player has reached the track
      * and holds its entry). Asking again for the same track goes on with the read already under way; another track (or null) stops it.
      * Main thread.
      */
@@ -396,7 +396,11 @@ class AudioCache(
         if (videoId == null || upstream == null) return
         prefetchTarget = videoId
         prefetchJob = scope.launch(io + TrackLog.about(videoId)) {
-            delay(prefetchDelayMs)
+            // Its address and its first seconds soon, so that a quick skip doesn't wait for them; the rest when the player has its own.
+            val soon = minOf(prefetchDelayMs, START_DELAY_MS)
+            delay(soon)
+            fetchStart(videoId)
+            delay(prefetchDelayMs - soon)
             repeat(MAX_ATTEMPTS) { attempt ->
                 if (prefetchTarget != videoId) return@launch
                 if (fetchWhole(videoId)) return@launch
@@ -411,6 +415,14 @@ class AudioCache(
         prefetchTarget = null
         prefetchJob?.cancel()
         prefetchJob = null
+    }
+
+    /** The beginning of [videoId], enough to start playing it at once. Finding its address, which [contentLength] does, is most of a wait. */
+    private suspend fun fetchStart(videoId: String) {
+        val upstream = upstream ?: return
+        if (cache.getCachedBytes(videoId, 0, START_BYTES) > 0) return
+        val total = runCatching { contentLength(videoId) }.getOrNull()?.takeIf { it > 0 } ?: return
+        if (prefetchTarget == videoId) write(upstream, videoId, 0, minOf(START_BYTES, total))
     }
 
     /** True once every byte of [videoId] is on disk. */
@@ -495,6 +507,10 @@ class AudioCache(
 
         /** The seconds after a track starts belong to the player's own buffer. */
         const val PREFETCH_DELAY_MS = 8_000L
+
+        /** When the next track's first seconds are fetched, and how much: about 15 s of sound. */
+        private const val START_DELAY_MS = 1_200L
+        private const val START_BYTES = 256L * 1024
         private const val RETRY_DELAY_MS = 5_000L
         private const val MAX_ATTEMPTS = 4
         private const val CHUNK_BYTES = 2L * 1024 * 1024

@@ -402,7 +402,7 @@ object ListeningWidgets {
     /** A tap on a mix's picture. */
     private fun play(context: Context, kind: Soundtrack, mood: Mood): PendingIntent = PendingIntent.getBroadcast(
         context, MIXES_REQUEST + 1 + kind.ordinal,
-        Intent(context, DailyBriefReceiver::class.java).setAction(DailyBriefReceiver.PLAY)
+        Intent(context, DailyBriefReceiver::class.java).setAction(DailyBriefReceiver.PLAY).addFlags(Intent.FLAG_RECEIVER_FOREGROUND)
             .putExtra(DailyBriefReceiver.KIND, kind.name).putExtra(DailyBriefReceiver.MOOD, mood.name).putExtra(DailyBriefReceiver.FROM_WIDGET, true),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )

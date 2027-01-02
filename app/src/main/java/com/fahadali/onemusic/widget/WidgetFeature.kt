@@ -76,6 +76,9 @@ class WidgetFeature(
 
     /** Something changed while the widgets were being drawn: once more. */
     private var again = false
+
+    /** The song whose widgets are being drawn now, while they are. */
+    private var drawing: String? = null
     private var unwatch: () -> Unit = {}
 
     private val listener = object : Player.Listener {
@@ -140,13 +143,20 @@ class WidgetFeature(
     private fun schedule() {
         val host = host ?: return
         again = true
-        if (pending?.isActive == true) return
+        // A song that was skipped meanwhile isn't waited for, nor its cover.
+        val skipped = drawing != null && drawing != host.player.currentMediaItem?.mediaId
+        if (pending?.isActive == true && !skipped) return
+        pending?.cancel()
+        drawing = null
         pending = host.scope.launch {
             while (again) {
                 delay(COALESCE_MS)
                 again = false
                 if (!sink.hasWidgets()) return@launch
-                sink.publish(snapshot(host.player))
+                val state = snapshot(host.player)
+                drawing = state.mediaId
+                sink.publish(state)
+                drawing = null
             }
         }
     }

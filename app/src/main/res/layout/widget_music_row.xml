@@ -5,6 +5,7 @@
     android:id="@+id/widget_row"
     android:layout_width="match_parent"
     android:layout_height="46dp"
+    android:background="@drawable/widget_press_row"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 

@@ -15,6 +15,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.fahadali.onemusic.engine.playback.PlaybackService
 import com.fahadali.onemusic.engine.playback.SessionCommands
+import com.google.common.util.concurrent.ListenableFuture
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -27,32 +28,53 @@ class WidgetActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action?.takeIf { it in ACTIONS } ?: return
-        val app = context.applicationContext
         // Kept open while the controller connects: it may arrive after this method has returned.
         val pending = goAsync()
         val handler = Handler(Looper.getMainLooper())
-        val token = SessionToken(app, ComponentName(app, PlaybackService::class.java))
-        val future = MediaController.Builder(app, token).buildAsync()
         val done = AtomicBoolean(false)
-        fun release() {
-            if (!done.compareAndSet(false, true)) return
-            MediaController.releaseFuture(future)
-            runCatching { pending.finish() }
+        fun finish() {
+            if (done.compareAndSet(false, true)) runCatching { pending.finish() }
         }
+        val future = connection(context.applicationContext)
         future.addListener(
             {
-                runCatching { future.get() }.getOrNull()?.let { controller -> runCatching { perform(controller, action) } }
-                // Held a moment longer: the service is still finding the stream before it goes to the foreground and keeps itself
-                // up, and letting go of the last binding in that window would stop it.
-                handler.postDelayed(::release, SETTLE_MS)
+                val controller = runCatching { future.get() }.getOrNull()
+                if (controller != null) runCatching { perform(controller, action) }
+                // Android hands this app its next tap only when this one is finished, so it is let go at once; only a play that has to
+                // start the service is held until it sounds, for the service keeps itself up from then on.
+                if (controller == null || !controller.playWhenReady || controller.isPlaying) finish()
+                else {
+                    val sounding = object : Player.Listener {
+                        override fun onIsPlayingChanged(isPlaying: Boolean) {
+                            if (!isPlaying) return
+                            controller.removeListener(this)
+                            finish()
+                        }
+                    }
+                    controller.addListener(sounding)
+                    handler.postDelayed({ controller.removeListener(sounding); finish() }, SETTLE_MS)
+                }
             },
-            ContextCompat.getMainExecutor(app),
+            ContextCompat.getMainExecutor(context),
         )
         // A session that never connects must not leave the broadcast open until the system calls it unresponsive.
-        handler.postDelayed(::release, GIVE_UP_MS)
+        handler.postDelayed(::finish, GIVE_UP_MS)
     }
 
     companion object {
+        /** The connection to the player, which the taps that come soon after share. Main thread. */
+        private var held: ListenableFuture<MediaController>? = null
+        private val hands = Handler(Looper.getMainLooper())
+        private val letGo = Runnable { held?.let(MediaController::releaseFuture); held = null }
+
+        private fun connection(app: Context): ListenableFuture<MediaController> {
+            val known = held?.takeIf { !it.isDone || runCatching { it.get().isConnected }.getOrDefault(false) }
+            if (known == null) letGo.run()
+            hands.removeCallbacks(letGo)
+            hands.postDelayed(letGo, HELD_MS)
+            return known ?: MediaController.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync().also { held = it }
+        }
+
         private const val PREFIX = "com.fahadali.onemusic.widget.action."
         const val ACTION_PLAY_PAUSE = PREFIX + "PLAY_PAUSE"
         const val ACTION_PREVIOUS = PREFIX + "PREVIOUS"
@@ -66,8 +88,11 @@ class WidgetActionReceiver : BroadcastReceiver() {
 
         private val ACTIONS = listOf(ACTION_PLAY_PAUSE, ACTION_PREVIOUS, ACTION_NEXT, ACTION_LIKE) + ACTIONS_UP_NEXT + listOf(ACTION_SHUFFLE, ACTION_REPEAT)
 
-        /** How long the binding is kept after the command, so the service can settle. */
+        /** How long a play that is still finding its stream holds the broadcast. */
         private const val SETTLE_MS = 2_000L
+
+        /** How long the connection is kept after a tap: past the longest wait for a session. */
+        private const val HELD_MS = 10_000L
 
         /** Backstop for a session that never connects, well inside a broadcast's time. */
         private const val GIVE_UP_MS = 8_000L
@@ -78,7 +103,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
         fun pendingIntent(context: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
             context,
             REQUEST_BASE + ACTIONS.indexOf(action),
-            Intent(context, WidgetActionReceiver::class.java).setAction(action),
+            // To the front: a tap would wait behind the phone's other errands.
+            Intent(context, WidgetActionReceiver::class.java).setAction(action).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

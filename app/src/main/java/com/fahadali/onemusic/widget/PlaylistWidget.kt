@@ -110,14 +110,14 @@ class PlaylistPlayReceiver : BroadcastReceiver() {
         /** The next page of lists on the widget [id]. */
         fun nextPage(context: Context, id: Int): PendingIntent = PendingIntent.getBroadcast(
             context, id,
-            Intent(context, PlaylistPlayReceiver::class.java).setAction(ACTION_PAGE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+            Intent(context, PlaylistPlayReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).setAction(ACTION_PAGE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
         /** The key is the intent's address, so that every tile has one of its own; [shuffle] is another action, for two widgets with the same list. */
         fun pendingIntent(context: Context, tile: PlaylistTile, shuffle: Boolean = false): PendingIntent = PendingIntent.getBroadcast(
             context, 0,
-            Intent(context, PlaylistPlayReceiver::class.java).setAction(if (shuffle) ACTION_SHUFFLED else ACTION).setData(Uri.fromParts("onemusic-list", tile.key, null))
+            Intent(context, PlaylistPlayReceiver::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND).setAction(if (shuffle) ACTION_SHUFFLED else ACTION).setData(Uri.fromParts("onemusic-list", tile.key, null))
                 .putExtra(TITLE, tile.title).putExtra(ONLINE, tile.online),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )

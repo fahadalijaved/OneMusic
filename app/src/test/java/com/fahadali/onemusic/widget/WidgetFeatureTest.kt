@@ -108,6 +108,31 @@ class WidgetFeatureTest {
         player.release()
     }
 
+    /** Skipping on while a song's cover is still loading: the next one is drawn without waiting for it. */
+    @Test
+    fun aSkippedSongHoldsNothingUp() {
+        val begun = ArrayList<String>()
+        val sink = object : WidgetFeature.Sink {
+            override fun hasWidgets() = true
+            override fun showsProgress() = false
+            override suspend fun publish(state: NowPlaying) {
+                begun += state.title
+                if (state.title == "Second") kotlinx.coroutines.delay(60_000)
+            }
+
+            override fun publishNow(state: NowPlaying) = Unit
+        }
+        WidgetFeature(sink).onAttach(host)
+        player.setMediaItems(listOf(song("a", "First"), song("b", "Second"), song("c", "Third")))
+        idle()
+        player.seekToNext()
+        idle()
+        assertEquals("Second", begun.last())
+        player.seekToNext()
+        idle()
+        assertEquals("Third", begun.last())
+    }
+
     @Test
     fun aNewSongAndPlayOrPauseRedrawTheWidgets() {
         val sink = Record(widgets = true)

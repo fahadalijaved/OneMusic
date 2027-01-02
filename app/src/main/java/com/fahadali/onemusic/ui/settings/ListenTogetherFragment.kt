@@ -77,6 +77,7 @@ class ListenTogetherFragment : SettingsPageFragment(), SettingsActivity.Busy {
     private lateinit var caption: Preference
     private lateinit var leave: Preference
     private lateinit var aside: Preference
+    private lateinit var back: Preference
 
     /** The groups of a page in a session, and of one in none. */
     private lateinit var inside: List<Preference>
@@ -100,7 +101,8 @@ class ListenTogetherFragment : SettingsPageFragment(), SettingsActivity.Busy {
             share = ::share
         }
         aside = row("group_back")
-        row<Preference>("back").onTap { party.comeBack() }
+        back = row("back")
+        back.onTap { party.comeBack() }
         who = row<PreferenceCategory>("group_who")
         rule = row("rule")
         lock = row<TwoStatePreference>("lock").apply {
@@ -177,6 +179,9 @@ class ListenTogetherFragment : SettingsPageFragment(), SettingsActivity.Busy {
         val session = state.code.orEmpty()
         code.show(session, PartyInvite(session, graph.partyServer).link, getString(if (state.connected) R.string.listen_together_code else R.string.listen_together_reconnecting))
         aside.isVisible = me?.away == true
+        val alone = state.members.size <= 1
+        back.setTitle(if (alone) R.string.listen_together_back_alone else R.string.listen_together_back)
+        back.setSummary(if (alone) R.string.listen_together_back_alone_line else R.string.listen_together_back_line)
         lock.isVisible = state.isHost
         lock.isChecked = state.locked
         rule.isVisible = !state.isHost

@@ -71,6 +71,8 @@
     <string name="listen_together_reconnecting">Connecting again…</string>
     <string name="listen_together_back">Listen with the others again</string>
     <string name="listen_together_back_line">The others are still listening.</string>
+    <string name="listen_together_back_alone">Back to the session</string>
+    <string name="listen_together_back_alone_line">What you\'re playing now isn\'t shared.</string>
     <string name="listen_together_who">In this session</string>
     <string name="listen_together_you">%1$s (you)</string>
     <string name="listen_together_host">Host</string>

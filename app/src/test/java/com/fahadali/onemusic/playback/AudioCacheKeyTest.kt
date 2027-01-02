@@ -55,7 +55,7 @@ class AudioCacheKeyTest {
         root.deleteRecursively()
     }
 
-    private fun cache(format: Int = AudioCache.CACHE_FORMAT) = AudioCache(
+    private fun cache(format: Int = AudioCache.CACHE_FORMAT, wait: Long = 0L) = AudioCache(
         dir = { File(root, "audio_cache") },
         stateFile = { File(root, "audio_cache_state.json") },
         databaseProvider = { StandaloneDatabaseProvider(context) },
@@ -65,7 +65,7 @@ class AudioCacheKeyTest {
         io = Dispatchers.IO,
         contentLength = { content.size.toLong() },
         cacheFormat = format,
-        prefetchDelayMs = 0L,
+        prefetchDelayMs = wait,
     ).also { open += it }
 
     private fun spec(uri: String) = DataSpec(Uri.parse(uri))
@@ -111,6 +111,18 @@ class AudioCacheKeyTest {
         network.offline = true
         assertArrayEquals(content, readAll(factory.createDataSource(), spec(YouTubeUris.watchString(id))))
         assertEquals("nothing below the cache was asked where the track ends", opens, network.opened.size)
+    }
+
+    /** Long before the whole of it is read ahead, the next track has its beginning on disk: a quick skip starts from there. */
+    @Test
+    fun aTracksBeginningIsThereSoon() {
+        val cache = cache(wait = 60_000L)
+        cache.playbackFactory(FakeStream(content).factory())
+        cache.prefetchNext(Song(id, "Song", "Artist", null).toMediaItem())
+        val deadline = System.nanoTime() + 10_000_000_000L
+        while (!cache.holdsBytes(id) && System.nanoTime() < deadline) Thread.sleep(20)
+        assertTrue(cache.holdsBytes(id))
+        cache.cancelPrefetch()
     }
 
     @Test

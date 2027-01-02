@@ -93,9 +93,9 @@ object MusicWidgets {
         }
         if (covers.size + queue.size > 0) coroutineScope {
             val loading = launch { loadAll() }
-            if (withTimeoutOrNull(QUICK_ART_MS) { loading.join() } != null) return@coroutineScope
-            // The last song's cover stands a moment more, to slide away when the new one is there.
+            // The last song's cover can stand a moment more, to slide away when the new one is there: then the name changes at once.
             val standing = if (slides()) turns.standing(state) else null
+            if (withTimeoutOrNull(if (standing != null) READY_ART_MS else QUICK_ART_MS) { loading.join() } != null) return@coroutineScope
             if (standing != null) {
                 updateNow(context, state, targets, standing = standing)
                 if (withTimeoutOrNull(STANDING_MS) { loading.join() } != null) return@coroutineScope
@@ -586,6 +586,9 @@ object MusicWidgets {
 
     /** How long a redraw waits for its cover before drawing without it. */
     private const val QUICK_ART_MS = 600L
+
+    /** The same where the last song's cover can stand in: time for one that is on the phone already. */
+    private const val READY_ART_MS = 120L
 
     /** How long after that the last song's cover stands in for a new one that is still on its way. */
     private const val STANDING_MS = 1_500L

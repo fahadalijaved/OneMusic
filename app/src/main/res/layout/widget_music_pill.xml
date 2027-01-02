@@ -102,6 +102,7 @@
                     android:id="@+id/widget_shuffle"
                     android:layout_width="17dp"
                     android:layout_height="match_parent"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:layout_weight="1"
                     android:contentDescription="@string/now_playing_shuffle">
 
@@ -122,6 +123,7 @@
                     android:id="@+id/widget_prev"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:layout_weight="2"
                     android:contentDescription="@string/mini_player_previous">
 
@@ -141,6 +143,7 @@
                     android:id="@+id/widget_play"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:layout_weight="2"
                     android:contentDescription="@string/mini_player_play">
 
@@ -160,6 +163,7 @@
                     android:id="@+id/widget_next"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:layout_weight="2"
                     android:contentDescription="@string/mini_player_next">
 
@@ -179,6 +183,7 @@
                     android:id="@+id/widget_repeat"
                     android:layout_width="17dp"
                     android:layout_height="match_parent"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:layout_weight="1"
                     android:contentDescription="@string/now_playing_repeat">
 
