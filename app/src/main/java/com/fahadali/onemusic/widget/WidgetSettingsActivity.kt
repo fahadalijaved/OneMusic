@@ -129,6 +129,9 @@ class WidgetSettingsFragment : SettingsPageFragment() {
 
     /** It is the listening widget's page. */
     private var listening = false
+
+    /** It is a 2x2 of the music widget, which can be all cover. */
+    private var small = false
     private var picked: List<PlaylistTile>? = null
     private var pickedBefore: List<PlaylistTile>? = null
 
@@ -163,6 +166,9 @@ class WidgetSettingsFragment : SettingsPageFragment() {
         // Asked of the launcher, not of the preview: a page that is made again has none yet.
         val size = MusicWidgets.sizes(ctx, AppWidgetManager.getInstance(ctx), widgetId).first()
         requireNotNull(findPreference<PreferenceCategory>("group_shape")).isVisible = !lists && !listening && size.oneUi != 0 && size.form == WidgetForm.SMALL && WidgetShape.offered
+        small = !lists && !listening && size.form == WidgetForm.SMALL
+        switch("full_cover", look.fullCover) { change(look.copy(fullCover = it)) }
+        requireNotNull(findPreference<Preference>("full_cover")).isVisible = small
         switch("cover", look.showCover) { change(look.copy(showCover = it)) }
         // The playlist widget has its own: which lists, and whose colour. The rest is the music widget's.
         val others = when {
@@ -245,8 +251,11 @@ class WidgetSettingsFragment : SettingsPageFragment() {
         refresh()
     }
 
-    /** Without a card there is nothing to see through and nothing to colour. */
+    /** Without a card there is nothing to see through and nothing to colour. A 2x2 that is all cover has its card when there is no cover to show. */
     private fun showWhatCounts() {
+        // About the blurred wallpaper, which a full cover hides.
+        requireNotNull(findPreference<Preference>("caption")).isVisible = !(small && look.fullCover && look.showCover)
+        requireNotNull(findPreference<Preference>("full_cover")).isEnabled = look.showCover
         opacity.isEnabled = look.background
         requireNotNull(findPreference<Preference>("colourful")).isEnabled = look.background
         requireNotNull(findPreference<Preference>("group_type")).isEnabled = look.background
@@ -334,7 +343,8 @@ class WidgetSettingsFragment : SettingsPageFragment() {
             } else {
                 val state = WidgetStore.nowPlaying(ctx)
                 preview.show(look, state)
-                if (MusicWidgets.loadCover(ctx, state.artworkUrl, preview.size()) != null) preview.show(look, state)
+                val size = preview.size()
+                if (MusicWidgets.loadCover(ctx, state.artworkUrl, size, full = MusicWidgets.full(look, size, state)) != null) preview.show(look, state)
             }
         }
     }

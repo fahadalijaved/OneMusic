@@ -47,5 +47,5 @@ object WidgetSamples {
 
     /** [cover] as the widgets get it for [box]. */
     fun art(box: MusicWidgets.Cover, source: Bitmap = cover()): WidgetArt.Art =
-        WidgetArt.fromBitmap(source, box.widthPx, box.heightPx, box.corner)
+        WidgetArt.fromBitmap(source, box.widthPx, box.heightPx, box.corner, box.strip)
 }

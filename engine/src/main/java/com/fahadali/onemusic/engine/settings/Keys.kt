@@ -321,7 +321,7 @@ object Keys {
 
     /** The equalizer's curve ([com.fahadali.onemusic.engine.sound.SoundPreset]), and the listener's own for "custom". */
     val SOUND_PRESET = ChoiceKey("sound_preset", SoundPreset.FLAT.word, SoundPreset.WORDS)
-    val SOUND_BANDS = StringListKey("sound_bands", emptyList())
+    val SOUND_BANDS = StringListKey("sound_bands", emptyList(), repeats = true)
     val SOUND_BASS = IntKey("sound_bass", 0, 0..SoundSettings.STEPS)
     val SOUND_TREBLE = IntKey("sound_treble", 0, 0..SoundSettings.STEPS)
     val SOUND_WIDTH = IntKey("sound_width", 0, 0..SoundSettings.STEPS)

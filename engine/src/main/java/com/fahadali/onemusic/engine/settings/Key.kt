@@ -110,10 +110,15 @@ class TextKey(name: String, private val most: Int) : Key<String>(name, "") {
 
 /**
  * An ordered list of strings (a string set would lose the order). Kept in one string through [ListCodec]; duplicates are dropped,
- * the first one stays.
+ * the first one stays, unless the list [repeats].
  */
-class StringListKey(name: String, default: List<String>) : Key<List<String>>(name, default) {
-    override fun clamp(value: List<String>) = value.distinct()
+class StringListKey(
+    name: String,
+    default: List<String>,
+    /** Every item counts by its place, the same one twice too (the equalizer's bands); otherwise an item is in the list once. */
+    private val repeats: Boolean = false,
+) : Key<List<String>>(name, default) {
+    override fun clamp(value: List<String>) = if (repeats) value else value.distinct()
     override fun readStored(prefs: SharedPreferences) = prefs.getString(name, null)?.let(ListCodec::decode) ?: default
     override fun write(editor: SharedPreferences.Editor, value: List<String>) {
         editor.putString(name, ListCodec.encode(value))

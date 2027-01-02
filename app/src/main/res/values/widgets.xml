@@ -66,6 +66,8 @@
     <string name="widget_shape_leaf">Leaf %1$d</string>
     <string name="widget_settings_group_content">Content</string>
     <string name="widget_settings_cover">Show cover</string>
+    <string name="widget_settings_full_cover">Full cover</string>
+    <string name="widget_settings_full_cover_summary">The cover fills the whole widget, with the title and the buttons over it. The options above count when there is no cover to show.</string>
     <string name="widget_settings_caption">On One UI the home screen blurs the wallpaper behind the widget. Other launchers show the card without the blur.</string>
 
     <!-- One UI's card tone: the card before the first update, and the widget's card with Colourful off (WidgetColours). -->

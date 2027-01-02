@@ -52,6 +52,12 @@ class WidgetScreensTest {
     @Test fun arabicTitle() = sheet("widgets-arabic", WidgetSamples.playing.copy(title = "\u0627\u0644\u0641\u0627\u0638"), WidgetLook())
     @Test fun clear() = sheet("widgets-clear", WidgetSamples.playing, WidgetLook(background = false))
     @Test fun settings() = settingsPage()
+    @Test fun fullCover() = fullSheet()
+
+    @Test @Config(qualifiers = Screens.PHONE_NIGHT)
+    fun fullCoverDark() = fullSheet()
+
+    @Test fun fullCoverSettings() = settingsPage(full = true)
     @Test fun previews() = previewSheet()
 
     @Test @Config(qualifiers = Screens.PHONE_NIGHT)
@@ -140,6 +146,48 @@ class WidgetScreensTest {
         save(bmp, name)
     }
 
+    /** The 2x2 that is all cover, on covers of every kind, beside the usual one. */
+    private fun fullSheet() {
+        Screens.prepare()
+        val ctx: Context = Screens.app()
+        val d = ctx.resources.displayMetrics.density
+        fun px(dp: Int) = (dp * d).roundToInt()
+        val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(px(20), px(28), px(20), px(28)) }
+        fun row() = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }.also { column.addView(it, LinearLayout.LayoutParams(-2, -2)) }
+        fun LinearLayout.add(size: MusicWidgets.Size, cover: Bitmap?, look: WidgetLook = WidgetLook(fullCover = true), state: NowPlaying = WidgetSamples.playing) {
+            val art = cover?.let { WidgetSamples.art(MusicWidgets.coverPx(ctx, size, full = MusicWidgets.full(look, size, state)), it) }
+            val frame = Rounded(ctx, look.shape.corners(24 * d))
+            frame.addView(MusicWidgets.build(ctx, state, look, size, art, wallpaper = if (Screens.mode() == "dark") 0xFF141A2E.toInt() else 0xFF9DC3E8.toInt()).apply(ctx, frame))
+            addView(frame, LinearLayout.LayoutParams(px(size.widthDp), px(size.heightDp)).apply { bottomMargin = px(14); marginEnd = px(10) })
+        }
+        val cell = MusicWidgets.Size(166, 176, WidgetForm.ONE_UI_MEDIUM)
+        val fold = MusicWidgets.Size(108, 133, WidgetForm.ONE_UI_MEDIUM)
+        row().apply { add(cell, warm); add(cell, warm, WidgetLook()) }
+        row().apply { add(cell, busy()); add(cell, flat(0xFFFFFFFF.toInt())) }
+        row().apply { add(cell, flat(0xFFE8E070.toInt()), state = WidgetSamples.paused.copy(title = "A Much Longer Name Than Any Row Has Room For")); add(cell, flat(0xFF050505.toInt())) }
+        row().apply { add(fold, cool); add(fold, busy(), WidgetLook(fullCover = true, shape = WidgetShape.BUD_FALLING)); add(fold, null) }
+        row().apply { add(fold, warm, WidgetLook(fullCover = true, shape = WidgetShape.SPROUT_LEFT)); add(fold, warm, state = NowPlaying.EMPTY); add(MusicWidgets.Size(108, 190, WidgetForm.ONE_UI_MEDIUM), cool) }
+        val width = px(390)
+        column.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        column.layout(0, 0, column.measuredWidth, column.measuredHeight)
+        val bmp = Bitmap.createBitmap(column.measuredWidth, column.measuredHeight, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        wallpaper(canvas, bmp.width, bmp.height, night = Screens.mode() == "dark")
+        column.draw(canvas)
+        save(bmp, "widgets-full")
+    }
+
+    private fun flat(colour: Int) = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888).apply { eraseColor(colour); setHasAlpha(false) }
+
+    /** A cover with sharp light and dark parts and writing down to its foot. */
+    private fun busy(): Bitmap = flat(0xFFF2EEE4.toInt()).also { bmp ->
+        val c = Canvas(bmp)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        for ((i, colour) in intArrayOf(0xFF111111.toInt(), 0xFFD0342C.toInt(), 0xFF1D4E89.toInt(), 0xFFF7B32B.toInt(), 0xFF111111.toInt()).withIndex()) c.drawRect(i * 90f, 60f + i * 30, i * 90f + 50, 400f, p.apply { color = colour })
+        c.drawText("MIDNIGHT", 24f, 350f, p.apply { color = 0xFFFFFFFF.toInt(); textSize = 74f; isFakeBoldText = true })
+        bmp.setHasAlpha(false)
+    }
+
     /**
      * The picker's previews (widget_preview_*), each at the size One UI's picker shows it at (2x1, 4x1, 2x2, 4x2, 4x4).
      */
@@ -190,18 +238,26 @@ class WidgetScreensTest {
         }
     }
 
-    private fun settingsPage() {
+    private fun settingsPage(full: Boolean = false) {
         Screens.prepare()
         val ctx: Context = Screens.app()
         val id = shadowOf(AppWidgetManager.getInstance(ctx)).createWidget(WideMusicWidget::class.java, R.layout.widget_music_wide)
         WidgetStore.saveNowPlaying(ctx, WidgetSamples.playing)
+        val look = WidgetLook(fullCover = full)
+        if (full) {
+            WidgetStore.saveLook(ctx, id, look)
+            AppWidgetManager.getInstance(ctx).updateAppWidgetOptions(id, android.os.Bundle().apply {
+                putInt("semWidgetSize", WidgetForm.ONE_UI_MEDIUM)
+                putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(android.util.SizeF(166f, 176f)))
+            })
+        }
         val size = MusicWidgets.sizes(ctx, AppWidgetManager.getInstance(ctx), id).first()
-        val box = MusicWidgets.coverPx(ctx, size)
-        WidgetArt.keep(WidgetSamples.playing.artworkUrl!!, WidgetSamples.art(box, warm), box.corner)
+        val box = MusicWidgets.coverPx(ctx, size, full = MusicWidgets.full(look, size, WidgetSamples.playing))
+        WidgetArt.keep(WidgetSamples.playing.artworkUrl!!, WidgetSamples.art(box, warm), box.corner, box.strip)
         val activity = Robolectric.buildActivity(WidgetSettingsActivity::class.java, WidgetSettingsActivity.intent(ctx, id)).setup().get()
         shadowOf(Looper.getMainLooper()).idle()
         Screens.systemBars(activity)
-        Screens.shot(activity, "widget-settings")
+        Screens.shot(activity, if (full) "widget-settings-full" else "widget-settings")
     }
 
     /** A frame that clips what it draws to its corners. */

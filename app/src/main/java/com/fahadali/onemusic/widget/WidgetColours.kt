@@ -34,6 +34,15 @@ data class WidgetColours(
     /** The cover's box while it has no picture. */
     val coverFill: Shade,
 ) {
+    /** The same widget with its title and buttons on the foot of its cover ([WidgetArt.Strip]), and nothing behind the picture. */
+    fun on(strip: WidgetArt.Strip): WidgetColours {
+        fun both(colour: Int) = Shade(colour, colour)
+        return copy(
+            tint = both(0), surfaceAlpha = 0, text = both(strip.ink), icon = both(strip.ink),
+            onIcon = both(ArtworkTint.readable(strip.colour, strip.ink, ArtworkTint.CONTROL_CONTRAST)),
+        )
+    }
+
     data class Shade(val light: Int, val dark: Int) {
         fun pick(night: Boolean) = if (night) dark else light
     }

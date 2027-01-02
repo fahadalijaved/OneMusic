@@ -79,12 +79,12 @@ object MusicWidgets {
             emptySet()
         } else {
             targets.filter { id -> WidgetStore.look(context, id).let { it.showCover || it.colourful } }
-                .flatMap { id -> sizes(context, manager, id).map { coverPx(context, it, state.upNext.size) } }
+                .flatMap { id -> WidgetStore.look(context, id).let { look -> sizes(context, manager, id).map { coverPx(context, it, state.upNext.size, full(look, it, state)) } } }
                 .toSet()
         }
         val small = rowCoverPx(context)
         suspend fun loadAll() = coroutineScope {
-            covers.forEach { launch { WidgetArt.load(context, state.artworkUrl, it.widthPx, it.heightPx, it.corner) } }
+            covers.forEach { launch { WidgetArt.load(context, state.artworkUrl, it.widthPx, it.heightPx, it.corner, strip = it.strip) } }
             queue.forEach { launch { WidgetArt.load(context, it, small, small, ROW_COVER_CORNER, keepColour = false) } }
         }
         if (covers.size + queue.size > 0 && withTimeoutOrNull(QUICK_ART_MS) { loadAll() } == null) {
@@ -104,8 +104,9 @@ object MusicWidgets {
         val wallpaper = WidgetWallpaper.colour(context)
         for (id in ids ?: ids(context, manager)) {
             val sizes = sizes(context, manager, id)
-            val views = views(context, state, WidgetStore.look(context, id), sizes, wallpaper, colour) { size ->
-                cachedCover(context, state.artworkUrl, size, state.upNext.size)
+            val look = WidgetStore.look(context, id)
+            val views = views(context, state, look, sizes, wallpaper, colour) { size ->
+                cachedCover(context, state.artworkUrl, size, state.upNext.size, full(look, size, state))
             }
             runCatching { manager.updateAppWidget(id, views) }
         }
@@ -162,8 +163,11 @@ object MusicWidgets {
         WidgetForm.LARGE -> R.layout.widget_music_large
     }
 
-    /** A cover's box: its size in px and its corner radius as a share of its short side. */
-    data class Cover(val widthPx: Int, val heightPx: Int, val corner: Float)
+    /** A cover's box: its size in px, its corner radius as a share of its short side, and the share of its height that is the frosted foot. */
+    data class Cover(val widthPx: Int, val heightPx: Int, val corner: Float, val strip: Float = 0f)
+
+    /** Whether the widget is all cover at [size]: a 2x2 set to it, with a song. */
+    fun full(look: WidgetLook, size: Size, state: NowPlaying): Boolean = look.fullCover && look.showCover && size.form == WidgetForm.SMALL && !state.idle
 
     /** How many of the queue's next songs the widget lists at [size]. Before Android 12 the cover keeps the layout's size. */
     fun rows(size: Size, state: NowPlaying): Int = when {
@@ -175,20 +179,30 @@ object MusicWidgets {
     /** The side of the small cover beside a song of the queue. */
     private fun rowCoverPx(context: Context): Int = (ROW_COVER_DP * context.resources.displayMetrics.density).roundToInt()
 
-    /** The cover's box at [size], with [queued] songs to come: a circle in the bar, a rounded square in the others. */
-    fun coverPx(context: Context, size: Size, queued: Int = NowPlaying.UP_NEXT): Cover {
+    /** The cover's box at [size], with [queued] songs to come: a circle in the bar, a rounded square in the others, all of it where it is [full]. */
+    fun coverPx(context: Context, size: Size, queued: Int = NowPlaying.UP_NEXT, full: Boolean = false): Cover {
+        if (full) {
+            val d = context.resources.displayMetrics.density
+            val strip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) WidgetMeasures.full(size.widthDp, size.heightDp).strip else LAYOUT_STRIP_DP
+            return Cover(
+                (size.widthDp * d).roundToInt().coerceAtLeast(1), (size.heightDp * d).roundToInt().coerceAtLeast(1),
+                // One UI Home cuts the widget to its corners itself.
+                corner = if (size.oneUi != 0) 0f else cornerDp(context, size) / minOf(size.widthDp, size.heightDp),
+                strip = (strip / size.heightDp).coerceIn(0f, 1f),
+            )
+        }
         val m = size.measures(queued)
         val side = (m.cover * context.resources.displayMetrics.density).roundToInt().coerceAtLeast(1)
         return Cover(side, side, (m.coverRadius / m.cover).coerceIn(0f, 0.5f))
     }
 
     /** [url]'s cover for [size] if it is already loaded. */
-    fun cachedCover(context: Context, url: String?, size: Size, queued: Int = NowPlaying.UP_NEXT): WidgetArt.Art? =
-        coverPx(context, size, queued).let { WidgetArt.cached(url, it.widthPx, it.heightPx, it.corner) }
+    fun cachedCover(context: Context, url: String?, size: Size, queued: Int = NowPlaying.UP_NEXT, full: Boolean = false): WidgetArt.Art? =
+        coverPx(context, size, queued, full).let { WidgetArt.cached(url, it.widthPx, it.heightPx, it.corner, it.strip) }
 
     /** [url]'s cover for [size], loaded if it is not yet. */
-    suspend fun loadCover(context: Context, url: String?, size: Size, queued: Int = NowPlaying.UP_NEXT): WidgetArt.Art? =
-        coverPx(context, size, queued).let { WidgetArt.load(context, url, it.widthPx, it.heightPx, it.corner) }
+    suspend fun loadCover(context: Context, url: String?, size: Size, queued: Int = NowPlaying.UP_NEXT, full: Boolean = false): WidgetArt.Art? =
+        coverPx(context, size, queued, full).let { WidgetArt.load(context, url, it.widthPx, it.heightPx, it.corner, strip = it.strip) }
 
     /**
      * One layout: [state] in [look] at [size], with the cover [art] (null: none, or not loaded; the card is [colour] then, if given), on
@@ -197,14 +211,16 @@ object MusicWidgets {
     fun build(context: Context, state: NowPlaying, look: WidgetLook, size: Size, art: WidgetArt.Art?, wallpaper: Int? = null, colour: Int? = null): RemoteViews {
         val form = size.form
         val song = if (state.idle) null else art?.colour ?: colour
+        val full = full(look, size, state)
         val colours = WidgetColours.of(look, song, wallpaper, frosted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
-        val v = RemoteViews(context.packageName, layoutOf(form))
+            .let { own -> art?.strip?.takeIf { full }?.let(own::on) ?: own }
+        val v = RemoteViews(context.packageName, if (full) R.layout.widget_music_full else layoutOf(form))
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val paint = Paint(v, night)
         val cover = art?.bitmap?.takeIf { look.showCover && !state.idle }
         val coverShown = look.showCover && (form != WidgetForm.PILL || WidgetForm.pillShowsCover(size.widthDp, size.heightDp))
-        val measures = size.measures(if (state.idle) 0 else state.upNext.size)
-        measure(v, form, measures, coverShown)
+        val measures = if (full) WidgetMeasures.full(size.widthDp, size.heightDp) else size.measures(if (state.idle) 0 else state.upNext.size)
+        if (full) measureFull(v, measures) else measure(v, form, measures, coverShown)
 
         // The frost: the root's faint colour (One UI Home blurs the wallpaper behind it) and the card over it.
         paint.color(android.R.id.background, "setBackgroundColor", colours.tint)
@@ -224,6 +240,8 @@ object MusicWidgets {
             v.setInt(R.id.widget_line, "setGravity", Gravity.CENTER_VERTICAL or if (coverShown) Gravity.START else Gravity.CENTER_HORIZONTAL)
         } else {
             v.setTextViewText(R.id.widget_title, title(context, state))
+        }
+        if (form != WidgetForm.PILL && !full) {
             v.setTextViewText(R.id.widget_artist, if (state.idle) context.getString(R.string.widget_idle_subtitle) else state.artist)
             // With nothing playing a small one has room for one line said whole.
             v.setViewVisibility(R.id.widget_artist, if (if (state.idle) form.showsProgress else state.artist.isNotBlank()) View.VISIBLE else View.GONE)
@@ -233,7 +251,12 @@ object MusicWidgets {
 
         // The cover.
         v.setViewVisibility(R.id.widget_cover_box, if (coverShown) View.VISIBLE else View.GONE)
-        if (cover != null) {
+        if (full) {
+            // Without a picture the card shows, with the empty box's glyph over the title.
+            v.setViewVisibility(R.id.widget_cover, if (cover != null) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.widget_cover_empty, if (cover != null) View.GONE else View.VISIBLE)
+            if (cover != null) v.setImageViewBitmap(R.id.widget_cover, cover) else paint.tint(R.id.widget_cover_empty, colours.secondary)
+        } else if (cover != null) {
             v.setImageViewBitmap(R.id.widget_cover, cover)
             // No tint on the picture (a transparent filter draws it as it is; the layout's tint is for the empty box's glyph).
             v.setInt(R.id.widget_cover, "setColorFilter", 0)
@@ -245,7 +268,7 @@ object MusicWidgets {
             paint.tint(R.id.widget_cover, colours.secondary)
         }
         // The empty box in the card's own colour; under a picture nothing, or it would show past the picture's corners.
-        paint.backgroundTint(R.id.widget_cover_box, if (cover != null) WidgetColours.Shade(0, 0) else colours.coverFill)
+        if (!full) paint.backgroundTint(R.id.widget_cover_box, if (cover != null) WidgetColours.Shade(0, 0) else colours.coverFill)
         v.setOnClickPendingIntent(R.id.widget_cover_box, open)
         v.setContentDescription(R.id.widget_cover_box, if (state.idle) context.getString(R.string.widget_open_app) else context.getString(R.string.widget_cover, state.title))
 
@@ -361,6 +384,28 @@ object MusicWidgets {
     private fun button(context: Context, v: RemoteViews, id: Int, action: String, label: Int) {
         v.setOnClickPendingIntent(id, WidgetActionReceiver.pendingIntent(context, action))
         v.setContentDescription(id, context.getString(label))
+    }
+
+    /** The same for the 2x2 that is all cover. */
+    private fun measureFull(v: RemoteViews, m: WidgetMeasures) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val dp = TypedValue.COMPLEX_UNIT_DIP
+        for ((id, side) in listOf(
+            R.id.widget_play to m.row, R.id.widget_play_disc to m.disc, R.id.widget_play_glyph to m.playGlyph,
+            R.id.widget_prev_glyph to m.glyph, R.id.widget_next_glyph to m.glyph,
+        )) {
+            v.setViewLayoutWidth(id, side, dp)
+            v.setViewLayoutHeight(id, side, dp)
+        }
+        v.setTextViewTextSize(R.id.widget_title, dp, m.title)
+        v.setViewLayoutHeight(R.id.widget_title, m.titleLine, dp)
+        v.setViewLayoutHeight(R.id.widget_transport, m.row, dp)
+        v.setViewLayoutHeight(R.id.widget_column, m.strip, dp)
+        v.setViewLayoutMargin(R.id.widget_title, RemoteViews.MARGIN_TOP, m.top, dp)
+        v.setViewLayoutMargin(R.id.widget_title, RemoteViews.MARGIN_START, m.start, dp)
+        v.setViewLayoutMargin(R.id.widget_title, RemoteViews.MARGIN_END, m.end, dp)
+        v.setViewLayoutMargin(R.id.widget_prev_glyph, RemoteViews.MARGIN_LEFT, m.start, dp)
+        v.setViewLayoutMargin(R.id.widget_next_glyph, RemoteViews.MARGIN_RIGHT, m.end, dp)
     }
 
     /** Gives [form]'s parts their sizes (Android 12 and later; before, the layouts' own). */
@@ -482,6 +527,9 @@ object MusicWidgets {
             v.setColorStateList(id, "setProgressBackgroundTintList", ColorStateList.valueOf(track.light), ColorStateList.valueOf(track.dark))
         }
     }
+
+    /** The strip's height in the full cover's layout, which is what it has before Android 12. */
+    private const val LAYOUT_STRIP_DP = 64f
 
     /** How long a redraw waits for its cover before drawing without it. */
     private const val QUICK_ART_MS = 600L

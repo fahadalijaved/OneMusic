@@ -38,6 +38,8 @@ data class WidgetMeasures(
     /** What an outer button is wide besides its share of the row, so that all five are the same distance apart, and how far in its glyph stands. */
     val outer: Float = (glyph + disc) / 2f,
     val outerInset: Float = -glyph * OPTICAL,
+    /** The 2x2 that is all cover: how high the strip with the title and the buttons is. */
+    val strip: Float = 0f,
 ) {
     /** The bar: how far down its row a glyph [side] tall stands. */
     fun drop(side: Float): Float = (row - side) / 2f
@@ -101,6 +103,23 @@ data class WidgetMeasures(
                     )
                 }
             }
+        }
+
+        /** The 2x2 that is all cover ([WidgetLook.fullCover]): a title and the buttons on a strip along its foot. */
+        fun full(widthDp: Int, heightDp: Int): WidgetMeasures {
+            // A tall one keeps the strip of two by two, and gives the rest to the cover.
+            val s = minOf(heightDp.toFloat(), widthDp * 1.23f)
+            val unit = s * ROW_OF_TWO
+            val row = s * 0.28f
+            val disc = s * 0.295f * DISC_DRAWN
+            val (above, line, below) = Triple(s * 0.045f, s * 0.115f, s * 0.03f)
+            return WidgetMeasures(
+                cover = s, coverRadius = 0f,
+                start = unit * 0.2f, gap = 0f, top = above, bottom = below, end = unit * 0.2f,
+                title = unit * 0.225f, artist = 0f, titleLine = line,
+                row = row, disc = disc, playGlyph = disc * 0.5f, glyph = s * 0.082f / SKIP_DRAWN,
+                five = false, strip = above + line + row + below,
+            )
         }
 
         /** One row of the home screen, as a share of a widget two rows high. */

@@ -14,6 +14,7 @@ import androidx.media3.common.Player
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.fahadali.onemusic.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -178,6 +179,59 @@ class MusicWidgetsTest {
         assertEquals(View.VISIBLE, on.findViewById<View>(R.id.widget_cover_box).visibility)
         val off = inflate(WidgetSamples.playing, WidgetLook(showCover = false), size, withCover = true)
         assertEquals(View.GONE, off.findViewById<View>(R.id.widget_cover_box).visibility)
+    }
+
+    @Test
+    fun aFullCoverFillsTheSmallFormOnlyAndTheTitleAndButtonsStandOnItsFoot() {
+        val look = WidgetLook(fullCover = true)
+        val size = MusicWidgets.Size(166, 176, WidgetForm.ONE_UI_MEDIUM)
+        assertTrue(MusicWidgets.full(look, size, WidgetSamples.playing))
+        assertFalse("nothing playing", MusicWidgets.full(look, size, NowPlaying.EMPTY))
+        assertFalse("no cover", MusicWidgets.full(look.copy(showCover = false), size, WidgetSamples.playing))
+        assertFalse("another form", MusicWidgets.full(look, MusicWidgets.Size(344, 133, WidgetForm.ONE_UI_LARGE), WidgetSamples.playing))
+
+        val box = MusicWidgets.coverPx(app, size, full = true)
+        val parent = FrameLayout(app)
+        val view = MusicWidgets.build(app, WidgetSamples.playing, look, size, WidgetSamples.art(box)).apply(app, parent)
+        val d = app.resources.displayMetrics.density
+        val (w, h) = (166 * d).toInt() to (176 * d).toInt()
+        view.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, w, h)
+        val cover = view.findViewById<View>(R.id.widget_cover)
+        assertEquals(w to h, cover.width to cover.height)
+        assertEquals("Golden Hour Drive", view.text(R.id.widget_title))
+        val foot = view.findViewById<View>(R.id.widget_column)
+        assertEquals("as high as the frost in the picture", box.strip * h, foot.height.toFloat(), 2f)
+        assertEquals(h, foot.bottom)
+        for (id in listOf(R.id.widget_prev, R.id.widget_play, R.id.widget_next)) assertTrue(view.findViewById<View>(id).hasOnClickListeners())
+    }
+
+    @Test
+    fun aFullCoverHasTheSameInkAtEverySize() {
+        val stripes = android.graphics.Bitmap.createBitmap(400, 400, android.graphics.Bitmap.Config.ARGB_8888).apply {
+            for (x in 0 until 400) for (y in 0 until 400) setPixel(x, y, if (x / 50 % 2 == 0) 0xFF111111.toInt() else 0xFFE8E4DA.toInt())
+        }
+        val inks = listOf(MusicWidgets.Size(166, 176, 8), MusicWidgets.Size(108, 133, 8), MusicWidgets.Size(108, 190, 8))
+            .map { size -> WidgetSamples.art(MusicWidgets.coverPx(app, size, full = true), stripes).strip!!.ink }
+        assertEquals(1, inks.distinct().size)
+    }
+
+    @Test
+    fun theFootOfAFullCoverReadsOnEveryPicture() {
+        val grey = { v: Int -> 0xFF000000.toInt() or (v * 0x010101) }
+        val pictures = listOf(
+            (0..255 step 15).map(grey), listOf(grey(0), grey(255)), List(9) { grey(255) } + grey(0), List(9) { grey(0) } + grey(255),
+            listOf(0xFFFFE000.toInt(), 0xFF0000FF.toInt()), listOf(grey(119)), listOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt()),
+        )
+        // Whichever ink the whole cover asked for.
+        for (white in listOf(true, false)) for (p in pictures) {
+            val pixels = p.toIntArray()
+            val (colour, ink, share) = WidgetArt.strip(pixels, WidgetArt.mean(pixels)!!, white)
+            for (px in pixels) {
+                val seen = com.fahadali.onemusic.ui.player.now.ArtworkTint.blend(px, colour, share) or 0xFF000000.toInt()
+                assertTrue("$p", com.fahadali.onemusic.ui.player.now.ArtworkTint.contrast(ink, seen) >= 4.5)
+            }
+        }
     }
 
     @Test

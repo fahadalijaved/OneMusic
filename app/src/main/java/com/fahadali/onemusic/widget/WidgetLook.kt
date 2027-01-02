@@ -16,6 +16,8 @@ data class WidgetLook(
     val opacity: Int = DEFAULT_OPACITY,
     val colourful: Boolean = true,
     val showCover: Boolean = true,
+    /** A 2x2 is all cover, with the title and the buttons on its foot ([showCover]). */
+    val fullCover: Boolean = false,
     /** The outline of a 2x2 on One UI Home. */
     val shape: WidgetShape = WidgetShape.DEFAULT,
     /** Whose cover colours a playlist widget ([colourful]). */
@@ -84,6 +86,7 @@ object WidgetStore {
             opacity = WidgetLook.snap(p.getInt(key(id, OPACITY), default.opacity)),
             colourful = p.getBoolean(key(id, "colourful"), default.colourful),
             showCover = p.getBoolean(key(id, "cover"), default.showCover),
+            fullCover = p.getBoolean(key(id, "full_cover"), default.fullCover),
             colourFrom = p.getString(key(id, "colour_from"), null)
                 ?.let { name -> WidgetLook.ColourFrom.entries.firstOrNull { it.name == name } } ?: default.colourFrom,
             shape = p.getString(key(id, "shape"), null)?.let { name -> WidgetShape.entries.firstOrNull { it.name == name } } ?: default.shape,
@@ -98,6 +101,7 @@ object WidgetStore {
             .apply { TRANSPARENCIES.keys.forEach { remove(key(id, it)) } }
             .putBoolean(key(id, "colourful"), look.colourful)
             .putBoolean(key(id, "cover"), look.showCover)
+            .putBoolean(key(id, "full_cover"), look.fullCover)
             .putString(key(id, "shape"), look.shape.name)
             .putString(key(id, "colour_from"), look.colourFrom.name)
             .apply()

@@ -111,6 +111,33 @@ class WidgetSettingsActivityTest {
     }
 
     @Test
+    fun aFullCoverIsOfferedForA2x2() {
+        val id = shadowOf(AppWidgetManager.getInstance(app)).createWidget(WideMusicWidget::class.java, R.layout.widget_music_wide)
+        fun row(page: WidgetSettingsActivity, key: String) = page.options.findPreference<Preference>(key)!!
+        WidgetStore.saveLook(app, id, WidgetLook(fullCover = true))
+        val wide = open(id)
+        assertFalse(row(wide, "full_cover").isVisible)
+        assertTrue("its card is there", row(wide, "opacity").isEnabled && row(wide, "theme").isEnabled)
+        WidgetStore.saveLook(app, id, WidgetLook())
+
+        AppWidgetManager.getInstance(app).updateAppWidgetOptions(id, android.os.Bundle().apply {
+            putInt("semWidgetSize", WidgetForm.ONE_UI_MEDIUM)
+            putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(android.util.SizeF(166f, 176f)))
+        })
+        val small = open(id)
+        assertTrue(row(small, "full_cover").isVisible)
+        small.options.findPreference<TwoStatePreference>("full_cover")!!.callChangeListener(true)
+        assertFalse("no wallpaper shows", row(small, "caption").isVisible)
+        for (key in listOf("background", "opacity", "theme", "colourful")) assertTrue("for a song without a cover", row(small, key).isEnabled)
+        small.options.findPreference<TwoStatePreference>("cover")!!.callChangeListener(false)
+        assertFalse(row(small, "full_cover").isEnabled)
+        assertTrue(row(small, "caption").isVisible)
+        small.options.findPreference<TwoStatePreference>("cover")!!.callChangeListener(true)
+        small.answer(1)
+        assertEquals(WidgetLook(fullCover = true), WidgetStore.look(app, id))
+    }
+
+    @Test
     fun withoutAWidgetThePageCloses() {
         val activity = Robolectric.buildActivity(WidgetSettingsActivity::class.java).setup().get()
         assertTrue(activity.isFinishing)

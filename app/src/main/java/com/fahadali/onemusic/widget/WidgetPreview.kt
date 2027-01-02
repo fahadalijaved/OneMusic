@@ -45,7 +45,7 @@ class WidgetPreview @JvmOverloads constructor(context: Context, attrs: Attribute
     /** The music widget with [state] in it. */
     fun show(look: WidgetLook, state: NowPlaying) {
         val size = size()
-        val views = MusicWidgets.build(context, state, look, size, MusicWidgets.cachedCover(context, state.artworkUrl, size), WidgetWallpaper.colour(context))
+        val views = MusicWidgets.build(context, state, look, size, MusicWidgets.cachedCover(context, state.artworkUrl, size, full = MusicWidgets.full(look, size, state)), WidgetWallpaper.colour(context))
         put(views, size, if (size.oneUi == 0) null else when (size.form) {
             WidgetForm.PILL -> FloatArray(4) { size.heightDp / 2f }
             WidgetForm.SMALL -> look.shape.corners(MusicWidgets.cornerDp(context, size))

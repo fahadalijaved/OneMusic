@@ -1,5 +1,8 @@
 package com.fahadali.onemusic.engine.settings
 
+import com.fahadali.onemusic.engine.sound.Bands
+import com.fahadali.onemusic.engine.sound.SoundPreset
+import com.fahadali.onemusic.engine.sound.SoundSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
@@ -50,6 +53,21 @@ class SettingsStoreTest {
         assertEquals("b", store[mode])
         store[order] = listOf("a", "b", "a")
         assertEquals(listOf("a", "b"), store[order])
+    }
+
+    /** Most bands of a curve are the same: dropped as duplicates, the listener's own curve was never heard. */
+    @Test
+    fun theEqualizersCurveKeepsEveryBand() {
+        val prefs = MemoryPrefs()
+        val store = SettingsStore(prefs)
+        val curve = listOf(0f, 10f, 10f, -10f, -10f, 10f, 0f, 0f, 10f, 0f)
+        store[Keys.SOUND_ON] = true
+        store[Keys.SOUND_PRESET] = SoundPreset.CUSTOM.word
+        store[Keys.SOUND_BANDS] = Bands.encode(curve)
+        assertEquals(curve, SoundSettings.read(store).soundingBands)
+        assertEquals("the app started again", curve, SoundSettings.read(SettingsStore(prefs)).soundingBands)
+        val restored = SettingsStore(MemoryPrefs()).apply { import(store.export()) }
+        assertEquals("from a backup", curve, SoundSettings.read(restored).soundingBands)
     }
 
     @Test
