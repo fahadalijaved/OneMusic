@@ -29,8 +29,8 @@ data class NowPlaying(
     /** What the queue was made from: a list's key, or its name for one without ([from]). */
     val from: String? = null,
 ) {
-    /** A song's title and artist. */
-    data class Line(val title: String, val artist: String)
+    /** A song's title and artist, and its cover. */
+    data class Line(val title: String, val artist: String, val art: String? = null)
 
     val idle: Boolean get() = mediaId == null
 
@@ -57,6 +57,7 @@ data class NowPlaying(
                 val line = upNext.getOrNull(i)
                 putString("$K_UP_NEXT${i}_title", line?.title)
                 putString("$K_UP_NEXT${i}_artist", line?.artist)
+                putString("$K_UP_NEXT${i}_art", line?.art)
             }
         }.apply()
     }
@@ -64,7 +65,7 @@ data class NowPlaying(
     companion object {
         val EMPTY = NowPlaying(mediaId = null)
 
-        const val UP_NEXT = 2
+        const val UP_NEXT = 6
         const val PROGRESS_MAX = 1000
 
         /** [NowPlaying.from] of a queue made from the list [key], or from one that has only a [title] (Favourites). */
@@ -87,7 +88,9 @@ data class NowPlaying(
                 repeat = prefs.getInt(K_REPEAT, Player.REPEAT_MODE_OFF),
                 from = prefs.getString(K_FROM, null),
                 upNext = (0 until UP_NEXT).mapNotNull { i ->
-                    prefs.getString("$K_UP_NEXT${i}_title", null)?.let { Line(it, prefs.getString("$K_UP_NEXT${i}_artist", "").orEmpty()) }
+                    prefs.getString("$K_UP_NEXT${i}_title", null)?.let {
+                        Line(it, prefs.getString("$K_UP_NEXT${i}_artist", "").orEmpty(), prefs.getString("$K_UP_NEXT${i}_art", null))
+                    }
                 },
             )
         }

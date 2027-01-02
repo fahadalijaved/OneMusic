@@ -42,6 +42,8 @@ class SessionPlayer(
     private val transition: TransitionState = TransitionState.None,
     /** A TV or speaker the songs sound on ([CastSession]); none, they always sound here. */
     private val cast: CastSession? = null,
+    /** Lets the music go quiet before a pause; null, it stops at once. */
+    private val fade: PauseFade? = null,
     /** What just came through here was the listener's doing. */
     private val onUserIntent: () -> Unit = {},
     /** The app's shuffle switch, which controllers draw their button from. */
@@ -70,12 +72,14 @@ class SessionPlayer(
 
     /** A request that interrupts whatever is playing: a transition's visual stops, and the listener's intent is reported. */
     private fun interrupting() {
+        fade?.settle()
         transition.cancelVisual()
         onUserIntent()
     }
 
     /** A request for another track: as [interrupting], and a transition under way is abandoned. */
     private fun skipping() {
+        fade?.settle()
         onUserIntent()
         transition.onSkipRequested()
     }
@@ -95,32 +99,51 @@ class SessionPlayer(
             remote.play()
             return
         }
-        super.play()
+        sound(true)
     }
 
     override fun pause() {
         if (party.onLockedTransport(false)) return
-        interrupting()
+        pausing()
         if (remote.active) {
             remote.pause()
             return
         }
-        super.pause()
+        sound(false)
     }
 
     override fun setPlayWhenReady(playWhenReady: Boolean) {
         if (party.onLockedTransport(playWhenReady)) return
-        if (playWhenReady) onUserIntent() else interrupting()
+        if (playWhenReady) onUserIntent() else pausing()
         if (playWhenReady && party.shouldDeferPlay()) return
         if (remote.active) {
             if (playWhenReady) remote.play() else remote.pause()
             return
         }
-        super.setPlayWhenReady(playWhenReady)
+        sound(playWhenReady)
     }
+
+    private fun pausing() {
+        transition.cancelVisual()
+        onUserIntent()
+    }
+
+    /** The deck plays or pauses, by way of [fade] if there is one. */
+    private fun sound(plays: Boolean) {
+        val deck = wrappedPlayer
+        when {
+            fade == null -> if (plays) deck.play() else deck.pause()
+            plays -> fade.play(deck, deck::play)
+            else -> fade.pause(deck, deck::pause)
+        }
+    }
+
+    /** Paused as far as anybody can see, though the last of the sound is still going. */
+    private val goingQuiet get() = fade?.pausing == true
 
     /** Never refused: stopping is this phone going quiet, which is the listener's own business in any party. */
     override fun stop() {
+        fade?.settle()
         transition.cancelVisual()
         if (party.inParty) party.onStopped() else onUserIntent()
         super.stop()
@@ -169,9 +192,9 @@ class SessionPlayer(
 
     // What a remote speaker reports while it plays.
 
-    override fun getPlayWhenReady() = if (remote.active) remote.playWhenReady else super.getPlayWhenReady() || party.holdsPlay
+    override fun getPlayWhenReady() = if (remote.active) remote.playWhenReady else super.getPlayWhenReady() && !goingQuiet || party.holdsPlay
 
-    override fun isPlaying() = if (remote.active) remote.isPlaying else super.isPlaying()
+    override fun isPlaying() = if (remote.active) remote.isPlaying else super.isPlaying() && !goingQuiet
 
     override fun getPlaybackState(): Int {
         if (remote.active) return remote.playbackState

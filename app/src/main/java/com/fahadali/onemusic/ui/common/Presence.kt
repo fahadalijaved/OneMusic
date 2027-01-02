@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
+import com.fahadali.onemusic.R
 
 /**
  * Shows this or hides it, as a page does with its parts while it loads: what comes fades in where it stands, so that songs never cut in
@@ -47,6 +48,12 @@ fun View.crossfade(
     animate().cancel()
     if (!isAttachedToWindow || !ValueAnimator.areAnimatorsEnabled()) {
         alpha = 1f
+        // It may have gone in a movement, and be small still: power saving turns movements off at any time.
+        if (pop) {
+            stopPop()
+            scaleX = 1f
+            scaleY = 1f
+        }
         visibility = if (on) View.VISIBLE else away
         if (!on) gone()
         return
@@ -73,11 +80,20 @@ fun View.crossfade(
 
 /** One UI 9.5's spring for its floating bars: a little past the end and back. */
 private fun View.popTo(scale: Float) {
-    for (way in arrayOf(DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y)) SpringAnimation(this, way, scale).apply {
-        spring = SpringForce(scale).setStiffness(BAR_STIFFNESS).setDampingRatio(BAR_DAMPING)
-        minimumVisibleChange = DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE
-        start()
-    }
+    // One at a time: the spring of the other way, still running, would have its say about the size too.
+    stopPop()
+    setTag(R.id.bar_pop, listOf(DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y).map { way ->
+        SpringAnimation(this, way, scale).apply {
+            spring = SpringForce(scale).setStiffness(BAR_STIFFNESS).setDampingRatio(BAR_DAMPING)
+            minimumVisibleChange = DynamicAnimation.MIN_VISIBLE_CHANGE_SCALE
+            start()
+        }
+    })
+}
+
+private fun View.stopPop() {
+    (getTag(R.id.bar_pop) as? List<*>)?.forEach { (it as SpringAnimation).cancel() }
+    setTag(R.id.bar_pop, null)
 }
 
 /** One UI 9.5's floating bars: their fade, their spring, and how small they come and go. */

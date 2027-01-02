@@ -191,8 +191,8 @@ class AppGraph(private val app: Application) {
     /** The sleep timer, set from the player and run by the playback service. */
     val sleepTimer: SleepTimer by lazy { SleepTimer(SystemClock::elapsedRealtime) }
 
-    /** The session server that comes with the app (server/README.md); empty while there is none. */
-    var ownPartyServer: String = ""
+    /** The session server that comes with the app (server/README.md). The manifest names it too, for its invitations. */
+    var ownPartyServer: String = "onemusic-listen.duckdns.org"
 
     /** The server sessions are on: the one set in Settings, else the app's own; empty when there is neither. */
     val partyServer: String get() = settings[Keys.PARTY_SERVER].ifEmpty { ownPartyServer }

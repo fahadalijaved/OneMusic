@@ -139,7 +139,20 @@ class WidgetFormTest {
 
     @Test
     fun onlyTallLargeOnesShowUpNext() {
-        assertFalse(WidgetForm.largeShowsUpNext(250))
-        assertTrue(WidgetForm.largeShowsUpNext(320))
+        assertEquals(0, WidgetForm.largeRows(270))
+        assertEquals(listOf(2, 3, 4, NowPlaying.UP_NEXT), listOf(300, 350, 400, 700).map { WidgetForm.largeRows(it) })
+    }
+
+    @Test
+    fun theQueueFillsWhatIsLeftAndTheCoverTakesItBackAsTheQueueEnds() {
+        for (height in 300..600 step 10) {
+            val rows = WidgetForm.largeRows(height)
+            val m = MusicWidgets.Size(350, height).measures
+            val used = WidgetMeasures.LARGE_CHROME + WidgetMeasures.LARGE_LABEL + rows * WidgetMeasures.LARGE_ROW + m.cover
+            assertTrue("$height: $used", used <= height + 0.5f && (rows == NowPlaying.UP_NEXT || height - used < 1f))
+        }
+        val size = MusicWidgets.Size(350, 400)
+        assertTrue(size.measures(1).cover > size.measures(4).cover)
+        assertEquals("with nothing to come, as it was", 175f, size.measures(0).cover, 0.1f)
     }
 }

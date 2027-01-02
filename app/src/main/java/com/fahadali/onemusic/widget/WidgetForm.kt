@@ -17,7 +17,7 @@ enum class WidgetForm {
     /** 4×2: a cover as tall as the widget; beside it title and artist, a thin progress line, then Favourite, previous, play, next and Queue. */
     WIDE,
 
-    /** 4×3 and up: a big cover, the same controls, and Up next when there is room. */
+    /** 4×3 and up: a big cover and the same controls; tall enough, the song moves to the top and the queue fills the rest. */
     LARGE;
 
     /** Whether it says how far the song is. */
@@ -63,8 +63,10 @@ enum class WidgetForm {
         /** Whether the capsule has room for Shuffle and Repeat outside previous / play / next, at [widthDp] by [heightDp]. */
         fun pillShowsModes(widthDp: Int, heightDp: Int): Boolean = widthDp >= heightDp * PILL_MODES_MIN_ASPECT
 
-        /** Whether the large form has room for its Up next rows, at [heightDp]. */
-        fun largeShowsUpNext(heightDp: Int): Boolean = heightDp >= UP_NEXT_MIN_HEIGHT
+        /** How many of the next songs the large form has room for at [heightDp], under a song whose cover is [coverDp]; 0 where it is too low. */
+        fun largeRows(heightDp: Int, coverDp: Float = WidgetMeasures.LARGE_COVER_LISTED): Int =
+            if (heightDp < UP_NEXT_MIN_HEIGHT) 0
+            else ((heightDp - WidgetMeasures.LARGE_CHROME - WidgetMeasures.LARGE_LABEL - coverDp) / WidgetMeasures.LARGE_ROW).toInt().coerceIn(1, NowPlaying.UP_NEXT)
 
         /** Below this height the wide form's cover and controls do not fit: one row of One UI's grid is about 100 to 130 dp. */
         const val PILL_MAX_HEIGHT = 140

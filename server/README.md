@@ -33,6 +33,8 @@ Node.js 22 or newer, and nothing to install:
 | `HOST` | `127.0.0.1` | The address it listens on. |
 | `BEHIND_PROXY` | | `1`: the caller's address is the last one in `X-Forwarded-For`. Only behind a proxy that writes it. |
 | `MAX_SESSIONS` | `300` | |
+| `MAX_PER_ADDRESS` | `24` | Connections from one address. Phones on a mobile network can share one. |
+| `APP_CERTIFICATE` | | The SHA-256 of the certificate the app is signed with: Android then opens this address's invitations in the app. |
 
 The app connects with encryption only (`wss://your-server/listen`), so put it behind something that speaks HTTPS and passes WebSockets
 on. `GET /health` answers `ok`.

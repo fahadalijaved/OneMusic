@@ -81,13 +81,15 @@ class WidgetScreensTest {
         val ctx: Context = Screens.app()
         val d = ctx.resources.displayMetrics.density
         fun px(dp: Int) = (dp * d).roundToInt()
+        val small = px(36)
+        state.upNext.forEachIndexed { i, next -> next.art?.let { WidgetArt.keep(it, WidgetArt.fromBitmap(WidgetSamples.cover(from = QUEUE[i % QUEUE.size], to = 0xFF1A1440.toInt()), small, small, 0.2f), 0.2f) } }
         val column = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(20), px(28), px(20), px(28))
             layoutDirection = resources.configuration.layoutDirection
         }
         fun add(size: MusicWidgets.Size, state: NowPlaying, look: WidgetLook, cover: Bitmap?, parent: LinearLayout = column, gapDp: Int = 18) {
-            val art = cover?.takeUnless { state.idle }?.let { WidgetSamples.art(MusicWidgets.coverPx(ctx, size), it) }
+            val art = cover?.takeUnless { state.idle }?.let { WidgetSamples.art(MusicWidgets.coverPx(ctx, size, state.upNext.size), it) }
             // Rounded as the launcher rounds a widget (drawn here in software, where outlines do not clip).
             val frame = Rounded(
                 ctx,
@@ -123,7 +125,10 @@ class WidgetScreensTest {
             add(MusicWidgets.Size(166, 176, WidgetForm.ONE_UI_MEDIUM), state, look.copy(showCover = false), rose, it, gapDp = 0)
         }
         add(MusicWidgets.Size(250, 150, WidgetForm.ONE_UI_LARGE), state, look, warm)
-        add(MusicWidgets.Size(344, 300, WidgetForm.ONE_UI_EXTRA_LARGE), state, look, rose, gapDp = 0)
+        // Four rows high: the songs to come, as many as there is room for, and a queue that ends.
+        add(MusicWidgets.Size(344, 300, WidgetForm.ONE_UI_EXTRA_LARGE), state, look, rose)
+        add(MusicWidgets.Size(344, 382, WidgetForm.ONE_UI_EXTRA_LARGE), state, look, rose)
+        add(MusicWidgets.Size(344, 382, WidgetForm.ONE_UI_EXTRA_LARGE), state.copy(upNext = state.upNext.take(1)), look, warm, gapDp = 0)
 
         val width = px(390)
         column.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
@@ -217,5 +222,10 @@ class WidgetScreensTest {
         val file = File(dir, "$name-${Screens.mode()}.png")
         file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         println("SCREENS: wrote ${file.path}")
+    }
+
+    private companion object {
+        /** The covers of the songs to come. */
+        val QUEUE = intArrayOf(0xFF2E8B57.toInt(), 0xFFE0A030.toInt(), 0xFF4060C0.toInt(), 0xFFB04890.toInt(), 0xFF30A0A8.toInt(), 0xFFD05038.toInt())
     }
 }

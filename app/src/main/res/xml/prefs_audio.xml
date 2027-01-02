@@ -16,6 +16,9 @@
     <SwitchPreferenceCompat
         android:key="skip_silence"
         android:title="@string/settings_skip_silence" />
+    <SwitchPreferenceCompat
+        android:key="pause_fade"
+        android:title="@string/settings_pause_fade" />
     <com.fahadali.onemusic.ui.settings.HeadingCategory android:title="@string/settings_audio_quality">
         <com.fahadali.onemusic.ui.settings.ChoicePreference
             android:key="quality_wifi"

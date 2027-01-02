@@ -46,7 +46,7 @@
 | | |
 |---|---|
 | **Everything you play** | YouTube Music, with or without an account, and your own files: MP3, AAC, FLAC, Opus, WAV, DSD and more. One library, one queue, one search. |
-| **Listen together** | The same song on everybody's phone, in time. Join with a link or a QR code. It needs [a small server](server/README.md) that one of you runs. |
+| **Listen together** | The same song on everybody's phone, in time. Join with a link or a QR code. OneMusic has a server for it, and you can [run your own](server/README.md). |
 | **Spotify** | Bring playlists and Liked Songs into OneMusic from Settings > Spotify. Browse the matches in the Spotify tab and play them through YouTube Music. |
 | **Downloads** | Any song, album or playlist, and Smart downloads that keep your favourites and what you play most. |
 | **Smart playlists** | Set the rules once, and they fill themselves. |

@@ -12,6 +12,8 @@
     <item name="dissolves_under_bar" type="id" />
     <!-- The floating bar is away because a list is scrolled far (BarOnScroll.kt). -->
     <item name="bar_on_scroll" type="id" />
+    <!-- The springs a floating bar pops in or out on (Presence.kt). -->
+    <item name="bar_pop" type="id" />
     <!-- The items of a library row's More options menu and of a list's sort menu. -->
     <item name="menu_play" type="id" />
     <item name="menu_play_next" type="id" />

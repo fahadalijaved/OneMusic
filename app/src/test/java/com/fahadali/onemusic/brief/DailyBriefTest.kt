@@ -176,8 +176,14 @@ class DailyBriefTest {
     fun inTheEveningItIsHowLongAndWithTheMostPlayed() {
         val today = DailyBrief.today(heard(day to 72, day.minusDays(1) to 300), day)!!
         val card = DailyBrief.evening(app, words, today)
-        assertEquals("1 h 12 min", card.title.plain())
-        assertEquals("You listened for 1 h 12 min today. Your most played song was Low Tide by Marlow Fen.", card.more.plain())
+        assertEquals("1 h 12 min today", card.title.plain())
+        assertEquals("the time is said once", "Your most played song was Low Tide by Marlow Fen.", card.more.plain())
+        val many = DailyBrief.evening(app, words, DailyBrief.today(heard(day to 72, artist = "Marlow Fen, Ada Ferreira, Milo Reyes"), day)!!)
+        assertEquals("one artist is enough", "Your most played song was Low Tide by Marlow Fen.", many.more.plain())
+        for (name in listOf("Earth, Wind & Fire", "Tyler, The Creator", "Simon & Garfunkel")) {
+            val card = DailyBrief.evening(app, words, DailyBrief.today(heard(day to 72, artist = name), day)!!)
+            assertEquals("a name of its own", "Your most played song was Low Tide by $name.", card.more.plain())
+        }
         assertEquals(Soundtrack.MOOD to Mood.RELAX, card.plays to card.mood)
         assertEquals("opens on the week, which ends with today", "WEEK", card.opens.getString(ListeningFragment.KEY_PERIOD))
         assertNull("next to nothing today", DailyBrief.today(heard(day to 3, day.minusDays(1) to 300), day))
@@ -236,5 +242,19 @@ class DailyBriefTest {
     }
 
     /** Without the marks that keep a time on one line and a name the right way round. */
+    /** Laid out as a phone may lay out a notification's text, which divides words if the card does nothing about it. */
+    @Test
+    fun noWordIsDividedAtALinesEnd() {
+        val said = "Your most played song was Grand Finale by Ynairaly Simo. Understanding extraordinary international entertainment."
+        fun divided(text: CharSequence): Boolean = (260..600 step 10).any { width ->
+            val l = android.text.StaticLayout.Builder.obtain(text, 0, text.length, android.text.TextPaint().apply { textSize = 30f; textLocale = java.util.Locale.US }, width)
+                .setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_FULL).setBreakStrategy(android.text.Layout.BREAK_STRATEGY_HIGH_QUALITY).build()
+            (0 until l.lineCount - 1).any { text[l.getLineEnd(it) - 1].isLetter() && text[l.getLineEnd(it)].isLetter() }
+        }
+        assertTrue("there is something to stop", divided(said))
+        assertFalse(divided(DailyBrief.whole(said, java.util.Locale.US)))
+        assertTrue("Japanese keeps its language", DailyBrief.whole(said, java.util.Locale.JAPAN) is String)
+    }
+
     private fun String.plain() = replace('\u00A0', ' ').filterNot { it in "\u200E\u200F\u2068\u2069\u202A\u202B\u202C" }
 }

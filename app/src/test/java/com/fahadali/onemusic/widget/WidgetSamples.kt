@@ -20,7 +20,14 @@ object WidgetSamples {
         canLike = true,
         positionMs = 75_000L,
         durationMs = 210_000L,
-        upNext = listOf(NowPlaying.Line("Night Swim", "Harbour Echo"), NowPlaying.Line("Paper Planes", "Sora Field")),
+        upNext = listOf(
+            NowPlaying.Line("Night Swim", "Harbour Echo", "https://example.invalid/next-1.jpg"),
+            NowPlaying.Line("Paper Planes", "Sora Field", "https://example.invalid/next-2.jpg"),
+            NowPlaying.Line("A Much Longer Name Than Any Row Has Room For", "Marrow & Moss", "https://example.invalid/next-3.jpg"),
+            NowPlaying.Line("Low Tide", "Marlow Fen", "https://example.invalid/next-4.jpg"),
+            NowPlaying.Line("Marigold", "Ada Ferreira"),
+            NowPlaying.Line("Exit 21", "Northern Lines", "https://example.invalid/next-6.jpg"),
+        ),
     )
 
     val paused = playing.copy(playing = false, liked = false)

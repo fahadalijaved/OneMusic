@@ -130,6 +130,7 @@ class SettingsFragment : SettingsPageFragment() {
             slide(MAX_CROSSFADE, { crossfadeLabel(ctx, it) }) { settings[Keys.CROSSFADE_SECONDS] = it }
         }
         switch("skip_silence", Keys.SKIP_SILENCE)
+        switch("pause_fade", Keys.PAUSE_FADE)
         watch {
             launch { settings.flow(Keys.CROSSFADE_SECONDS).collect { crossfade.show(it) } }
             launch {

@@ -157,8 +157,16 @@ class MusicWidgetsTest {
     fun theLargeFormListsUpNextWhenTallEnough() {
         val tall = inflate(WidgetSamples.playing, WidgetLook(), MusicWidgets.Size(350, 340), withCover = true)
         assertEquals(View.VISIBLE, tall.findViewById<View>(R.id.widget_up_next).visibility)
-        assertEquals("Night Swim", tall.text(R.id.widget_up_next_1_title))
-        assertEquals("Sora Field", tall.text(R.id.widget_up_next_2_artist))
+        fun rows(v: View) = v.findViewById<android.view.ViewGroup>(R.id.widget_up_next_rows).let { g -> (0 until g.childCount).map { g.getChildAt(it) } }
+        assertEquals(listOf("Night Swim", "Paper Planes"), rows(tall).map { it.text(R.id.widget_row_title) })
+        assertEquals("Sora Field", rows(tall)[1].text(R.id.widget_row_artist))
+        val long = WidgetSamples.playing.copy(upNext = List(NowPlaying.UP_NEXT) { NowPlaying.Line("Song $it", "Artist $it") })
+        val full = inflate(long, WidgetLook(), MusicWidgets.Size(350, 400), withCover = true)
+        assertEquals("as many as there is room for", 4, rows(full).size)
+        val last = rows(full).last()
+        val at = android.graphics.Rect(0, 0, last.width, last.height).also { (full as android.view.ViewGroup).offsetDescendantRectToMyCoords(last, it) }
+        assertTrue("the last one is whole: $at of ${full.height}", at.bottom <= full.height && last.height > 0)
+        assertEquals("without covers none beside the songs", View.GONE, rows(inflate(long, WidgetLook(showCover = false), MusicWidgets.Size(350, 400), false)).first().findViewById<View>(R.id.widget_row_cover).visibility)
         val short = inflate(WidgetSamples.playing, WidgetLook(), MusicWidgets.Size(350, 270), withCover = true)
         assertEquals(View.GONE, short.findViewById<View>(R.id.widget_up_next).visibility)
     }

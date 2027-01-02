@@ -3,7 +3,7 @@
 import { realpathSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
-import { headers as inviteHeaders, isInvite, page as invitePage } from './invite.mjs'
+import { appLinks, headers as inviteHeaders, isInvite, page as invitePage } from './invite.mjs'
 import { accept, hangUp } from './websocket.mjs'
 import { LIMITS, Session, VERSION, allowed, cleanCode, hear, newCode, read, welcome } from './session.mjs'
 
@@ -27,7 +27,8 @@ function allowance(count, ms) {
 
 export function start({
   port = Number(process.env.PORT ?? 8787), host = process.env.HOST ?? '127.0.0.1',
-  behindProxy = process.env.BEHIND_PROXY === '1', maxSessions = Number(process.env.MAX_SESSIONS ?? 300), maxPerAddress = 24,
+  behindProxy = process.env.BEHIND_PROXY === '1', maxSessions = Number(process.env.MAX_SESSIONS ?? 300), maxPerAddress = Number(process.env.MAX_PER_ADDRESS ?? 24),
+  certificate = process.env.APP_CERTIFICATE,
 } = {}) {
   const sessions = new Map()
   const sockets = new Set()
@@ -39,6 +40,11 @@ export function start({
     if (request.method === 'GET' && isInvite(request.url)) {
       response.writeHead(200, inviteHeaders)
       response.end(invitePage)
+      return
+    }
+    if (request.method === 'GET' && request.url === '/.well-known/assetlinks.json' && certificate) {
+      response.writeHead(200, { 'content-type': 'application/json' })
+      response.end(JSON.stringify(appLinks(certificate)))
       return
     }
     const ok = request.method === 'GET' && request.url === '/health'

@@ -113,6 +113,14 @@ test('what cannot be is refused: a wrong code, another version, no greeting, too
   await big.until((p) => p.closed, 'closed')
 })
 
+test('it says whose links its invitations are, once told', async () => {
+  const at = (s) => fetch(`http://127.0.0.1:${s.port}/.well-known/assetlinks.json`)
+  const [without, told] = [await start({ port: 0 }), await start({ port: 0, certificate: 'AA:BB' })]
+  assert.equal((await at(without)).status, 404)
+  assert.deepEqual((await (await at(told)).json())[0].target.sha256_cert_fingerprints, ['AA:BB'])
+  await Promise.all([without.stop(), told.stop()])
+})
+
 test('it answers only at its own door', async () => {
   const [name, port] = host.split(':')
   assert.equal(await (await fetch(`http://${host}/health`)).text(), 'ok\n')

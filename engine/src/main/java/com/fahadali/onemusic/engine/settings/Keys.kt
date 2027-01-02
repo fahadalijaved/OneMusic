@@ -50,6 +50,9 @@ object Keys {
     /** Skip silent stretches between songs. */
     val SKIP_SILENCE = BooleanKey("skip_silence", false)
 
+    /** The music goes quiet before it pauses, and comes back gently. */
+    val PAUSE_FADE = BooleanKey("pause_fade", false)
+
     /** Whether, and which way, lossless songs go to a DAC past Android's mixer ([BitPerfectMode]). */
     val DIRECT_OUTPUT = ChoiceKey("direct_output", BitPerfectMode.OFF.word, BitPerfectMode.entries.map { it.word })
 
@@ -342,7 +345,7 @@ object Keys {
     /** All keys, for checks over the whole set. */
     val all: List<Key<*>> = listOf(
         THEME_MODE, TAB_ORDER, HIDDEN_TABS,
-        PLAY_SPEED, CROSSFADE_SECONDS, AUTO_MIX, SKIP_SILENCE, DIRECT_OUTPUT, DIRECT_CONVERT, DIRECT_FIXED_VOLUME, BLUETOOTH_STARTS_MUSIC, LOCK_SCREEN_CONTROLS, QUEUE_ON_TAP, NO_DUPLICATES_IN_QUEUE,
+        PLAY_SPEED, CROSSFADE_SECONDS, AUTO_MIX, SKIP_SILENCE, PAUSE_FADE, DIRECT_OUTPUT, DIRECT_CONVERT, DIRECT_FIXED_VOLUME, BLUETOOTH_STARTS_MUSIC, LOCK_SCREEN_CONTROLS, QUEUE_ON_TAP, NO_DUPLICATES_IN_QUEUE,
         SHUFFLE_ENABLED, REPEAT_MODE, SWIPE_TO_PLAY_NEXT, SHOW_QUEUE_HISTORY, SLEEP_TIMER_FADE_OUT, STOP_ON_TASK_REMOVED,
         FILTER_SHORT_AUDIO, HIDDEN_FOLDERS,
         TRACKS_SORT, TRACKS_DESCENDING, ALBUMS_SORT, ALBUMS_DESCENDING, ALBUMS_AS_GRID, ARTISTS_SORT, ARTISTS_DESCENDING,

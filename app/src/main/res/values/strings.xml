@@ -138,6 +138,7 @@
         <item quantity="other">%d seconds</item>
     </plurals>
     <string name="settings_skip_silence">Skip silence between tracks</string>
+    <string name="settings_pause_fade">Fade when pausing and resuming</string>
     <string name="settings_bluetooth_start">Bluetooth can start the music</string>
     <string name="settings_bluetooth_start_summary">When off, a car or headset can\'t start music as it connects, or with its play button while OneMusic is closed.</string>
     <string name="settings_lock_screen">Control music from lock screen</string>

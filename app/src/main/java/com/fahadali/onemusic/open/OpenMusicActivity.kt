@@ -50,14 +50,15 @@ class OpenMusicActivity : Activity() {
         when (intent.action) {
             Intent.ACTION_VIEW -> {
                 val uri = intent.data ?: return
-                if (uri.scheme.equals(PartyInvite.APP_SCHEME, ignoreCase = true)) {
+                val web = uri.scheme.equals("https", ignoreCase = true)
+                if (uri.scheme.equals(PartyInvite.APP_SCHEME, ignoreCase = true) || web && PartyInvite.read(uri.toString()) != null) {
                     startActivity(
                         SettingsActivity.intent(this, SettingsActivity.Page.LISTEN_TOGETHER)
                             .putExtra(ListenTogetherFragment.EXTRA_INVITE, uri.toString()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                     return
                 }
-                if (uri.scheme.equals("https", ignoreCase = true)) return follow(graph, uri.toString())
+                if (web) return follow(graph, uri.toString())
                 // Before anything waits: the right to read the file goes when this screen does.
                 requests.keepAccess(uri)
                 if (isPlaylist(intent.type ?: contentResolver.getType(uri), uri)) {

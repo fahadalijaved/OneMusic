@@ -143,6 +143,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
     // A later phase's seam; not active yet.
     private val remote: RemoteOutput = RemoteOutput.None
     private lateinit var transition: Crossfade
+    private lateinit var pauseFade: PauseFade
 
     private lateinit var bounded: BoundedContexts
     internal lateinit var queueEditor: QueueEditor
@@ -230,6 +231,11 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
                 stopsAfterSong = { deps.sleepTimer.afterTrack.value },
             )
         }
+        // Not in a party, where all phones stop together; nor where the deck's volume isn't what is heard.
+        pauseFade = PauseFade(
+            scope,
+            allowed = { deps.settings[Keys.PAUSE_FADE] && !party.inParty && !DirectOutput.status.value.active && deps.cast?.away != true },
+        )
         transition = Crossfade(
             scope = scope,
             settings = deps.settings,
@@ -241,6 +247,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
             blends = { !party.inParty && PictureUris.pictureHeightOf(it.localConfiguration?.uri?.toString()) == null && !DirectOutput.status.value.active && deps.cast?.away != true },
             handOver = ::handOver,
             sound = sound,
+            pausing = { pauseFade.pausing },
         )
         bounded = BoundedContexts(
             scope = scope,
@@ -567,6 +574,7 @@ class PlaybackService : MediaLibraryService(), ServiceHost {
         remote = remote,
         transition = transition,
         cast = deps.cast,
+        fade = pauseFade,
         onUserIntent = {
             queueEditor.invalidate()
             party.onLocalIntent()

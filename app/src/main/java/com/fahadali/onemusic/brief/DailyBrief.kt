@@ -14,6 +14,9 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.LocaleSpan
 import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
@@ -184,7 +187,7 @@ object DailyBrief {
             },
         )
         val week = lastWeek?.let { summary ->
-            listOfNotNull(context.getString(R.string.brief_last_week, words.length(summary.totalMs)), summary.songs.firstOrNull()?.let(words::topSong)).joinToString(" ")
+            listOfNotNull(context.getString(R.string.brief_last_week, words.length(summary.totalMs)), summary.songs.firstOrNull()?.let(words::topSongShort)).joinToString(" ")
         }
         val today = context.getString(R.string.soundtrack_title)
         return Card(
@@ -196,14 +199,16 @@ object DailyBrief {
         )
     }
 
-    internal fun evening(context: Context, words: ListeningText, day: ListenedToday): Card = Card(
-        title = words.length(day.ms),
-        line = context.getString(R.string.brief_evening_line),
-        more = listOfNotNull(context.getString(R.string.brief_evening, words.length(day.ms)), day.top?.let(words::topSong)).joinToString(" "),
-        button = context.getString(R.string.brief_play_relax), plays = Soundtrack.MOOD, mood = Mood.RELAX, art = day.top?.art,
-        // Today is the last of the week's bars there.
-        opens = bundleOf(ListeningFragment.KEY_PERIOD to ListeningPeriod.WEEK.name),
-    )
+    internal fun evening(context: Context, words: ListeningText, day: ListenedToday): Card {
+        val said = day.top?.let(words::topSongShort) ?: context.getString(R.string.brief_evening_line)
+        return Card(
+            title = context.getString(R.string.brief_evening, words.length(day.ms)),
+            line = said, more = said,
+            button = context.getString(R.string.brief_play_relax), plays = Soundtrack.MOOD, mood = Mood.RELAX, art = day.top?.art,
+            // Today is the last of the week's bars there.
+            opens = bundleOf(ListeningFragment.KEY_PERIOD to ListeningPeriod.WEEK.name),
+        )
+    }
 
     internal class ListenedToday(val ms: Long, val top: Heard?)
 
@@ -220,11 +225,18 @@ object DailyBrief {
         return ListeningSummary.of(months, ListeningPeriod.WEEK, day.minusDays(1), first).takeIf { it.totalMs >= ENOUGH_MS }
     }
 
+    /**
+     * [words] with none of them divided at a line's end: the system hyphenates a card's text by its language, and words without one have
+     * no rules for it. Chinese, Japanese and Korean keep theirs: nothing is hyphenated there, and it chooses the right characters.
+     */
+    internal fun whole(words: String, locale: Locale = Locale.getDefault()): CharSequence =
+        if (locale.language in setOf("zh", "ja", "ko")) words else SpannableString(words).apply { setSpan(LocaleSpan(Locale.ROOT), 0, length, Spanned.SPAN_INCLUSIVE_INCLUSIVE) }
+
     internal fun notification(context: Context, card: Card, art: Bitmap?, leftMs: Long, hour: BriefHour): Notification = NotificationCompat.Builder(context, CHANNEL)
         .setSmallIcon(OneUiR.drawable.ic_oui_audio_filled)
         .setContentTitle(card.title)
         .setContentText(card.line)
-        .setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(card.title).bigText(card.more))
+        .setStyle(NotificationCompat.BigTextStyle().setBigContentTitle(card.title).bigText(whole(card.more)))
         .setLargeIcon(art)
         // One UI lights the card with it, from the icon on: in the colour of the time of day, as Your listening is.
         .setColor(hour.lead)

@@ -12,7 +12,7 @@ playlists, your settings and your searches are kept on your phone. The services 
 | Google Translate | Only while translation or pronunciation is on | The lines of the lyrics |
 | ListenBrainz, Last.fm | Only after you sign in to them | The songs you play |
 | GitHub | Once a day (Settings > Notifications and updates > Check automatically turns it off), and when a song's player changes | A plain request for the newest version or for the player's list. Nothing about you |
-| A Listen together server | Only while you are in a session | Your name in the session, the queue and what is playing |
+| A Listen together server: OneMusic's own (onemusic-listen.duckdns.org), or the one you set | Only while you are in a session | Your internet address, the name you chose, the queue and what is playing. OneMusic's own keeps a session in memory until it ends, and no record of who listens to what |
 
 - Spotify's browser session stays in WebView storage on this device. Sign out through Spotify's account menu. The tab and Settings share playlist names and IDs stored on this device until cleared. This list, the last observed sign-in status, check and import times and import totals are excluded from backups. Saving matches keeps the local playlist and its Spotify source identifier in your library and backups. Import library automatically adds new matches on this device, including to one shared copy of Liked Songs across Spotify accounts. Individual playlist previews require confirmation. Neither flow modifies Spotify or your YouTube Music library.
 - Your YouTube Music sign-in is kept encrypted on your phone. It is not in backups and not in problem reports.

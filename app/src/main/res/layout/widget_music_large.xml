@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The large music widget (4x3 and up): a big cover with the title and artist beside it, how far the song is, the buttons, and Up next
-     when there is room.
+<!-- The large music widget (4x3 and up): a big cover with the title and artist beside it, how far the song is, the buttons, and as
+     many of the next songs as there is room for.
      The root is @android:id/background with no background of its own: the update gives it a faint translucent colour, which One UI
      Home blurs the wallpaper behind (and rounds with the system's widget corner).
      Sizes and colours here are only
@@ -221,84 +221,29 @@
             android:id="@+id/widget_up_next"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:layout_marginBottom="6dp"
+            android:layout_marginTop="6dp"
             android:orientation="vertical">
 
             <TextView
                 android:id="@+id/widget_up_next_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="2dp"
+                android:fallbackLineSpacing="false"
+                android:includeFontPadding="false"
                 android:text="@string/widget_up_next"
                 android:textColor="@color/widget_text_secondary"
                 android:fontFamily="@string/one_ui_font"
-                android:textSize="12dp"
-                android:textStyle="bold" />
+                android:textFontWeight="600"
+                android:textSize="13dp"
+                tools:ignore="SpUsage,UnusedAttribute" />
 
+            <!-- As many of the next songs as there is room for (widget_music_row), put in by MusicWidgets. -->
             <LinearLayout
-                android:id="@+id/widget_up_next_1"
+                android:id="@+id/widget_up_next_rows"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:orientation="horizontal">
-
-                <TextView
-                        android:id="@+id/widget_up_next_1_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/widget_text"
-                    android:fontFamily="@string/one_ui_font"
-                    android:textSize="14dp" />
-
-                <TextView
-                        android:id="@+id/widget_up_next_1_artist"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/widget_text_secondary"
-                    android:fontFamily="@string/one_ui_font"
-                    android:textSize="14dp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/widget_up_next_2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:orientation="horizontal">
-
-                <TextView
-                        android:id="@+id/widget_up_next_2_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/widget_text"
-                    android:fontFamily="@string/one_ui_font"
-                    android:textSize="14dp" />
-
-                <TextView
-                        android:id="@+id/widget_up_next_2_artist"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:layout_weight="1"
-                    android:ellipsize="end"
-                    android:maxLines="1"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/widget_text_secondary"
-                    android:fontFamily="@string/one_ui_font"
-                    android:textSize="14dp" />
-            </LinearLayout>
+                android:orientation="vertical" />
         </LinearLayout>
 </LinearLayout>
 </FrameLayout>

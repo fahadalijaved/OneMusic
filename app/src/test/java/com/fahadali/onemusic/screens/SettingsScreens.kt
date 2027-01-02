@@ -138,7 +138,7 @@ object SettingsScreens {
         Screens.settle(300)
     })
 
-    /** No server yet, and one with a name; then the host's session and a guest's. */
+    /** The app's own server, and another one with a name; then the host's session and a guest's. */
     fun togetherNoServer() = page("together-no-server", Page.LISTEN_TOGETHER)
     fun togetherNone() = page("together-none", Page.LISTEN_TOGETHER, before = {
         Screens.app().graph.settings[Keys.PARTY_SERVER] = "music.example.com"

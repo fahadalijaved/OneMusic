@@ -48,6 +48,8 @@ class Crossfade(
     private val handOver: (outgoing: ExoPlayer, incoming: ExoPlayer) -> Unit,
     private val clock: () -> Long = SystemClock::elapsedRealtime,
     private val sound: DeckSound? = null,
+    /** The listener has paused, and the music is only going quiet ([PauseFade]): no other song starts then. */
+    private val pausing: () -> Boolean = { false },
 ) : TransitionState {
 
     private var spare: ExoPlayer? = null
@@ -167,6 +169,7 @@ class Crossfade(
                     disarm()
                     return
                 }
+                pausing() -> delay(WAIT_MS)
                 overlap == 0L -> {
                     disarm()
                     return

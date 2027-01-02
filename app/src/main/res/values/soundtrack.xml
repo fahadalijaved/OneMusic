@@ -44,10 +44,10 @@
     <string name="brief_day_mood">A playlist for this time of day.</string>
     <!-- On the first morning of a week. %1$s: 12 h 40 min. -->
     <string name="brief_last_week">Last week you listened for %1$s.</string>
-    <!-- Under the time in the evening. -->
+    <!-- Under the time in the evening, when no song can be named. -->
     <string name="brief_evening_line">Your music today</string>
     <!-- %1$s: 1 h 12 min. -->
-    <string name="brief_evening">You listened for %1$s today.</string>
+    <string name="brief_evening">%1$s today</string>
     <string name="brief_play">Play</string>
     <string name="brief_play_relax">Play music to unwind to</string>
 

@@ -165,7 +165,7 @@ class WidgetFeature(
                 index = timeline.getNextWindowIndex(index, Player.REPEAT_MODE_OFF, player.shuffleModeEnabled)
                 if (index == C.INDEX_UNSET) break
                 val next = player.getMediaItemAt(index).mediaMetadata
-                upNext += NowPlaying.Line(next.title?.toString().orEmpty(), next.artist?.toString().orEmpty())
+                upNext += NowPlaying.Line(next.title?.toString().orEmpty(), next.artist?.toString().orEmpty(), next.artworkUri?.toString())
             }
         }
         return NowPlaying(

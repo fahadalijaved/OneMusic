@@ -43,7 +43,8 @@ data class WidgetMeasures(
     fun drop(side: Float): Float = (row - side) / 2f
 
     companion object {
-        fun of(form: WidgetForm, widthDp: Int, heightDp: Int): WidgetMeasures {
+        /** [queued]: how many songs come next; fewer than there is room for leave it to the large form's cover. */
+        fun of(form: WidgetForm, widthDp: Int, heightDp: Int, queued: Int = NowPlaying.UP_NEXT): WidgetMeasures {
             val w = widthDp.toFloat()
             val h = heightDp.toFloat()
             return when (form) {
@@ -89,7 +90,7 @@ data class WidgetMeasures(
                     )
                 }
                 WidgetForm.LARGE -> {
-                    val upNext = if (WidgetForm.largeShowsUpNext(heightDp)) LARGE_UP_NEXT else 0f
+                    val upNext = minOf(WidgetForm.largeRows(heightDp), queued).let { if (it > 0) LARGE_LABEL + it * LARGE_ROW else 0f }
                     val cover = (h - LARGE_CHROME - upNext).coerceIn(LARGE_COVER_MIN, minOf(LARGE_COVER_MAX, w * 0.5f))
                     WidgetMeasures(
                         cover = cover, coverRadius = COVER_CORNER,
@@ -126,9 +127,13 @@ data class WidgetMeasures(
         private const val LARGE_SIDE = 18f
         private const val LARGE_DISC = 48f
 
-        /** The large form's height besides its cover: padding, the progress line (17) and the buttons (58); and its Up next rows. */
-        private const val LARGE_CHROME = 18f + 17f + 58f + 14f
-        private const val LARGE_UP_NEXT = 78f
+        /** The large form's height besides its cover: padding, the progress line (17) and the buttons (58). */
+        const val LARGE_CHROME = 18f + 17f + 58f + 14f
+
+        /** Up next: its label, each of its songs, and the least the cover over them is. */
+        const val LARGE_LABEL = 28f
+        const val LARGE_ROW = 46f
+        const val LARGE_COVER_LISTED = 68f
         private const val LARGE_COVER_MIN = 64f
         private const val LARGE_COVER_MAX = 240f
     }

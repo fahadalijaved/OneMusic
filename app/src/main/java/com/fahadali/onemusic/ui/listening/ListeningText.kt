@@ -62,6 +62,13 @@ class ListeningText(private val res: Resources, private val locale: Locale = Loc
     fun topSong(song: Heard): String =
         if (song.line.isEmpty()) res.getString(R.string.listening_says_song, name(song.name)) else res.getString(R.string.listening_says_song_by, name(song.name), name(song.line))
 
+    /** The same where there is little room: of three artists or more, the first. Two may be one name ("Earth, Wind & Fire"). */
+    fun topSongShort(song: Heard): String {
+        val artists = song.line.split(", ")
+        val first = if (artists.getOrNull(1)?.startsWith("The ") == true) 2 else 1
+        return topSong(if (artists.size < first + 2) song else song.copy(line = artists.take(first).joinToString(", ")))
+    }
+
     fun topArtist(artist: Heard): String = res.getString(R.string.listening_says_artist, name(artist.name), unbroken(length(artist.ms)))
 
     fun topAlbum(album: Heard): String = res.getString(R.string.listening_says_album, name(album.name), unbroken(length(album.ms)))

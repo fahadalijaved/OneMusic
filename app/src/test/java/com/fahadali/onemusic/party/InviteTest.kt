@@ -119,13 +119,20 @@ class InviteTest {
     @Test
     fun aLinkFromTheServersPageOpensListenTogether() {
         Screens.prepare()
-        val link = "onemusic://music.example.com/join/K7M2QX"
-        val a = Robolectric.buildActivity(OpenMusicActivity::class.java, Intent(Intent.ACTION_VIEW, Uri.parse(link))).create().get()
-        val opened = shadowOf(a).nextStartedActivity
-        assertEquals(SettingsActivity::class.java.name, opened.component?.className)
-        assertEquals(SettingsActivity.Page.LISTEN_TOGETHER.name, opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
-        assertEquals(link, opened.getStringExtra(ListenTogetherFragment.EXTRA_INVITE))
-        assertTrue(a.isFinishing)
+        val app = Screens.app()
+        // The page's button, and the link itself, which Android gives to the app that its server names.
+        val own = PartyInvite("K7M2QX", app.graph.ownPartyServer).link!!
+        for (link in listOf("onemusic://music.example.com/join/K7M2QX", own)) {
+            val asked = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+            val takes = app.packageManager.queryIntentActivities(Intent(asked).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app.packageName), 0)
+            assertEquals(listOf(OpenMusicActivity::class.java.name), takes.map { it.activityInfo.name })
+            val a = Robolectric.buildActivity(OpenMusicActivity::class.java, asked).create().get()
+            val opened = shadowOf(a).nextStartedActivity
+            assertEquals(SettingsActivity::class.java.name, opened.component?.className)
+            assertEquals(SettingsActivity.Page.LISTEN_TOGETHER.name, opened.getStringExtra(SettingsActivity.EXTRA_PAGE))
+            assertEquals(link, opened.getStringExtra(ListenTogetherFragment.EXTRA_INVITE))
+            assertTrue(a.isFinishing)
+        }
     }
 
     /** Opens the page with [link], with [session] as whatever server it names. */
@@ -201,6 +208,14 @@ class InviteTest {
             assertTrue(a.graph.party.state.value.inParty)
         }
 
+    /** [then] with [server] as the app's own. */
+    private fun ownServer(server: String, then: () -> Unit) {
+        val graph = Screens.app().graph
+        val before = graph.ownPartyServer
+        graph.ownPartyServer = server
+        try { then() } finally { graph.ownPartyServer = before }
+    }
+
     /** Someone invited by a friend has no server of their own: scanning works, and so does the link in place of the code. */
     @Test
     fun withoutAServerTheLinkDoesWhatACodeAloneCannot() {
@@ -208,21 +223,23 @@ class InviteTest {
         ShadowDialog.reset()
         val session = FakeSession(welcome)
         settings[Keys.PARTY_SERVER] = ""
-        ActivityScenario.launch<SettingsActivity>(SettingsActivity.intent(Screens.app(), SettingsActivity.Page.LISTEN_TOGETHER)).use { sc ->
-            sc.onActivity { a ->
-                Screens.settle(500)
-                val page = a.supportFragmentManager.findFragmentById(R.id.settings_page) as PreferenceFragmentCompat
-                fun row(key: String) = page.findPreference<Preference>(key)!!
-                assertTrue(row("scan").isEnabled)
-                row("join").performClick()
-                Screens.settle(400)
-                val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-                val field = dialog.findViewById<EditText>(R.id.name_field)!!
-                field.setText(invite.link)
-                dialog.tap(DialogInterface.BUTTON_POSITIVE)
-                waitFor("in the session") { a.graph.party.state.value.inParty }
-                assertTrue(session.said.first().contains("K7M2QX"))
-                assertEquals(invite.server, settings[Keys.PARTY_SERVER])
+        ownServer("") {
+            ActivityScenario.launch<SettingsActivity>(SettingsActivity.intent(Screens.app(), SettingsActivity.Page.LISTEN_TOGETHER)).use { sc ->
+                sc.onActivity { a ->
+                    Screens.settle(500)
+                    val page = a.supportFragmentManager.findFragmentById(R.id.settings_page) as PreferenceFragmentCompat
+                    fun row(key: String) = page.findPreference<Preference>(key)!!
+                    assertTrue(row("scan").isEnabled)
+                    row("join").performClick()
+                    Screens.settle(400)
+                    val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+                    val field = dialog.findViewById<EditText>(R.id.name_field)!!
+                    field.setText(invite.link)
+                    dialog.tap(DialogInterface.BUTTON_POSITIVE)
+                    waitFor("in the session") { a.graph.party.state.value.inParty }
+                    assertTrue(session.said.first().contains("K7M2QX"))
+                    assertEquals(invite.server, settings[Keys.PARTY_SERVER])
+                }
             }
         }
     }
@@ -235,8 +252,7 @@ class InviteTest {
         val graph = Screens.app().graph
         val session = FakeSession(welcome)
         settings[Keys.PARTY_SERVER] = ""
-        graph.ownPartyServer = invite.server
-        try {
+        ownServer(invite.server) {
             assertEquals(invite.server, graph.partyServer)
             ActivityScenario.launch<SettingsActivity>(SettingsActivity.intent(Screens.app(), SettingsActivity.Page.LISTEN_TOGETHER)).use { sc ->
                 sc.onActivity { a ->
@@ -255,8 +271,6 @@ class InviteTest {
                     assertEquals(invite.link, PartyInvite("K7M2QX", graph.partyServer).link)
                 }
             }
-        } finally {
-            graph.ownPartyServer = ""
         }
     }
 }
